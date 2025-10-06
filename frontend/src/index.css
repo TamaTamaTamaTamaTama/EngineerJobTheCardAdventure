@@ -1,0 +1,18 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+@layer base {
+  :root {
+    --background: white;
+    --foreground: black;
+    --card: #f0f0f0;
+    --card-foreground: black;
+  }
+
+  .dark {
+    --background: #121212;
+    --foreground: white;
+    --card: #262626;
+    --card-foreground: white;
+  }
+}
