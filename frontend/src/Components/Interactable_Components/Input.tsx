@@ -8,6 +8,7 @@ type InputProps = {
     error?: string;
     placeholder?: string;
     required?: boolean;
+    name?: string;
 }
 
 export const My_input = (props: InputProps) => {
@@ -21,6 +22,9 @@ export const My_input = (props: InputProps) => {
                 value={props.value}
                 onChange={(e) => props.onChange && props.onChange(e.target.value)}
                 placeholder={props.placeholder}
+                name={props.name}
+                required={props.required}
+                className="px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
         </div>
     )

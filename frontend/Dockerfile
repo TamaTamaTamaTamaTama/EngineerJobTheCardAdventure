@@ -1,19 +1,13 @@
-FROM node:19-alpine AS build
+FROM node:19-alpine
 
 WORKDIR /app
 
 COPY package*.json ./
 
-RUN npm ci --silent
+RUN npm ci
 
 COPY . .
 
-RUN npm run build
+EXPOSE 3000
 
-FROM nginx:alpine
-
-COPY --from=build /app/build /usr/share/nginx/html
-
-EXPOSE 80
-
-CMD ["nginx", "-g", "daemon off;"]
+CMD ["npm", "start"]
