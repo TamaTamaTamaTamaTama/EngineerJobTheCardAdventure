@@ -46,17 +46,31 @@ builder.Services.AddAuthentication(options =>
         ValidAudience = jwtSettings["Audience"],
         IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secretKey))
     };
+
+  
+    options.Events = new JwtBearerEvents
+    {
+        OnMessageReceived = context =>
+        {
+          
+            if (context.Request.Cookies.ContainsKey("authToken"))
+            {
+                context.Token = context.Request.Cookies["authToken"];
+            }
+            return Task.CompletedTask;
+        }
+    };
 });
 
 builder.Services.AddControllers();
 builder.Services.AddCors(options =>
 {
-    options.AddPolicy("AllowReactApp", policy =>
+    options.AddPolicy("AllowFrontend", policy =>
     {
-        policy.WithOrigins("http://localhost:3000", "https://localhost:3000")
-              .AllowAnyHeader()
+        policy.WithOrigins("http://localhost:3000")
               .AllowAnyMethod()
-              .AllowCredentials();
+              .AllowAnyHeader()
+              .AllowCredentials(); 
     });
 });
 builder.Services.AddScoped<IAuthService, AuthService>();
@@ -64,7 +78,7 @@ builder.Services.AddScoped<IAuthService, AuthService>();
 
 var app = builder.Build();
 
-app.UseCors("AllowReactApp");
+app.UseCors("AllowFrontend");
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();

@@ -1,5 +1,3 @@
-const API_BASE_URL = "http://localhost:5000";
-
 export interface RegisterDto {
     username: string;
     email: string;
@@ -12,7 +10,6 @@ export interface LoginDto {
 }
 
 export interface AuthResponse {
-    token: string;
     email: string;
     username: string;
     expiration: string;
@@ -24,11 +21,12 @@ export interface ApiError {
 }
 
 class AuthService {
-    private baseUrl = `${API_BASE_URL}/api/auth`;
+    private baseUrl = `/api/auth`;
 
     async register(userData: RegisterDto): Promise<{ message: string }> {
         const response = await fetch(`${this.baseUrl}/register`, {
             method: "POST",
+            credentials: "include", 
             headers: {
                 "Content-Type": "application/json",
             },
@@ -49,6 +47,7 @@ class AuthService {
     async login(credentials: LoginDto): Promise<AuthResponse> {
         const response = await fetch(`${this.baseUrl}/login`, {
             method: "POST",
+            credentials: "include", 
             headers: {
                 "Content-Type": "application/json",
             },
@@ -63,38 +62,14 @@ class AuthService {
             } as ApiError;
         }
 
-        const authResponse: AuthResponse = await response.json();
-        
-        this.setToken(authResponse.token);
-        
-        return authResponse;
+        return await response.json();
     }
 
-    logout(): void {
-        this.clearToken();
-    }
-
-    private token: string | null = null;
-
-    setToken(token: string): void {
-        this.token = token;
-    }
-
-    getToken(): string | null {
-        return this.token;
-    }
-
-    clearToken(): void {
-        this.token = null;
-    }
-
-    isAuthenticated(): boolean {
-        return this.token !== null;
-    }
-
-    getAuthHeader(): { Authorization: string } | {} {
-        const token = this.getToken();
-        return token ? { Authorization: `Bearer ${token}` } : {};
+    async logout(): Promise<void> {
+        await fetch(`${this.baseUrl}/logout`, {
+            method: "POST",
+            credentials: "include", 
+        });
     }
 }
 

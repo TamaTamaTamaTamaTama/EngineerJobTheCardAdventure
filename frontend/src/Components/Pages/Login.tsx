@@ -1,32 +1,23 @@
 import React from "react";
-
 import { useNavigate } from "react-router-dom";
 import { My_button } from "../Interactable_Components/Button";
 import { My_input } from "../Interactable_Components/Input";
 import { ApiError, authService } from "../../Services/authService";
+import { useAuth } from "../Context/AuthContext";
 
 export default function LoginPage() {
-
     const [email, setEmail] = React.useState("");
     const [password, setPassword] = React.useState("");
     const [error, setError] = React.useState("");
     const [loading, setLoading] = React.useState(false);
 
     const navigate = useNavigate();
-
-
-    React.useEffect(() => {
-        console.log("LoginPage mounted");
-        console.log("Current API_BASE_URL:", "http://localhost:5000");
-    }, []);
-
+    const { login } = useAuth();
 
     const handleLogin = async (e: React.FormEvent) => {
         e.preventDefault();
-        console.log("handleRegister function called");
         setError("");
-        console.log("=== LOGIN STARTED ===");
-        console.log("Form data:", { email, password });
+
         if (!email || !password) {
             setError("All fields are required");
             return;
@@ -35,26 +26,26 @@ export default function LoginPage() {
         setLoading(true);
 
         try {
-            console.log("Making API call to:", "http://localhost:5000/api/auth/login");
-
             const response = await authService.login({
                 email,
                 password
             });
 
-            console.log("Login successful:", response);
+
+            login({
+                id: '',
+                email: response.email,
+                userName: response.username
+            });
+
             navigate('/');
-        }
-        catch (err: any) {
+        } catch (err: any) {
             const apiError = err as ApiError;
             if (apiError.statusCode === 401) {
                 setError("Invalid email or password");
-            }
-            else {
+            } else {
                 setError(apiError.message || "Login failed");
             }
-
-            console.error("Login error:", err);
         } finally {
             setLoading(false);
         }
@@ -87,7 +78,6 @@ export default function LoginPage() {
 
                 <My_button label="I don't have an account yet" handleClick={() => navigate('/auth/register')} />
             </form>
-
         </div>
-    )
-}   
+    );
+}

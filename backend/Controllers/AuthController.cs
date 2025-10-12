@@ -41,44 +41,58 @@ namespace backend.Controllers
 
             var result = await _authService.LoginAsync(model);
 
-            if (result.Succeeded)
-                return Ok(result.Data);
+            if (!result.Succeeded)
+                return Unauthorized(new { message = result.Errors.FirstOrDefault() ?? "Login failed" });
 
-            return Unauthorized(new { message = result.Errors.FirstOrDefault() ?? "Login failed" });
+
+            Response.Cookies.Append("authToken", result.Data.Token, new CookieOptions
+            {
+                HttpOnly = true,
+                Secure = true,
+                SameSite = SameSiteMode.Lax,
+                Expires = DateTimeOffset.UtcNow.AddMinutes(60),
+                Path = "/"
+            });
+
+            return Ok(new
+            {
+                token = result.Data.Token,
+                email = result.Data.Email,
+                username = result.Data.Username,
+                expiration = result.Data.Expiration
+            });
         }
+
 
         [HttpGet("validate")]
         [Authorize]
         public async Task<IActionResult> ValidateToken()
         {
             var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-            
+
             if (string.IsNullOrEmpty(userId))
                 return Unauthorized();
-            
+
             var result = await _authService.ValidateTokenAsync(userId);
-            
+
             if (result.Succeeded)
                 return Ok(result.Data);
-            
+
             return Unauthorized();
         }
 
-        [HttpPost("logout")]
-        [Authorize]
+       [HttpPost("logout")]
         public async Task<IActionResult> Logout()
         {
-            var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-            
-            if (string.IsNullOrEmpty(userId))
-                return Unauthorized();
-            
-            var result = await _authService.LogoutAsync(userId);
-            
-            if (result.Succeeded)
-                return Ok(new { message = "Logged out successfully" });
-            
-            return BadRequest(new { message = "Logout failed" });
+            Response.Cookies.Delete("authToken", new CookieOptions
+            {
+                HttpOnly = true,
+                Secure = false,
+                SameSite = SameSiteMode.Lax,
+                Path = "/"
+            });
+
+            return Ok(new { message = "Logged out successfully" });
         }
     }
 }

@@ -8,7 +8,7 @@ interface User {
 
 interface AuthContextType {
     user: User | null;
-    login: (token: string, user: User) => void;
+    login: (user: User) => void;
     logout: () => void;
     isAuthenticated: boolean;
 }
@@ -19,12 +19,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const [user, setUser] = useState<User | null>(null);
     const [loading, setLoading] = useState(true);
 
-    const validateToken = async (token: string): Promise<User | null> => {
+    const validateToken = async (): Promise<User | null> => {
         try {
             const response = await fetch('/api/auth/validate', {
                 method: 'GET',
+                credentials: 'include',
                 headers: {
-                    'Authorization': `Bearer ${token}`,
                     'Content-Type': 'application/json',
                 },
             });
@@ -33,6 +33,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
                 const userData = await response.json();
                 return userData;
             }
+
+            if (response.status === 401) {
+                console.log('No active session - user not logged in');
+            }
+
             return null;
         } catch (error) {
             console.error('Token validation failed:', error);
@@ -40,47 +45,31 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         }
     };
 
-    const login = (token: string, userData: User) => {
-        localStorage.setItem('authToken', token);
-        localStorage.setItem('userData', JSON.stringify(userData));
+    const login = (userData: User) => {
         setUser(userData);
     };
 
     const logout = async () => {
         try {
-            const token = localStorage.getItem('authToken');
             await fetch('/api/auth/logout', {
                 method: 'POST',
+                credentials: 'include',
                 headers: {
-                    'Authorization': `Bearer ${token}`,
                     'Content-Type': 'application/json',
                 },
             });
         } catch (error) {
             console.error('Logout error:', error);
         } finally {
-            localStorage.removeItem('authToken');
-            localStorage.removeItem('userData');
             setUser(null);
         }
     };
 
     useEffect(() => {
         const initializeAuth = async () => {
-            const token = localStorage.getItem('authToken');
-            const storedUser = localStorage.getItem('userData');
-
-            if (token && storedUser) {
-
-                const userData = await validateToken(token);
-                if (userData) {
-                    setUser(userData);
-                    localStorage.setItem('userData', JSON.stringify(userData));
-                } else {
-
-                    localStorage.removeItem('authToken');
-                    localStorage.removeItem('userData');
-                }
+            const userData = await validateToken();
+            if (userData) {
+                setUser(userData);
             }
             setLoading(false);
         };

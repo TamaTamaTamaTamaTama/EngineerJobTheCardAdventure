@@ -19,37 +19,26 @@ export default function RegisterPage() {
     const ComparePasswords = (value: string) => {
         setRepeatPassword(value);
         if (value !== password) {
-            console.log("Passwords do not match");
             setPasswordsMatch(false);
         }
         else {
-            console.log("Passwords match");
             setPasswordsMatch(true);
         }
     }
 
-    React.useEffect(() => {
-        console.log("RegisterPage mounted");
-        console.log("Current API_BASE_URL:", "http://localhost:5000");
-    }, []);
 
     const handlePasswordChange = (value: string) => {
         setPassword(value);
         if (repeatpassword && value !== repeatpassword) {
-            console.log("Passwords do not match");
             setPasswordsMatch(false);
         } else {
-            console.log("Passwords match");
             setPasswordsMatch(true);
         }
     }
 
     const handleRegister = async (e: React.FormEvent) => {
         e.preventDefault();
-        console.log("handleRegister function called");
         setError("");
-        console.log("=== REGISTRATION STARTED ===");
-        console.log("Form data:", { username, email, password, repeatpassword });
 
         if (!username || !email || !password || !repeatpassword) {
             setError("All fields are required");
@@ -66,20 +55,14 @@ export default function RegisterPage() {
             return;
         }
 
-        console.log("Form submitted with data:", { username, email, password });
-
         setLoading(true);
 
         try {
-            console.log("Making API call to:", "http://localhost:5000/api/user");
             const result = await authService.register({
                 username,
                 email,
                 password
             });
-
-            console.log("Backend response:", result);
-            console.log("User registered successfully");
             navigate('/auth/login');
         } catch (err) {
             console.error("Registration failed:", err);

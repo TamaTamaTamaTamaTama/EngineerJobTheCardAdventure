@@ -9,6 +9,7 @@ import { ThemeProvider } from './Components/Context/ThemeContext';
 import AuthPage from './Components/Pages/Auth';
 import LoginPage from './Components/Pages/Login';
 import RegisterPage from './Components/Pages/Register';
+import { AuthProvider } from './Components/Context/AuthContext';
 
 
 const router = createBrowserRouter([
@@ -44,10 +45,12 @@ const root = ReactDOM.createRoot(
 );
 root.render(
   <React.StrictMode>
-    <ThemeProvider>
-      <RouterProvider router={router} />
-    </ThemeProvider>
-  </React.StrictMode>
+    <AuthProvider>
+      <ThemeProvider>
+        <RouterProvider router={router} />
+      </ThemeProvider>
+    </AuthProvider >
+  </React.StrictMode >
 );
 
 
