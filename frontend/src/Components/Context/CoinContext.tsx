@@ -1,0 +1,91 @@
+import React, { createContext, useContext, useEffect, useState, useRef } from 'react';
+import { CoinManager } from '../../Services/CoinManager';
+import { coinService } from '../../Services/coinService';
+import { CoinState } from '../../Components/Types/coin.types';
+import { useAuth } from '../../Components/Context/AuthContext';
+
+interface CoinContextValue {
+    coinState: CoinState;
+    earnCoins: (amount?: number) => void;
+    forceSync: () => Promise<void>;
+    isLoading: boolean;
+}
+
+const CoinContext = createContext<CoinContextValue | undefined>(undefined);
+
+export const CoinProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+    const { isAuthenticated } = useAuth();
+    const [coinState, setCoinState] = useState<CoinState>({
+        totalCoins: 0,
+        pendingCoins: 0,
+        displayCoins: 0,
+        lastSyncTime: Date.now(),
+        isSyncing: false,
+    });
+    const [isLoading, setIsLoading] = useState(true);
+
+    const coinManagerRef = useRef<CoinManager | null>(null);
+
+    useEffect(() => {
+        if (!isAuthenticated) {
+            coinManagerRef.current = null;
+            setIsLoading(false);
+            return;
+        }
+
+        let mounted = true;
+
+        const initialize = async () => {
+            try {
+                const { totalCoins } = await coinService.getCoins();
+
+                if (!mounted) return;
+
+                coinManagerRef.current = new CoinManager(
+                    totalCoins,
+                    (newState) => setCoinState(newState),
+                    (request) => coinService.syncCoins(request)
+                );
+
+                setIsLoading(false);
+            } catch (error) {
+                console.error('Failed to initialize coins:', error);
+                setIsLoading(false);
+            }
+        };
+
+        initialize();
+
+        return () => {
+            mounted = false;
+            if (coinManagerRef.current) {
+                coinManagerRef.current.destroy();
+                coinManagerRef.current = null;
+            }
+        };
+    }, [isAuthenticated]);
+
+    const earnCoins = (amount?: number) => {
+        coinManagerRef.current?.earnCoins(amount);
+    };
+
+    const forceSync = async () => {
+        if (coinManagerRef.current) {
+            await coinManagerRef.current.forceSync();
+        }
+    };
+
+    return (
+        <CoinContext.Provider value={{ coinState, earnCoins, forceSync, isLoading }}>
+            {children}
+        </CoinContext.Provider>
+    );
+};
+
+export const useCoins = () => {
+    const context = useContext(CoinContext);
+    if (!context) {
+        throw new Error('useCoins must be used within CoinProvider');
+    }
+    return context;
+};

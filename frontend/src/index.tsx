@@ -10,6 +10,8 @@ import AuthPage from './Components/Pages/Auth';
 import LoginPage from './Components/Pages/Login';
 import RegisterPage from './Components/Pages/Register';
 import { AuthProvider } from './Components/Context/AuthContext';
+import Clicker from './Components/Pages/Clicker';
+import { CoinProvider } from './Components/Context/CoinContext';
 
 
 const router = createBrowserRouter([
@@ -30,8 +32,12 @@ const router = createBrowserRouter([
             path: '/auth/register',
             element: <RegisterPage />,
           }
-        ]
+        ],
       },
+      {
+        path: '/clicker',
+        element: <Clicker />
+      }
 
     ]
 
@@ -46,9 +52,11 @@ const root = ReactDOM.createRoot(
 root.render(
   <React.StrictMode>
     <AuthProvider>
-      <ThemeProvider>
-        <RouterProvider router={router} />
-      </ThemeProvider>
+      <CoinProvider>
+        <ThemeProvider>
+          <RouterProvider router={router} />
+        </ThemeProvider>
+      </CoinProvider>
     </AuthProvider >
   </React.StrictMode >
 );

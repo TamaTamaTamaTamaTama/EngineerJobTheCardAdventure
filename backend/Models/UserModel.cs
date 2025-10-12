@@ -4,10 +4,16 @@ using Microsoft.AspNetCore.Identity;
 
 namespace backend.Models
 {
-    public class User: IdentityUser
+    public class User : IdentityUser
     {
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
+        
+        [Column(TypeName = "bigint")]
+        public long TotalCoins { get; set; } = 0;
 
+        [Column(TypeName = "bigint")]
+        public int PremiumCurrency { get; set; } = 0;
+        public DateTime? LastCoinEarn { get; set; }
     }
 }

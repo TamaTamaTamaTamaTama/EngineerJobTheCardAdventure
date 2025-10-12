@@ -5,11 +5,15 @@ import './index.css';
 import { ThemeToggle } from "./Components/Interactable_Components/ThemeToggle";
 import { useAuth } from "./Components/Context/AuthContext";
 import { authService } from "./Services/authService";
+import { CoinManager } from "./Services/CoinManager";
+import React from "react";
+import { useCoins } from "./Components/Context/CoinContext";
 
 export default function App() {
 
   const navigate = useNavigate();
   const { user, isAuthenticated, logout } = useAuth();
+  const { forceSync } = useCoins();
 
   const handleLogin = (event: React.MouseEvent<HTMLButtonElement>) => {
     navigate('/auth/login');
@@ -20,6 +24,7 @@ export default function App() {
   }
 
   const handleLogout = async () => {
+    await forceSync();
     await authService.logout();
     logout();
     navigate('/');
@@ -33,11 +38,13 @@ export default function App() {
           <>
             <span className="text-foreground">Hello, {user?.userName}</span>
             <My_button label='Logout' handleClick={handleLogout} />
+            <My_button label='Click!' handleClick={() => navigate('clicker')} />
           </>
         ) : (
           <>
-            <My_button label='Login' handleClick={() => navigate('/auth/login')} />
-            <My_button label='Register' handleClick={() => navigate('/auth/register')} />
+            <My_button label='Login' handleClick={handleLogin} />
+            <My_button label='Register' handleClick={handleRegister} />
+
           </>
         )}
         <ThemeToggle />
