@@ -1,32 +1,13 @@
-import { useEffect } from "react";
 import { My_button } from "../Interactable_Components/Button";
 import { useCoins } from '../Context/CoinContext';
-import { useAuth } from "../Context/AuthContext";
-import { useNavigate } from "react-router-dom";
 
 export default function Clicker() {
     const { coinState, earnCoins, isLoading } = useCoins();
-    const { isAuthenticated } = useAuth();
-    const navigate = useNavigate();
-
-    useEffect(() => {
-        if (!isAuthenticated && !isLoading) {
-            navigate('/auth/login');
-        }
-    }, [isAuthenticated, isLoading, navigate]);
 
     if (isLoading) {
         return (
             <div className="flex items-center justify-center min-h-screen">
                 <p>Loading...</p>
-            </div>
-        );
-    }
-
-    if (!isAuthenticated) {
-        return (
-            <div className="flex items-center justify-center min-h-screen">
-                <p>Redirecting to login...</p>
             </div>
         );
     }
