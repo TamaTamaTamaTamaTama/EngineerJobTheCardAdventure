@@ -1,5 +1,7 @@
 import { CoinState, SyncRequest, SyncResponse } from '../Components/Types/coin.types';
 
+const SYNC_INTERVAL = 30000; 
+
 export class CoinManager {
   private state: CoinState = {
     totalCoins: 0,
@@ -7,10 +9,10 @@ export class CoinManager {
     displayCoins: 0,
     lastSyncTime: Date.now(),
     isSyncing: false,
+    nextSyncTime: Date.now() + SYNC_INTERVAL,
   };
 
   private syncTimer: number | null = null;
-  private syncInterval = 30000;
 
   constructor(
   initialCoins: number,
@@ -19,6 +21,7 @@ export class CoinManager {
 ) {
   this.state.totalCoins = initialCoins;
   this.state.displayCoins = initialCoins;
+  this.state.nextSyncTime = Date.now() + SYNC_INTERVAL;
   this.initialize();
   this.notifyStateChange(); 
 }
@@ -26,7 +29,7 @@ export class CoinManager {
   private initialize() {
     this.syncTimer = window.setInterval(() => {
       this.sync();
-    }, this.syncInterval);
+    }, SYNC_INTERVAL);
 
     window.addEventListener('beforeunload', () => {
       if (this.state.pendingCoins > 0) {
@@ -54,6 +57,10 @@ export class CoinManager {
     if (this.state.pendingCoins >= 100) {
       this.sync();
     }
+  }
+
+    public getTimeUntilNextSync(): number {
+    return Math.max(0, this.state.nextSyncTime - Date.now());
   }
 
   public getState(): CoinState {
@@ -93,6 +100,7 @@ export class CoinManager {
         this.state.pendingCoins -= amountToSync;
         this.state.displayCoins = this.state.totalCoins + this.state.pendingCoins;
         this.state.lastSyncTime = response.serverTime;
+        this.state.nextSyncTime = Date.now() + SYNC_INTERVAL;
       }
     } catch (error) {
       console.error('Sync failed:', error);

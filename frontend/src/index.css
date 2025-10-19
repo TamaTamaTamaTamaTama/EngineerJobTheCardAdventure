@@ -1,18 +1,77 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
 @layer base {
   :root {
     --background: white;
     --foreground: black;
-    --card: #f0f0f0;
-    --card-foreground: black;
+    --card: #f9fafb; 
+    --card-foreground: #111827; 
+    --muted: #f3f4f6;
+    --muted-foreground: #6b7280; 
+    --border: #e5e7eb;
+    --primary: #F9A476;
+    --primary-foreground: white;
+    --accent: #fef08a;
+    --accent-foreground: #a16207; 
+    --destructive: #ef4444;
+    --destructive-foreground: white;
   }
 
   .dark {
-    --background: #121212;
-    --foreground: white;
-    --card: #262626;
-    --card-foreground: white;
+    --background: #2a160f; 
+    --foreground: #f8fafc;
+    --card: #1e293b; 
+    --card-foreground: #f1f5f9;
+    --muted: #334155; 
+    --muted-foreground: #94a3b8; 
+    --border: #334155; 
+    --primary: #f23933c3;
+    --primary-foreground: #0f172a;
+    --accent: #fde047;
+    --accent-foreground: #713f12; 
+    --destructive: #f87171;
+    --destructive-foreground: #0f172a; 
+  }
+
+@layer components {
+  .btn-primary {
+    @apply px-4 py-2 rounded-md focus:outline-none focus:ring-2;
+    background-color: var(--primary);
+    color: var(--foreground);
+  }
+  
+  .btn-primary:hover {
+    background-color: color-mix(in srgb, var(--primary) 90%, black);
   }
 }
+
+  .input-base {
+    @apply px-3 py-2 border rounded-md focus:outline-none focus:ring-2;
+    background-color: var(--card);
+    color: var(--card-foreground);
+    border-color: var(--border);
+  }
+
+    .input-base:focus {
+    ring-color: var(--primary);
+  }
+
+   .theme-toggle {
+    @apply px-4 py-2 rounded transition-colors;
+    background-color: var(--muted);
+    color: var(--muted-foreground);
+  }
+
+  .theme-toggle:hover {
+    background-color: var(--border);
+  }
+}
+
+@layer utilities {
+  .text-required {
+    color: var(--destructive);
+  }
+}
+

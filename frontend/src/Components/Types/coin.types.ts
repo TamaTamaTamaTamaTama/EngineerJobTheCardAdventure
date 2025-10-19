@@ -3,7 +3,8 @@ export interface CoinState {
   pendingCoins: number;   
   displayCoins: number;   
   lastSyncTime: number;   
-  isSyncing: boolean;      
+  isSyncing: boolean;     
+  nextSyncTime: number; 
 }
 
 export interface SyncRequest {

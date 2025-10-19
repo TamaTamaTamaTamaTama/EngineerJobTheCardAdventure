@@ -21,6 +21,7 @@ export const CoinProvider: React.FC<{ children: React.ReactNode }> = ({ children
         displayCoins: 0,
         lastSyncTime: Date.now(),
         isSyncing: false,
+        nextSyncTime: 0
     });
     const [isLoading, setIsLoading] = useState(true);
 
