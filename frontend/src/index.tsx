@@ -13,6 +13,7 @@ import { AuthProvider } from './Components/Context/AuthContext';
 import Clicker from './Components/Pages/Clicker';
 import { CoinProvider } from './Components/Context/CoinContext';
 import { ProtectedRoute } from './Components/Interactable_Components/ProtectedRoute';
+import Shop from './Components/Pages/Shop';
 
 
 const router = createBrowserRouter([
@@ -40,6 +41,14 @@ const router = createBrowserRouter([
         element: (
           <ProtectedRoute>
             <Clicker />
+          </ProtectedRoute>
+        )
+      },
+      {
+        path: '/shop',
+        element: (
+          <ProtectedRoute>
+            <Shop />
           </ProtectedRoute>
         )
       }

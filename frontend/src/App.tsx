@@ -5,7 +5,6 @@ import './index.css';
 import { ThemeToggle } from "./Components/Interactable_Components/ThemeToggle";
 import { useAuth } from "./Components/Context/AuthContext";
 import { authService } from "./Services/authService";
-import { CoinManager } from "./Services/CoinManager";
 import React from "react";
 import { useCoins } from "./Components/Context/CoinContext";
 
@@ -39,12 +38,12 @@ export default function App() {
             <span className="text-foreground">Hello, {user?.userName}</span>
             <My_button label='Logout' handleClick={handleLogout} />
             <My_button label='Click!' handleClick={() => navigate('clicker')} />
+            <My_button label='Shop' handleClick={() => navigate('shop')} />
           </>
         ) : (
           <>
             <My_button label='Login' handleClick={handleLogin} />
             <My_button label='Register' handleClick={handleRegister} />
-
           </>
         )}
         <ThemeToggle />
