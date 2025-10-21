@@ -74,10 +74,11 @@ builder.Services.AddCors(options =>
     });
 });
 builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<ICardPackService, CardPackService>();
 
 
 var app = builder.Build();
-
+app.UseRouting();
 app.UseCors("AllowFrontend");
 app.UseAuthentication();
 app.UseAuthorization();

@@ -9,6 +9,8 @@ namespace backend.Data
         public AppDbContext(DbContextOptions<AppDbContext> options) : base(options)
         {
         }
+        public DbSet<CardPack> CardPacks { get; set; } = null!;
+        public DbSet<UserInventory> UserInventories { get; set; } = null!;
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

@@ -1,0 +1,13 @@
+using backend.Models;
+
+namespace backend.Services.Interfaces
+{
+    public interface ICardPackService
+    {
+        Task<List<CardPack>> GetAllCardPacksAsync();
+        Task<CardPack?> GetCardPackByIdAsync(int id);
+        Task<CardPack> CreateCardPackAsync(CardPack cardPack);
+        Task<bool> DeleteCardPackAsync(int id);
+        Task<CardPack?> UpdateCardPackAsync(int id, CardPack cardPack);
+    }
+}

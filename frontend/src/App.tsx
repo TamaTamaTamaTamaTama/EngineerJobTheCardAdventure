@@ -39,6 +39,7 @@ export default function App() {
             <My_button label='Logout' handleClick={handleLogout} />
             <My_button label='Click!' handleClick={() => navigate('clicker')} />
             <My_button label='Shop' handleClick={() => navigate('shop')} />
+            <My_button label='Pack Inventory' handleClick={() => navigate('pack-inventory')} />
           </>
         ) : (
           <>

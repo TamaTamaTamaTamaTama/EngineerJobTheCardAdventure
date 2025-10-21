@@ -4,7 +4,7 @@ import { useEffect } from "react";
 
 
 export default function Shop() {
-    const { coinState, earnCoins, forceSync, isLoading } = useCoins();
+    const { coinState, forceSync, isLoading } = useCoins();
 
     useEffect(() => {
         const syncOnEnter = async () => {

@@ -14,6 +14,7 @@ import Clicker from './Components/Pages/Clicker';
 import { CoinProvider } from './Components/Context/CoinContext';
 import { ProtectedRoute } from './Components/Interactable_Components/ProtectedRoute';
 import Shop from './Components/Pages/Shop';
+import { PackInventory } from './Components/Pages/PackInventory';
 
 
 const router = createBrowserRouter([
@@ -49,6 +50,14 @@ const router = createBrowserRouter([
         element: (
           <ProtectedRoute>
             <Shop />
+          </ProtectedRoute>
+        )
+      },
+      {
+        path: '/pack-inventory',
+        element: (
+          <ProtectedRoute>
+            <PackInventory />
           </ProtectedRoute>
         )
       }
