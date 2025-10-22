@@ -6,7 +6,7 @@ export interface CardPack {
     description?: string;
     price: number;
     isAvailable: boolean;
-    ImagePath?: string;
+    imagePath?: string; 
 }
 
 export interface CardPackBuyRequest {

@@ -2,6 +2,8 @@ using backend.Data;
 using backend.Models;
 using backend.Services;
 using backend.Services.Interfaces;
+using Microsoft.Extensions.FileProviders;
+using System.IO;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -28,6 +30,11 @@ builder.Services.AddIdentity<User, IdentityRole>(options =>
 
 var jwtSettings = builder.Configuration.GetSection("JwtSettings");
 var secretKey = jwtSettings["SecretKey"];
+
+if (string.IsNullOrWhiteSpace(secretKey))
+{
+    throw new InvalidOperationException("JwtSettings:SecretKey is not configured. Please set it in configuration.");
+}
 
 builder.Services.AddAuthentication(options =>
 {
@@ -80,6 +87,13 @@ builder.Services.AddScoped<IInventoryService, InventoryService>();
 var app = builder.Build();
 app.UseRouting();
 app.UseCors("AllowFrontend");
+
+app.UseStaticFiles(new StaticFileOptions
+{
+    FileProvider = new PhysicalFileProvider(Path.Combine(builder.Environment.ContentRootPath, "Images")),
+    RequestPath = "/Images"
+});
+
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();

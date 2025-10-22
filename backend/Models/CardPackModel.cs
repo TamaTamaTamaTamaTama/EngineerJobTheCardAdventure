@@ -26,7 +26,8 @@ namespace backend.Models
 
         public bool IsAvailable { get; set; } = true;
 
-        public string? ImagePath { get; set; } = "../Images/CardPackCovers/placeholder.jpg";
+   
+    public string? ImagePath { get; set; } = "/Images/CardPackCovers/placeholder.jpg";
 
     }
 

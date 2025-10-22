@@ -14,6 +14,7 @@ export default function Shop() {
     const [error, setError] = useState<string>("");
     const [buyingPackId, setBuyingPackId] = useState<number | null>(null);
     const [quantityMap, setQuantityMap] = useState<Record<number, number>>({});
+    const [imgOrientation, setImgOrientation] = useState<Record<number, 'landscape' | 'portrait'>>({});
 
 
     const { isAuthenticated } = useAuth();
@@ -165,6 +166,14 @@ export default function Shop() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 mt-4">
                 {packs.map(pack => {
+
+                    const rawPath = pack.imagePath ?? (pack as any).ImagePath ?? '/Images/CardPackCovers/placeholder.jpg';
+                    const backendBase = process.env.REACT_APP_API_BASE || 'http://localhost:5000';
+                    const imageUrl = rawPath.startsWith('http') ? rawPath : `${backendBase}${rawPath}`;
+                    const orientation = imgOrientation[pack.id] ?? 'portrait';
+                    const commonFillClass = "w-full h-48 md:h-56 lg:h-64 object-cover object-center rounded bg-gray-100";
+                    const imgClass = commonFillClass;
+
                     const maxAffordable = pack.price > 0 ? Math.floor((coins ?? 0) / pack.price) : 9999;
                     const qty = quantityMap[pack.id] ?? 0;
 
@@ -186,6 +195,23 @@ export default function Shop() {
 
                     return (
                         <div key={pack.id} className="border rounded p-3 flex flex-col justify-between">
+                            <div className="mb-2">
+                                <a href={imageUrl} target="_blank" rel="noopener noreferrer">
+                                    <img
+                                        src={imageUrl}
+                                        alt={pack.name}
+                                        className={imgClass}
+                                        onLoad={(e) => {
+                                            try {
+                                                const w = (e.currentTarget as HTMLImageElement).naturalWidth;
+                                                const h = (e.currentTarget as HTMLImageElement).naturalHeight;
+                                                setImgOrientation(prev => ({ ...prev, [pack.id]: w > h ? 'landscape' : 'portrait' }));
+                                            } catch {
+                                            }
+                                        }}
+                                    />
+                                </a>
+                            </div>
                             <div>
                                 <h3 className="font-semibold">{pack.name}</h3>
                                 <p className="text-sm text-gray-600">Price: {pack.price}</p>

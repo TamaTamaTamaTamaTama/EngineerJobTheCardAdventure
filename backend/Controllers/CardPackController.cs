@@ -15,10 +15,58 @@ namespace backend.Controllers
             _cardPackService = cardPackService;
         }
 
+        private string NormalizeImagePath(string? p)
+        {
+         
+            const string fallback = "/Images/CardPackCovers/placeholder.jpg";
+            if (string.IsNullOrWhiteSpace(p)) return fallback;
+
+            var s = p.Replace('\\', '/').Trim();
+
+
+            while (s.StartsWith("../") || s.StartsWith("..\\"))
+            {
+                s = s.Substring(3);
+            }
+
+      
+            s = s.TrimStart('/');
+
+          
+            if (s.Contains("..")) return fallback;
+
+        
+            var lower = s.ToLowerInvariant();
+            if (!s.Contains('/') && (lower.EndsWith(".jpg") || lower.EndsWith(".jpeg") || lower.EndsWith(".png") || lower.EndsWith(".webp") || lower.EndsWith(".gif") || lower.EndsWith(".svg")))
+            {
+                return $"/Images/CardPackCovers/{s}";
+            }
+
+          
+            if (s.StartsWith("Images/", StringComparison.OrdinalIgnoreCase))
+            {
+                return "/" + s;
+            }
+
+           
+            if (s.StartsWith("CardPackCovers/", StringComparison.OrdinalIgnoreCase))
+            {
+                return "/Images/" + s;
+            }
+
+         
+            return fallback;
+        }
+
         [HttpGet]
         public async Task<ActionResult<List<CardPack>>> GetAllCardPacks()
         {
             var cardPacks = await _cardPackService.GetAllCardPacksAsync();
+       
+            foreach (var cp in cardPacks)
+            {
+                cp.ImagePath = NormalizeImagePath(cp.ImagePath);
+            }
             return Ok(cardPacks);
         }
 
@@ -26,6 +74,10 @@ namespace backend.Controllers
         public async Task<ActionResult<List<CardPack>>> GetAvailableCardPacks()
         {
             var cardPacks = await _cardPackService.GetAvailableCardPacks();
+            foreach (var cp in cardPacks)
+            {
+                cp.ImagePath = NormalizeImagePath(cp.ImagePath);
+            }
             return Ok(cardPacks);
         }
 
@@ -37,6 +89,7 @@ namespace backend.Controllers
             {
                 return NotFound();
             }
+            cardPack.ImagePath = NormalizeImagePath(cardPack.ImagePath);
             return Ok(cardPack);
         }
 
@@ -44,6 +97,8 @@ namespace backend.Controllers
         public async Task<ActionResult<CardPack>> CreateCardPack(CardPack cardPack)
         {
             var created = await _cardPackService.CreateCardPackAsync(cardPack);
+         
+            created.ImagePath = NormalizeImagePath(created.ImagePath);
             return CreatedAtAction(nameof(GetCardPack), new { id = created.Id }, created);
         }
 
@@ -64,6 +119,7 @@ namespace backend.Controllers
             {
                 return NotFound();
             }
+            updated.ImagePath = NormalizeImagePath(updated.ImagePath);
             return Ok(updated);
         }
 
