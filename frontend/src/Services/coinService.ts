@@ -1,6 +1,6 @@
 import { SyncRequest, SyncResponse } from '../Components/Types/coin.types';
 
-class CoinService {
+export class CoinService {
     private baseUrl = '/api/coins';
 
     async syncCoins(request: SyncRequest): Promise<SyncResponse> {

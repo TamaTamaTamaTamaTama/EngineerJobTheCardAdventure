@@ -64,7 +64,11 @@ export default function Clicker() {
 
             <My_button
                 label="Click me!"
-                handleClick={() => earnCoins(1)}
+                handleClick={async () => {
+
+                    earnCoins(1);
+                    await new Promise(r => setTimeout(r, 200));
+                }}
             />
 
 
@@ -77,15 +81,14 @@ export default function Clicker() {
                         borderColor: 'var(--border)'
                     }}
                 >
-                    <p className="text-sm mb-2" style={{ color: 'var(--muted-foreground)' }}>
-                        {coinState.pendingCoins} coins pending sync
-                        {coinState.isSyncing && ' (syncing...)'}
+                    <div className="text-sm mb-2" style={{ color: 'var(--muted-foreground)' }}>
+                        <div>{coinState.pendingCoins} coins pending sync{coinState.isSyncing && ' (syncing...)'}</div>
 
                         {!coinState.isSyncing && timeUntilSync > 0 && (
                             <div className="mb-3">
-                                <p className="text-xs mb-1" style={{ color: 'var(--muted-foreground)' }}>
+                                <div className="text-xs mb-1" style={{ color: 'var(--muted-foreground)' }}>
                                     Next auto-sync in: {formatTime(timeUntilSync)}s
-                                </p>
+                                </div>
                                 <div className="w-full bg-gray-200 rounded-full h-2.5 mb-2"
                                     style={{ backgroundColor: 'var(--muted)' }}>
                                     <div
@@ -98,7 +101,7 @@ export default function Clicker() {
                                 </div>
                             </div>
                         )}
-                    </p>
+                    </div>
                     <My_button
                         label="Force Sync"
                         handleClick={handleForcedSync}

@@ -19,6 +19,13 @@ namespace backend.Services
             return await _context.CardPacks.ToListAsync();
         }
 
+        public async Task<List<CardPack>> GetAvailableCardPacks()
+        {
+            return await _context.CardPacks
+                .Where(cp => cp.IsAvailable)
+                .ToListAsync();
+        }
+
         public async Task<CardPack?> GetCardPackByIdAsync(int id)
         {
             return await _context.CardPacks.FindAsync(id);

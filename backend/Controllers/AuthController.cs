@@ -87,7 +87,7 @@ namespace backend.Controllers
             Response.Cookies.Delete("authToken", new CookieOptions
             {
                 HttpOnly = true,
-                Secure = false,
+                Secure = true,
                 SameSite = SameSiteMode.Lax,
                 Path = "/"
             });

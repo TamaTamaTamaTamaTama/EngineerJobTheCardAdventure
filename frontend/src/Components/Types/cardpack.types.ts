@@ -1,0 +1,22 @@
+import { InventoryPack } from "./inventory.types";
+
+export interface CardPack {
+    id: number;
+    name: string;
+    description?: string;
+    price: number;
+    isAvailable: boolean;
+    ImagePath?: string;
+}
+
+export interface CardPackBuyRequest {
+    packId: number;
+    quantity: number;
+}
+
+export interface CardPackBuyResponse {
+    success: boolean;
+    message?: string;
+    newCoinBalance?: number;
+    inventoryUpdated?: InventoryPack[];
+}

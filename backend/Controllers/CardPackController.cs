@@ -15,7 +15,6 @@ namespace backend.Controllers
             _cardPackService = cardPackService;
         }
 
-
         [HttpGet]
         public async Task<ActionResult<List<CardPack>>> GetAllCardPacks()
         {
@@ -23,8 +22,15 @@ namespace backend.Controllers
             return Ok(cardPacks);
         }
 
-        [HttpGet("{id}")]
-        public async Task<ActionResult<CardPack>> GetCardPack(int id)
+        [HttpGet("available")]
+        public async Task<ActionResult<List<CardPack>>> GetAvailableCardPacks()
+        {
+            var cardPacks = await _cardPackService.GetAvailableCardPacks();
+            return Ok(cardPacks);
+        }
+
+    [HttpGet("{id:int}")]
+    public async Task<ActionResult<CardPack>> GetCardPack(int id)
         {
             var cardPack = await _cardPackService.GetCardPackByIdAsync(id);
             if (cardPack == null)
@@ -42,16 +48,16 @@ namespace backend.Controllers
         }
 
 
-        [HttpDelete("{id}")]
-        public async Task<ActionResult> DeleteCardPack(int id)
+    [HttpDelete("{id:int}")]
+    public async Task<ActionResult> DeleteCardPack(int id)
         {
             var result = await _cardPackService.DeleteCardPackAsync(id);
             if (!result) return NotFound();
             return NoContent();
         }
 
-        [HttpPut("{id}")]
-        public async Task<ActionResult<CardPack>> UpdateCardPack(int id, CardPack cardPack)
+    [HttpPut("{id:int}")]
+    public async Task<ActionResult<CardPack>> UpdateCardPack(int id, CardPack cardPack)
         {
             var updated = await _cardPackService.UpdateCardPackAsync(id, cardPack);
             if (updated == null)

@@ -50,6 +50,18 @@ export class CoinManager {
   }
 
   public earnCoins(amount: number = 1) {
+    try {
+      console.debug(`[CoinManager] earnCoins called`, { amount, time: Date.now() });
+   
+      const now = Date.now();
+      if ((this as any).__lastEarnTime && now - (this as any).__lastEarnTime < 50) {
+        try {
+          console.trace('[CoinManager] earnCoins burst detected');
+        } catch {}
+      }
+      (this as any).__lastEarnTime = now;
+    } catch {}
+
     this.state.pendingCoins += amount;
     this.state.displayCoins += amount;
     this.notifyStateChange();
@@ -70,6 +82,14 @@ export class CoinManager {
   public async forceSync(): Promise<void> {
     return this.sync();
 }
+
+
+  public applyServerTotals(newTotal: number) {
+    this.state.totalCoins = newTotal;
+    this.state.displayCoins = this.state.totalCoins + this.state.pendingCoins;
+    this.state.lastSyncTime = Date.now();
+    this.notifyStateChange();
+  }
 
   public destroy() {
     if (this.syncTimer !== null) {

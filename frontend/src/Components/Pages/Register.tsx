@@ -3,7 +3,8 @@ import React from "react";
 import { useNavigate } from "react-router-dom";
 import { My_button } from "../Interactable_Components/Button";
 import { My_input } from "../Interactable_Components/Input";
-import { authService, ApiError } from "../../Services/authService";
+import { authService } from "../../Services/authService";
+import { ApiError } from "../Types/auth.types";
 
 export default function RegisterPage() {
 

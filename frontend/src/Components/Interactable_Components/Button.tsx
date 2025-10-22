@@ -2,8 +2,10 @@ import React from "react"
 
 type ButtonProps = {
     label: string;
-    handleClick?: (event: React.MouseEvent<HTMLButtonElement>) => void
+    handleClick?: (event: React.MouseEvent<HTMLButtonElement>) => void | Promise<void>;
     type?: "button" | "submit" | "reset";
+    disabled?: boolean;
+    loading?: boolean;
 }
 
 export const My_button = (props: ButtonProps) => {
@@ -11,9 +13,13 @@ export const My_button = (props: ButtonProps) => {
         <button
             type={props.type || "button"}
             onClick={props.handleClick}
-            className="btn-primary"
+            className={`btn-primary inline-flex items-center justify-center ${props.disabled ? 'opacity-50 pointer-events-none' : ''}`}
+            disabled={props.disabled}
         >
-            {props.label}
+            <span>{props.label}</span>
+            {props.loading ? (
+                <span className="ml-2 inline-block w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" aria-hidden="true"></span>
+            ) : null}
         </button>
     )
 }

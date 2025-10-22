@@ -80,7 +80,7 @@ namespace backend.Services
             return true;
         }
 
-        public async Task<UserInventory?> PurchaseCardPackAsync(string userId, int cardPackId, int quantity = 1)
+        public async Task<backend.DTOs.PurchaseResultDTO?> PurchaseCardPackAsync(string userId, int cardPackId, int quantity = 1)
         {
             if (quantity <= 0)
             {
@@ -89,18 +89,27 @@ namespace backend.Services
             var user = await _context.Users.FindAsync(userId);
             var cardPack = await _context.CardPacks.FindAsync(cardPackId);
 
-            var totalCost = cardPack.Price * quantity;
-
             if (user == null || cardPack == null || !cardPack.IsAvailable)
                 return null;
+
+          
+            var price = cardPack.Price;
+            var totalCost = price * quantity;
 
             if (user.TotalCoins < totalCost)
                 return null;
 
             user.TotalCoins -= totalCost;
             await _context.SaveChangesAsync();
-              
-            return await AddCardPackToUserAsync(userId, cardPackId, quantity);
+
+            var inventory = await AddCardPackToUserAsync(userId, cardPackId, quantity);
+
+            return new backend.DTOs.PurchaseResultDTO
+            {
+                Inventory = inventory,
+                NewCoinBalance = user.TotalCoins,
+                Message = "Purchase successful"
+            };
         }
 
         public async Task<int> GetCardPackQuantityAsync(string userId, int cardPackId)

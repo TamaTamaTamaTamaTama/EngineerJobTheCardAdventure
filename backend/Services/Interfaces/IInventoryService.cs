@@ -8,7 +8,7 @@ namespace backend.Services.Interfaces
         Task<List<UserInventoryDTO>> GetUserInventoryAsync(string userId);
         Task<UserInventory?> AddCardPackToUserAsync(string userId, int cardPackId, int quantity = 1);
         Task<bool> RemoveCardPackFromUserAsync(string userId, int cardPackId, int quantity = 1);
-        Task<UserInventory?> PurchaseCardPackAsync(string userId, int cardPackId, int quantity = 1);
+    Task<backend.DTOs.PurchaseResultDTO?> PurchaseCardPackAsync(string userId, int cardPackId, int quantity = 1);
         Task<int> GetCardPackQuantityAsync(string userId, int cardPackId);
     }
 }

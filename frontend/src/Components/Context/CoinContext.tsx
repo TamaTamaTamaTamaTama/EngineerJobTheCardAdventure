@@ -71,8 +71,37 @@ export const CoinProvider: React.FC<{ children: React.ReactNode }> = ({ children
     };
 
     const forceSync = async () => {
+
         if (coinManagerRef.current) {
-            await coinManagerRef.current.forceSync();
+            try {
+                await coinManagerRef.current.forceSync();
+            } catch (e) {
+                console.error('CoinManager.forceSync failed', e);
+            }
+        }
+
+
+        try {
+            const server = await coinService.getCoins();
+
+            if (coinManagerRef.current && typeof coinManagerRef.current.applyServerTotals === 'function') {
+                try {
+                    coinManagerRef.current.applyServerTotals(server.totalCoins);
+                } catch (err) {
+
+                    console.error('applyServerTotals failed', err);
+                }
+            }
+
+            setCoinState(prev => ({
+                ...prev,
+                totalCoins: server.totalCoins,
+                displayCoins: server.totalCoins + prev.pendingCoins,
+                isSyncing: false,
+                lastSyncTime: Date.now()
+            }));
+        } catch (err) {
+            console.error('Failed to refresh coins from server', err);
         }
     };
 
