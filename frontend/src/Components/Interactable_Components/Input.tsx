@@ -1,5 +1,3 @@
-import React from "react"
-
 type InputProps = {
     label: string;
     type?: "text" | "email" | "password" | "number";
