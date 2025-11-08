@@ -189,6 +189,112 @@ namespace backend.Migrations
                     b.ToTable("CardPacks");
                 });
 
+            modelBuilder.Entity("backend.Models.PackRarityProbabilities", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CardPackId")
+                        .HasColumnType("integer");
+
+                    b.Property<double>("ProbabilityPercentage")
+                        .HasColumnType("double precision");
+
+                    b.Property<int>("RarityId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CardPackId");
+
+                    b.HasIndex("RarityId");
+
+                    b.ToTable("PackRarityProbabilities");
+                });
+
+            modelBuilder.Entity("backend.Models.PityTimer", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CardPackId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Counter")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("MaxCount")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("RarityId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CardPackId");
+
+                    b.HasIndex("RarityId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("PityTimers");
+                });
+
+            modelBuilder.Entity("backend.Models.Rarity", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CraftingCost")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("DisenchantDust")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("DisenchantGold")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Rarities");
+                });
+
+            modelBuilder.Entity("backend.Models.Tribe", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Tribes");
+                });
+
             modelBuilder.Entity("backend.Models.User", b =>
                 {
                     b.Property<string>("Id")
@@ -272,6 +378,33 @@ namespace backend.Migrations
                     b.ToTable("AspNetUsers", (string)null);
                 });
 
+            modelBuilder.Entity("backend.Models.UserCollections", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CardPackId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CardPackId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("UserCollections");
+                });
+
             modelBuilder.Entity("backend.Models.UserInventory", b =>
                 {
                     b.Property<int>("Id")
@@ -348,6 +481,71 @@ namespace backend.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("backend.Models.PackRarityProbabilities", b =>
+                {
+                    b.HasOne("backend.Models.CardPack", "CardPack")
+                        .WithMany()
+                        .HasForeignKey("CardPackId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("backend.Models.Rarity", "Rarity")
+                        .WithMany()
+                        .HasForeignKey("RarityId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("CardPack");
+
+                    b.Navigation("Rarity");
+                });
+
+            modelBuilder.Entity("backend.Models.PityTimer", b =>
+                {
+                    b.HasOne("backend.Models.CardPack", "CardPack")
+                        .WithMany()
+                        .HasForeignKey("CardPackId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("backend.Models.Rarity", "Rarity")
+                        .WithMany()
+                        .HasForeignKey("RarityId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("backend.Models.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("CardPack");
+
+                    b.Navigation("Rarity");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("backend.Models.UserCollections", b =>
+                {
+                    b.HasOne("backend.Models.CardPack", "CardPack")
+                        .WithMany()
+                        .HasForeignKey("CardPackId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("backend.Models.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("CardPack");
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("backend.Models.UserInventory", b =>

@@ -11,6 +11,11 @@ namespace backend.Data
         }
         public DbSet<CardPack> CardPacks { get; set; } = null!;
         public DbSet<UserInventory> UserInventories { get; set; } = null!;
+        public DbSet<UserCollections> UserCollections { get; set; } = null!;
+        public DbSet<Tribe> Tribes { get; set; } = null!;
+        public DbSet<Rarity> Rarities { get; set; } = null!;
+        public DbSet<PackRarityProbabilities> PackRarityProbabilities { get; set; } = null!;
+        public DbSet<PityTimer> PityTimers { get; set; } = null!;
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
