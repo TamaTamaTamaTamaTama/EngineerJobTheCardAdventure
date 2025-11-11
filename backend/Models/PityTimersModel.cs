@@ -6,25 +6,32 @@ namespace backend.Models
     public class PityTimer
     {
         [Key]
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]    
         public int Id { get; set; }
 
         [ForeignKey("User")]
         public string UserId { get; set; } = string.Empty;
         public virtual User User { get; set; } = null!;
 
-        [ForeignKey("Rarity")]
-        public int RarityId { get; set; }
-        public virtual Rarity Rarity { get; set; } = null!;
-
         [ForeignKey("CardPack")]
         public int CardPackId { get; set; }
         public virtual CardPack CardPack { get; set; } = null!;
 
         [Required]
-        public int Counter { get; set; } = 0;
+        public int CommonCounter { get; set; } = 0;
 
         [Required]
-        public int MaxCount { get; set; }
+        public int RareCounter { get; set; } = 0;
+
+        [Required]
+        public int EpicCounter { get; set; } = 0;
+
+        [Required]
+        public int LegendaryCounter { get; set; } = 0;
+
+        [Required]
+        public int ExaltedCounter { get; set; } = 0;
+
     }
 
 }

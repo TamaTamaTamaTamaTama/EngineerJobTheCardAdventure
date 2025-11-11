@@ -16,6 +16,7 @@ namespace backend.Data
         public DbSet<Rarity> Rarities { get; set; } = null!;
         public DbSet<PackRarityProbabilities> PackRarityProbabilities { get; set; } = null!;
         public DbSet<PityTimer> PityTimers { get; set; } = null!;
+        public DbSet<Card> Cards { get; set; } = null!;
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

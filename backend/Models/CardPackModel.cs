@@ -7,6 +7,7 @@ namespace backend.Models
     public class CardPack
     {
         [Key]
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int Id { get; set; }
 
         [Required]
@@ -27,6 +28,21 @@ namespace backend.Models
         public bool IsAvailable { get; set; } = true;
 
         public string? ImagePath { get; set; } = "/Images/CardPackCovers/placeholder.jpg";
+
+        [Range(1, int.MaxValue)]
+        public int? PityTimerThresholdCommon { get; set; }
+        
+        [Range(1, int.MaxValue)]
+        public int? PityTimerThresholdRare { get; set; }
+        
+        [Range(1, int.MaxValue)]
+        public int? PityTimerThresholdEpic { get; set; }
+
+        [Range(1, int.MaxValue)]
+        public int? PityTimerThresholdLegendary { get; set; }
+        
+        [Range(1, int.MaxValue)]
+        public int? PityTimerThresholdExalted { get; set; }
 
     }
 

@@ -14,6 +14,15 @@ namespace backend.Services
             _context = context;
         }
 
+       public async Task<List<Card>> GetCardPoolForPackAsync(int packId)
+        {
+            return await _context.Cards
+                .Where(c => c.CardPackId == packId)
+                .Include(c => c.Rarity)
+                .Include(c => c.Tribe)
+                .ToListAsync();
+        }
+
         public async Task<List<CardPack>> GetAllCardPacksAsync()
         {
             return await _context.CardPacks.ToListAsync();

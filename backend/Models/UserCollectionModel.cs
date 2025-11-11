@@ -6,6 +6,7 @@ namespace backend.Models
     public class UserCollections
     {
         [Key]
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int Id { get; set; }
 
         [Required]

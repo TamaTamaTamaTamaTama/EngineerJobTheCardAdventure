@@ -10,5 +10,6 @@ namespace backend.Services.Interfaces
         Task<bool> DeleteCardPackAsync(int id);
         Task<CardPack?> UpdateCardPackAsync(int id, CardPack cardPack);
         Task<List<CardPack>> GetAvailableCardPacks();
+        Task<List<Card>> GetCardPoolForPackAsync(int packId);
     }
 }

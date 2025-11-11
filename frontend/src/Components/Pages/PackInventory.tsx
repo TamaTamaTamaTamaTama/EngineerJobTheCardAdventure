@@ -48,9 +48,8 @@ export function PackInventory() {
 
     const navigate = useNavigate();
 
-    function handlePackOpening(pack_id: number) {
-        const pack_id_string = String(pack_id);
-        navigate(`/pack-inventory/${pack_id_string}`);
+    function handlePackOpening(pack_name: string) {
+        navigate(`/pack-inventory/${pack_name}`);
     }
 
 
@@ -78,7 +77,7 @@ export function PackInventory() {
                                 </div>
 
                                 <div>
-                                    <My_button label="Inspect pack" handleClick={() => { handlePackOpening(pack.id) }} />
+                                    <My_button label="Inspect pack" handleClick={() => { handlePackOpening(pack.name) }} />
                                 </div>
                             </div>
                         );

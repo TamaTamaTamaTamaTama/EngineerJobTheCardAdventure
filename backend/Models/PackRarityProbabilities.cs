@@ -7,6 +7,7 @@ namespace backend.Models
     public class PackRarityProbabilities
     {
         [Key]
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]  
         public int Id { get; set; }
 
         [ForeignKey("CardPack")]
@@ -14,13 +15,25 @@ namespace backend.Models
         public virtual CardPack CardPack { get; set; } = null!;
 
 
-        [ForeignKey("Rarity")]
-        public int RarityId { get; set; }
-        public virtual Rarity Rarity { get; set; } = null!;
+        [Required]
+        [Range(0.0, 100.0)]
+        public double CommonPercentage { get; set; }
 
         [Required]
         [Range(0.0, 100.0)]
-        public double ProbabilityPercentage { get; set; }
+        public double RarePercentage { get; set; }
+
+        [Required]
+        [Range(0.0, 100.0)]
+        public double EpicPercentage { get; set; }
+
+        [Required]
+        [Range(0.0, 100.0)]
+        public double LegendaryPercentage { get; set; }
+
+        [Required]
+        [Range(0.0, 100.0)]
+        public double ExaltedPercentage { get; set; }
     }
 
 }
