@@ -70,6 +70,25 @@ namespace backend.Controllers
             return Ok(cardPacks);
         }
 
+
+        [HttpGet("CardPool/{packId:int}")]
+        public async Task<ActionResult<CardPoolDTO>> GetCardPool(int packId)
+        {
+            var cards = await _cardPackService.GetCardPoolForPackAsync(packId);
+            if (cards == null || !cards.Any())
+            {
+                return NotFound();
+            }
+
+            var cardPoolDto = new CardPoolDTO
+            {
+                PackId = packId,
+                Cards = cards
+            };
+
+            return Ok(cardPoolDto);
+        }
+
         [HttpGet("available")]
         public async Task<ActionResult<List<CardPack>>> GetAvailableCardPacks()
         {
