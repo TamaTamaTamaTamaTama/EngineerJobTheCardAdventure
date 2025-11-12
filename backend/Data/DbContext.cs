@@ -26,10 +26,23 @@ namespace backend.Data
             {
                 entity.Property(e => e.CreatedAt)
                     .HasDefaultValueSql("NOW()");
-                    
+
                 entity.Property(e => e.UpdatedAt)
                     .HasDefaultValueSql("NOW()");
             });
+
+            modelBuilder.Entity<Card>(entity =>
+           {
+               entity.Property(e => e.ImagePath)
+                   .HasDefaultValue("placeholderCard.jpg");
+           });
+            
+            modelBuilder.Entity<CardPack>(entity =>
+           {
+               entity.Property(e => e.ImagePath)
+                   .HasDefaultValue("placeholder.jpg");
+           });
+
         }
     }
 }

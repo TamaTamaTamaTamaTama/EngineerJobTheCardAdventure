@@ -15,9 +15,9 @@ namespace backend.Models
         public virtual User User { get; set; } = null!;
 
         [Required]
-        [ForeignKey("CardPack")]
-        public int CardPackId { get; set; }
-        public virtual CardPack CardPack { get; set; } = null!;
+        [ForeignKey("Card")]
+        public int CardId { get; set; }
+        public virtual Card Card { get; set; } = null!;
 
         [Required]
         [Range(0, 100)]

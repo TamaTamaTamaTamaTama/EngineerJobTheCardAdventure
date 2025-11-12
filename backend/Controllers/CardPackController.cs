@@ -17,7 +17,7 @@ namespace backend.Controllers
 
         private string NormalizeImagePath(string? p)
         {
-         
+
             const string fallback = "/Images/CardPackCovers/placeholder.jpg";
             if (string.IsNullOrWhiteSpace(p)) return fallback;
 
@@ -29,32 +29,32 @@ namespace backend.Controllers
                 s = s.Substring(3);
             }
 
-      
+
             s = s.TrimStart('/');
 
-          
+
             if (s.Contains("..")) return fallback;
 
-        
+
             var lower = s.ToLowerInvariant();
             if (!s.Contains('/') && (lower.EndsWith(".jpg") || lower.EndsWith(".jpeg") || lower.EndsWith(".png") || lower.EndsWith(".webp") || lower.EndsWith(".gif") || lower.EndsWith(".svg")))
             {
                 return $"/Images/CardPackCovers/{s}";
             }
 
-          
+
             if (s.StartsWith("Images/", StringComparison.OrdinalIgnoreCase))
             {
                 return "/" + s;
             }
 
-           
+
             if (s.StartsWith("CardPackCovers/", StringComparison.OrdinalIgnoreCase))
             {
                 return "/Images/" + s;
             }
 
-         
+
             return fallback;
         }
 
@@ -62,7 +62,7 @@ namespace backend.Controllers
         public async Task<ActionResult<List<CardPack>>> GetAllCardPacks()
         {
             var cardPacks = await _cardPackService.GetAllCardPacksAsync();
-       
+
             foreach (var cp in cardPacks)
             {
                 cp.ImagePath = NormalizeImagePath(cp.ImagePath);
@@ -100,8 +100,8 @@ namespace backend.Controllers
             return Ok(cardPacks);
         }
 
-    [HttpGet("{id:int}")]
-    public async Task<ActionResult<CardPack>> GetCardPack(int id)
+        [HttpGet("{id:int}")]
+        public async Task<ActionResult<CardPack>> GetCardPack(int id)
         {
             var cardPack = await _cardPackService.GetCardPackByIdAsync(id);
             if (cardPack == null)
@@ -116,22 +116,22 @@ namespace backend.Controllers
         public async Task<ActionResult<CardPack>> CreateCardPack(CardPack cardPack)
         {
             var created = await _cardPackService.CreateCardPackAsync(cardPack);
-         
+
             created.ImagePath = NormalizeImagePath(created.ImagePath);
             return CreatedAtAction(nameof(GetCardPack), new { id = created.Id }, created);
         }
 
 
-    [HttpDelete("{id:int}")]
-    public async Task<ActionResult> DeleteCardPack(int id)
+        [HttpDelete("{id:int}")]
+        public async Task<ActionResult> DeleteCardPack(int id)
         {
             var result = await _cardPackService.DeleteCardPackAsync(id);
             if (!result) return NotFound();
             return NoContent();
         }
 
-    [HttpPut("{id:int}")]
-    public async Task<ActionResult<CardPack>> UpdateCardPack(int id, CardPack cardPack)
+        [HttpPut("{id:int}")]
+        public async Task<ActionResult<CardPack>> UpdateCardPack(int id, CardPack cardPack)
         {
             var updated = await _cardPackService.UpdateCardPackAsync(id, cardPack);
             if (updated == null)
@@ -142,6 +142,24 @@ namespace backend.Controllers
             return Ok(updated);
         }
 
+
+        [HttpPost("open/{packId:int}")]
+        public async Task<ActionResult<OpenedCardPackDTO>> OpenCardPack(int packId)
+        {
+            var userId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+            if (string.IsNullOrEmpty(userId))
+            {
+                return Unauthorized();
+            }
+
+            var openedPack = await _cardPackService.OpenPackAsync(userId, packId);
+            if (openedPack == null)
+            {
+                return NotFound();
+            }
+
+            return Ok(openedPack);
+        }
 
     }
 }

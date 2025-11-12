@@ -177,7 +177,10 @@ namespace backend.Migrations
                         .HasColumnType("integer");
 
                     b.Property<string>("ImagePath")
-                        .HasColumnType("text");
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("text")
+                        .HasDefaultValue("placeholderCard.jpg");
 
                     b.Property<int>("ManaCost")
                         .HasColumnType("integer");
@@ -190,7 +193,7 @@ namespace backend.Migrations
                     b.Property<int>("RarityId")
                         .HasColumnType("integer");
 
-                    b.Property<int>("TribeId")
+                    b.Property<int?>("TribeId")
                         .HasColumnType("integer");
 
                     b.HasKey("Id");
@@ -221,7 +224,9 @@ namespace backend.Migrations
                         .HasColumnType("character varying(500)");
 
                     b.Property<string>("ImagePath")
-                        .HasColumnType("text");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("text")
+                        .HasDefaultValue("placeholder.jpg");
 
                     b.Property<bool>("IsAvailable")
                         .HasColumnType("boolean");
@@ -462,7 +467,7 @@ namespace backend.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
-                    b.Property<int>("CardPackId")
+                    b.Property<int>("CardId")
                         .HasColumnType("integer");
 
                     b.Property<int>("Quantity")
@@ -474,7 +479,7 @@ namespace backend.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("CardPackId");
+                    b.HasIndex("CardId");
 
                     b.HasIndex("UserId");
 
@@ -575,9 +580,7 @@ namespace backend.Migrations
 
                     b.HasOne("backend.Models.Tribe", "Tribe")
                         .WithMany()
-                        .HasForeignKey("TribeId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("TribeId");
 
                     b.Navigation("CardPack");
 
@@ -618,9 +621,9 @@ namespace backend.Migrations
 
             modelBuilder.Entity("backend.Models.UserCollections", b =>
                 {
-                    b.HasOne("backend.Models.CardPack", "CardPack")
+                    b.HasOne("backend.Models.Card", "Card")
                         .WithMany()
-                        .HasForeignKey("CardPackId")
+                        .HasForeignKey("CardId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
@@ -630,7 +633,7 @@ namespace backend.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("CardPack");
+                    b.Navigation("Card");
 
                     b.Navigation("User");
                 });

@@ -33,14 +33,14 @@ namespace backend.Models
         public virtual Rarity Rarity { get; set; } = null!;
 
         [ForeignKey("Tribe")]
-        public int TribeId { get; set; }
+        public int? TribeId { get; set; }
         public virtual Tribe Tribe { get; set; } = null!;
 
         [ForeignKey("CardPack")]
         public int CardPackId { get; set; }
         public virtual CardPack CardPack { get; set; } = null!;
 
-       public string? ImagePath { get; set; } = "/Images/CardSplashArt/placeholder.jpg";
+       public string ImagePath { get; set; } = "placeholderCard.jpg";
 
 
     }
