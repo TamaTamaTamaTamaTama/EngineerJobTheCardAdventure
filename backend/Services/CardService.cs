@@ -14,28 +14,50 @@ namespace backend.Services
         {
             _context = context;
         } 
-        
+
         public async Task<List<Card>> GetAllCardsAsync()
         {
             return await _context.Cards
                 .Include(c => c.Rarity)
                 .Include(c => c.Tribe)
+                .OrderByDescending(c => c.RarityId)
                 .ToListAsync(); 
         }
 
-        public Task<List<Card>> GetAllCardsOwned(string userId)
+        public async Task<List<Card>> GetAllCardsOwned(string userId)
         {
-            throw new NotImplementedException();
+            return await _context.UserCollections
+                .Where(uc => uc.UserId == userId)
+                .Select(uc => uc.Card)
+                .OrderByDescending(c => c.RarityId)
+                .ToListAsync();
         }
 
-        public Task<List<Card>> GetCardsByRarityAsync(int rarityId)
+        public async Task<List<Card>> GetCardsByCardPackAsync(int cardPackId)
         {
-            throw new NotImplementedException();
+            return await _context.Cards
+                .Where(c => c.CardPackId == cardPackId)
+                .Include(c => c.Rarity)
+                .Include(c => c.Tribe)
+                .ToListAsync();
         }
 
-        public Task<List<Card>> GetCardsByTribeAsync(int tribeId)
+        public async Task<List<Card>> GetCardsByRarityAsync(int rarityId)
         {
-            throw new NotImplementedException();
+            return await _context.Cards
+                .Where(c => c.RarityId == rarityId)
+                .Include(c => c.Rarity)
+                .Include(c => c.Tribe)
+                .ToListAsync();
+        }
+
+        public async Task<List<Card>> GetCardsByTribeAsync(int tribeId)
+        {
+            return await _context.Cards
+                .Where(c => c.TribeId == tribeId)
+                .Include(c => c.Rarity)
+                .Include(c => c.Tribe)
+                .ToListAsync();
         }
     }
 }

@@ -21,5 +21,13 @@ namespace backend.Controllers
             var cards = await _cardService.GetAllCardsAsync();
             return Ok(cards);
         }
+
+        [HttpGet("owned/{userId}")]
+        public async Task<IActionResult> GetCardsOwned(string userId)
+        {
+            var cards = await _cardService.GetAllCardsOwned(userId);
+            return Ok(cards);
+        }
+
     }
 }

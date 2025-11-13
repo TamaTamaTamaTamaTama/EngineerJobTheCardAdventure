@@ -8,5 +8,6 @@ namespace backend.Services.Interfaces
         Task<List<Card>> GetAllCardsOwned(string userId);
         Task<List<Card>> GetCardsByTribeAsync(int tribeId);
         Task<List<Card>> GetCardsByRarityAsync(int rarityId);
+        Task<List<Card>> GetCardsByCardPackAsync(int cardPackId);
     }
 }
