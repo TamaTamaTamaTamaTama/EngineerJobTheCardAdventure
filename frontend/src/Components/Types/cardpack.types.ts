@@ -20,3 +20,10 @@ export interface CardPackBuyResponse {
     newCoinBalance?: number;
     inventoryUpdated?: InventoryPack[];
 }
+
+export interface CardPackOpenResponse {
+    packId: number;
+    cardsOpened: number[];
+    remainingPacks: number;
+    updatedPityTimers: Record<string, number>;
+}

@@ -4,13 +4,13 @@ import { InventoryService } from "../../Services/inventoryService";
 import PackImage from "../Interactable_Components/ImagePathBuilder";
 import { My_button } from "../Interactable_Components/Button";
 import { useNavigate } from "react-router-dom";
+import { cardPackServiceInstance } from "../../Services/cardPackService";
 
 export function PackInventory() {
     const [packs, setPacks] = useState<CardPack[]>([]);
     const [inventoryCounts, setInventoryCounts] = useState<Record<number, number>>({});
     const [loading, setLoading] = useState<boolean>(true);
     const [error, setError] = useState<string>("");
-
     useEffect(() => {
         let mounted = true;
         const init = async () => {
@@ -45,11 +45,28 @@ export function PackInventory() {
         };
     }, []);
 
+    function handlePackOpening(pack_id: number) {
+        cardPackServiceInstance.OpenPack(pack_id).then(response => {
+            console.log("Pack opened:", response);
+            const remaining = Number(response.remainingPacks ?? 0);
+            setInventoryCounts(prev => {
+                const next = { ...(prev ?? {}) } as Record<number, number>;
+                if (remaining > 0) {
+                    next[pack_id] = remaining;
+                } else {
+                    delete next[pack_id];
+                }
+                return next;
+            });
 
-    const navigate = useNavigate();
+            if (remaining <= 0) {
+                setPacks(prev => (prev ?? []).filter(p => p.id !== pack_id));
+            }
+        }).catch(error => {
+            console.error("Failed to open pack:", error);
+        });
 
-    function handlePackOpening(pack_name: string) {
-        navigate(`/pack-inventory/${pack_name}`);
+
     }
 
 
@@ -58,30 +75,31 @@ export function PackInventory() {
             {loading && <p>Loading...</p>}
             {!loading && !error && (
                 <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
-                    {packs.map(pack => {
-                        const qty = inventoryCounts[pack.id] ?? 0;
-                        return (
-                            <div key={pack.id} className="relative bg-white rounded shadow overflow-hidden">
+                    {packs
+                        .filter(pack => (inventoryCounts[pack.id] ?? 0) > 0)
+                        .map(pack => {
+                            const count = inventoryCounts[pack.id] ?? 0;
+                            return (
+                                <div key={pack.id} className="relative bg-white rounded shadow overflow-hidden">
 
-                                <div className="relative w-full" style={{ paddingBottom: '100%' }}>
-                                    <PackImage path={pack.imagePath ?? (pack as any).ImagePath ?? 'placeholder.jpg'} alt={pack.name} className="absolute inset-0 w-full h-full object-cover" />
+                                    <div className="relative w-full" style={{ paddingBottom: '100%' }}>
+                                        <PackImage path={pack.imagePath ?? (pack as any).ImagePath ?? 'placeholder.jpg'} alt={pack.name} className="absolute inset-0 w-full h-full object-cover" />
+                                    </div>
+
+                                    <div className="absolute top-2 right-2">
+                                        <span className="inline-flex items-center px-2 py-1 bg-indigo-600 text-white text-xs font-semibold rounded-full shadow">{count}</span>
+                                    </div>
+
+                                    <div className="p-2 border-t">
+                                        <div className="text-sm font-medium text-gray-800 truncate">{pack.name}</div>
+                                    </div>
+
+                                    <div>
+                                        <My_button label="Open one pack" handleClick={() => { handlePackOpening(pack.id) }} disabled={count <= 0} />
+                                    </div>
                                 </div>
-
-
-                                <div className="absolute top-2 right-2">
-                                    <span className="inline-flex items-center px-2 py-1 bg-indigo-600 text-white text-xs font-semibold rounded-full shadow">{qty}</span>
-                                </div>
-
-                                <div className="p-2 border-t">
-                                    <div className="text-sm font-medium text-gray-800 truncate">{pack.name}</div>
-                                </div>
-
-                                <div>
-                                    <My_button label="Inspect pack" handleClick={() => { handlePackOpening(pack.name) }} />
-                                </div>
-                            </div>
-                        );
-                    })}
+                            );
+                        })}
                 </div>
             )}
             {error && <p className="text-red-500">{error}</p>}

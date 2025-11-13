@@ -6,6 +6,7 @@ import { CardPack } from "../Types/cardpack.types";
 import { cardPackServiceInstance } from "../../Services/cardPackService";
 import { InventoryService } from "../../Services/inventoryService";
 import PackImage from "../Interactable_Components/ImagePathBuilder";
+import { useNavigate } from "react-router-dom";
 
 export default function Shop() {
     const { coinState, forceSync } = useCoins();
@@ -16,14 +17,19 @@ export default function Shop() {
     const [error, setError] = useState<string>("");
     const [buyingPackId, setBuyingPackId] = useState<number | null>(null);
     const [quantityMap, setQuantityMap] = useState<Record<number, number>>({});
-    const [imgOrientation, setImgOrientation] = useState<Record<number, 'landscape' | 'portrait'>>({});
     const { isAuthenticated } = useAuth();
-
+    const inventoryService = new InventoryService();
 
     const fetchInventoryCounts = async () => {
-        const inventoryService = new InventoryService();
         const counts = await inventoryService.fetchInventoryCounts();
         setInventoryCounts(counts);
+    }
+
+
+    const navigate = useNavigate();
+
+    function handlePackInspect(pack_name: string) {
+        navigate(`/pack-inventory/${pack_name}`);
     }
 
     useEffect(() => {
@@ -115,7 +121,7 @@ export default function Shop() {
 
         try {
 
-            const { purchase, coins: coinsPayload } = await cardPackServiceInstance.buyPack(packId, q);
+            const { purchase, coins: coinsPayload } = await inventoryService.buyPack(packId, q);
 
 
             try {
@@ -197,8 +203,9 @@ export default function Shop() {
                                     <button className="px-2 py-1 border rounded text-sm" onClick={setMax} title={`Set to max (${maxAffordable})`}>Max</button>
                                 </div>
 
-                                <div>
+                                <div className="gap-2 flex">
                                     <My_button label={buyingPackId === pack.id ? 'Purchasing...' : `Purchase (${qty})`} handleClick={async (e) => { e.preventDefault(); await handlePurchase(pack.id); }} disabled={qty <= 0 || qty > maxAffordable || buyingPackId === pack.id} loading={buyingPackId === pack.id}></My_button>
+                                    <My_button label="Inspect pack" handleClick={() => { handlePackInspect(pack.name) }} />
                                 </div>
                                 {(inventoryCounts[pack.id] ?? 0) > 0 ? (
                                     <div className="text-sm text-gray-700">Currently unopened: {inventoryCounts[pack.id]}</div>
