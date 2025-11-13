@@ -1,4 +1,5 @@
 using backend.Data;
+using backend.DTOs;
 using backend.Models;
 using backend.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
@@ -24,14 +25,18 @@ namespace backend.Services
                 .ToListAsync(); 
         }
 
-        public async Task<List<Card>> GetAllCardsOwned(string userId)
-        {
-            return await _context.UserCollections
-                .Where(uc => uc.UserId == userId)
-                .Select(uc => uc.Card)
-                .OrderByDescending(c => c.RarityId)
-                .ToListAsync();
-        }
+    public async Task<List<OwnedCardDTO>> GetAllCardsOwned(string userId)
+    {
+        return await _context.UserCollections
+            .Where(uc => uc.UserId == userId)
+            .Select(uc => new OwnedCardDTO
+            {
+                Card = uc.Card,
+                Quantity = uc.Quantity
+            })
+            .OrderByDescending(uc => uc.Card.RarityId)
+            .ToListAsync();
+    }
 
         public async Task<List<Card>> GetCardsByCardPackAsync(int cardPackId)
         {
@@ -57,6 +62,13 @@ namespace backend.Services
                 .Where(c => c.TribeId == tribeId)
                 .Include(c => c.Rarity)
                 .Include(c => c.Tribe)
+                .ToListAsync();
+        }
+
+        public async Task<List<Rarity>> GetAllRaritiesAsync()
+        {
+            return await _context.Rarities
+                .OrderBy(r => r.Id)
                 .ToListAsync();
         }
     }

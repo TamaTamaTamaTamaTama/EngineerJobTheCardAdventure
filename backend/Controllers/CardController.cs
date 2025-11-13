@@ -29,5 +29,11 @@ namespace backend.Controllers
             return Ok(cards);
         }
 
+        [HttpGet("rarities")]
+        public async Task<IActionResult> GetAllRarities()
+        {
+            var rarities = await _cardService.GetAllRaritiesAsync();
+            return Ok(rarities);
+        }
     }
 }

@@ -26,3 +26,8 @@ export interface Tribe {
   id: number;
   name: string;
 }
+
+  export interface OwnedCard{
+    card: Card;
+    quantity: number;
+  }

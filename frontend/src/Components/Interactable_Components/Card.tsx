@@ -1,12 +1,19 @@
 import { Card } from "../Types/card.types";
 
+type CardProps = {
+    card: Card;
+    handleClick?: (event: React.MouseEvent<HTMLDivElement>) => void | Promise<void>;
+    quantity?: number;
+};
+
 const getImagePath = ({ imagePath }: { imagePath: string }) => {
     const fallback = "http://localhost:5000/Images/CardsSplashArt/placeholder.jpg";
     if (!imagePath || imagePath.trim() === "") return fallback;
     return `http://localhost:5000/Images/CardsSplashArt/${imagePath}`;
 };
 
-const getRarityGradient = (rarityId: number): string => {
+const getRarityGradient = (rarityId: number, quantity?: number): string => {
+    if (quantity === 0) return "from-gray-700 to-gray-900";
     switch (rarityId) {
         case 1: return "from-gray-700 to-gray-900"; // Common
         case 2: return "from-green-700 to-gray-900"; // Rare
@@ -17,20 +24,33 @@ const getRarityGradient = (rarityId: number): string => {
     }
 };
 
-export const CardVisual = ({ card }: { card: Card }) => {
+export const CardVisual = (props: CardProps) => {
+    const handleClick = (event: React.MouseEvent<HTMLDivElement>) => {
+        if (props.handleClick) props.handleClick(event);
+    };
+
+    const isOwned = props.quantity !== undefined && props.quantity > 0;
+
     return (
         <div
-            className={`relative flex flex-col items-center w-56 h-[26rem] rounded-xl shadow-lg overflow-hidden bg-gradient-to-b ${getRarityGradient(card.rarityId)} p-3`}
+            onClick={handleClick}
+            className={`relative flex flex-col items-center w-56 h-[26rem] rounded-xl shadow-lg overflow-hidden 
+                        bg-gradient-to-b ${getRarityGradient(props.card.rarityId, props.quantity)} 
+                        p-3 cursor-pointer transition duration-300 
+                        ${!isOwned ? "opacity-50 grayscale" : "opacity-100"}`}
         >
+            {!isOwned && (
+                <div className="absolute inset-0 bg-black/40 pointer-events-none z-10"></div>
+            )}
 
-            <div className="text-center text-white font-bold text-lg mb-2 leading-[2.5] truncate w-full px-1">
-                {card.name}
+            <div className="text-center text-white font-bold text-lg mb-2 leading-[2.5] truncate w-full px-1 z-20">
+                {props.card.name}
             </div>
 
-            <div className="w-full h-2/3 rounded-md overflow-hidden">
+            <div className="w-full h-2/3 rounded-md overflow-hidden z-20">
                 <img
-                    src={getImagePath({ imagePath: card.imagePath })}
-                    alt={card.name}
+                    src={getImagePath({ imagePath: props.card.imagePath })}
+                    alt={props.card.name}
                     className="w-full h-full object-cover"
                     onError={(e) => {
                         e.currentTarget.src = "http://localhost:5000/Images/CardsSplashArt/placeholder.jpg";
@@ -38,39 +58,25 @@ export const CardVisual = ({ card }: { card: Card }) => {
                 />
             </div>
 
-
-            <div className="mt-2 text-white font-semibold text-sm">
-                {card.rarityId === 1 && <span className="text-gray-200">Common</span>}
-                {card.rarityId === 2 && <span className="text-green-200">Rare</span>}
-                {card.rarityId === 3 && <span className="text-purple-200">Epic</span>}
-                {card.rarityId === 4 && <span className="text-yellow-200">Legendary</span>}
-                {card.rarityId === 5 && <span className="text-pink-200">Exalted</span>}
+            <div className="mt-2 text-white font-semibold text-sm z-20">
+                {props.card.rarityId === 1 && <span className="text-gray-200">Common</span>}
+                {props.card.rarityId === 2 && <span className="text-green-200">Rare</span>}
+                {props.card.rarityId === 3 && <span className="text-purple-200">Epic</span>}
+                {props.card.rarityId === 4 && <span className="text-yellow-200">Legendary</span>}
+                {props.card.rarityId === 5 && <span className="text-pink-200">Exalted</span>}
             </div>
 
-
-            <div className="bg-gray-900/50 text-gray-200 text-sm italic rounded-md p-2 mt-1 w-full text-center h-[3.5rem] overflow-hidden">
-                {card.description}
+            <div className="bg-gray-900/50 text-gray-200 text-sm italic rounded-md p-2 mt-1 w-full text-center h-[3.5rem] overflow-hidden z-20">
+                {props.quantity === 0 ? "???" : props.card.description}
             </div>
 
-
-            <div className="mt-2 text-white font-bold text-lg">
-                💧 {card.manaCost}
+            <div className="mt-2 text-white font-bold text-lg z-20">
+                💧 {props.card.manaCost}
             </div>
 
-
-            <div className="text-white font-bold text-lg mt-1">
-                {card.attack} / {card.health}
+            <div className="text-white font-bold text-lg mt-1 z-20">
+                {props.card.attack} / {props.card.health}
             </div>
-        </div>
-    );
-};
-
-export const CardGrid = ({ cards }: { cards: Card[] }) => {
-    return (
-        <div className="flex flex-wrap gap-4">
-            {cards.map((card) => (
-                <CardVisual key={card.id} card={card} />
-            ))}
         </div>
     );
 };
