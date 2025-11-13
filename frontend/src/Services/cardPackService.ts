@@ -1,6 +1,6 @@
 import { CardPack, CardPackOpenResponse } from "../Components/Types/cardpack.types";
 
-export class cardPackService {
+export class CardPackService {
     private baseUrl = `/api/CardPack`;
 
     async getAvailablePacks(): Promise<CardPack[]> {
@@ -33,4 +33,4 @@ export class cardPackService {
 
 }
 
-export const cardPackServiceInstance = new cardPackService();
+export const cardPackServiceInstance = new CardPackService();

@@ -53,4 +53,4 @@ class AuthService {
     }
 }
 
-export const authService = new AuthService();
+export const authServiceInstance = new AuthService();

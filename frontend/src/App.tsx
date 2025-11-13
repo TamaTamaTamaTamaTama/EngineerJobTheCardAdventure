@@ -4,9 +4,9 @@ import { Outlet, useNavigate } from "react-router-dom";
 import './index.css';
 import { ThemeToggle } from "./Components/Interactable_Components/ThemeToggle";
 import { useAuth } from "./Components/Context/AuthContext";
-import { authService } from "./Services/authService";
 import React from "react";
 import { useCoins } from "./Components/Context/CoinContext";
+import { authServiceInstance } from "./Services/authService";
 
 export default function App() {
 
@@ -24,7 +24,7 @@ export default function App() {
 
   const handleLogout = async () => {
     await forceSync();
-    await authService.logout();
+    await authServiceInstance.logout();
     logout();
     navigate('/');
   };
@@ -40,6 +40,7 @@ export default function App() {
             <My_button label='Click!' handleClick={() => navigate('clicker')} />
             <My_button label='Shop' handleClick={() => navigate('shop')} />
             <My_button label='Pack Inventory' handleClick={() => navigate('pack-inventory')} />
+            <My_button label='Card Collection' handleClick={() => navigate('card-collection')} />
           </>
         ) : (
           <>

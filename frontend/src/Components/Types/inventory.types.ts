@@ -1,7 +1,7 @@
 import { CardPack } from "./cardpack.types";
 
 export interface InventoryPack {
-    packId: string;
+    packId: number;
     name: string;
     count: number;
     coverImageUrl?: string;

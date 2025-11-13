@@ -1,9 +1,8 @@
 import { CardPack } from "../Types/cardpack.types";
 import { useEffect, useState } from "react";
-import { InventoryService } from "../../Services/inventoryService";
+import { inventoryServiceInstance } from "../../Services/inventoryService";
 import PackImage from "../Interactable_Components/ImagePathBuilder";
 import { My_button } from "../Interactable_Components/Button";
-import { useNavigate } from "react-router-dom";
 import { cardPackServiceInstance } from "../../Services/cardPackService";
 
 export function PackInventory() {
@@ -15,8 +14,7 @@ export function PackInventory() {
         let mounted = true;
         const init = async () => {
             try {
-                const inventoryService = new InventoryService();
-                const items = await inventoryService.fetchInventory();
+                const items = await inventoryServiceInstance.fetchInventory();
                 if (!mounted) return;
 
                 const packsFromInventory: CardPack[] = items.map(i => i.cardPack).filter(Boolean) as CardPack[];

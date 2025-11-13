@@ -83,6 +83,7 @@ builder.Services.AddCors(options =>
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<ICardPackService, CardPackService>();
 builder.Services.AddScoped<IInventoryService, InventoryService>();
+builder.Services.AddScoped<ICardService, CardService>();
 
 var app = builder.Build();
 app.UseRouting();

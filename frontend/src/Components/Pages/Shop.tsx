@@ -4,7 +4,7 @@ import { useAuth } from '../Context/AuthContext';
 import React, { useEffect, useState } from "react";
 import { CardPack } from "../Types/cardpack.types";
 import { cardPackServiceInstance } from "../../Services/cardPackService";
-import { InventoryService } from "../../Services/inventoryService";
+import { inventoryServiceInstance } from "../../Services/inventoryService";
 import PackImage from "../Interactable_Components/ImagePathBuilder";
 import { useNavigate } from "react-router-dom";
 
@@ -18,10 +18,9 @@ export default function Shop() {
     const [buyingPackId, setBuyingPackId] = useState<number | null>(null);
     const [quantityMap, setQuantityMap] = useState<Record<number, number>>({});
     const { isAuthenticated } = useAuth();
-    const inventoryService = new InventoryService();
 
     const fetchInventoryCounts = async () => {
-        const counts = await inventoryService.fetchInventoryCounts();
+        const counts = await inventoryServiceInstance.fetchInventoryCounts();
         setInventoryCounts(counts);
     }
 
@@ -121,7 +120,7 @@ export default function Shop() {
 
         try {
 
-            const { purchase, coins: coinsPayload } = await inventoryService.buyPack(packId, q);
+            const { purchase, coins: coinsPayload } = await inventoryServiceInstance.buyPack(packId, q);
 
 
             try {

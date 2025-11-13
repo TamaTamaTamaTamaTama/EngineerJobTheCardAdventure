@@ -15,6 +15,7 @@ import { CoinProvider } from './Components/Context/CoinContext';
 import { ProtectedRoute } from './Components/Interactable_Components/ProtectedRoute';
 import Shop from './Components/Pages/Shop';
 import { PackInventory } from './Components/Pages/PackInventory';
+import CardCollection from './Components/Pages/CardCollection';
 
 
 const router = createBrowserRouter([
@@ -58,6 +59,14 @@ const router = createBrowserRouter([
         element: (
           <ProtectedRoute>
             <PackInventory />
+          </ProtectedRoute>
+        )
+      },
+      {
+        path: '/card-collection',
+        element: (
+          <ProtectedRoute>
+            <CardCollection />
           </ProtectedRoute>
         )
       }

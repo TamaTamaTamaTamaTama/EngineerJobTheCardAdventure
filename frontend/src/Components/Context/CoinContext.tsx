@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useEffect, useState, useRef } from 'react';
 import { CoinManager } from '../../Services/CoinManager';
-import { coinService } from '../../Services/coinService';
+import { coinServiceInstance } from '../../Services/coinService';
 import { CoinState } from '../../Components/Types/coin.types';
 import { useAuth } from '../../Components/Context/AuthContext';
 
@@ -38,14 +38,14 @@ export const CoinProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
         const initialize = async () => {
             try {
-                const { totalCoins } = await coinService.getCoins();
+                const { totalCoins } = await coinServiceInstance.getCoins();
 
                 if (!mounted) return;
 
                 coinManagerRef.current = new CoinManager(
                     totalCoins,
                     (newState) => setCoinState(newState),
-                    (request) => coinService.syncCoins(request)
+                    (request) => coinServiceInstance.syncCoins(request)
                 );
 
                 setIsLoading(false);
@@ -82,7 +82,7 @@ export const CoinProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
 
         try {
-            const server = await coinService.getCoins();
+            const server = await coinServiceInstance.getCoins();
 
             if (coinManagerRef.current && typeof coinManagerRef.current.applyServerTotals === 'function') {
                 try {

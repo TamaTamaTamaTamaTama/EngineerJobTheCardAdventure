@@ -1,6 +1,7 @@
 import { CardPackBuyRequest, CardPackBuyResponse } from "../Components/Types/cardpack.types";
 import { InventoryResponse } from "../Components/Types/inventory.types";
-import { coinService } from "./coinService";
+import { coinServiceInstance } from "./coinService";
+
 
 export class InventoryService {
     private baseUrl = '/api/inventory';
@@ -72,18 +73,18 @@ export class InventoryService {
         const purchase: CardPackBuyResponse = {
             success: !!payload?.success,
             message: payload?.message || payload?.Message,
-            newCoinBalance: payload?.newCoinBalance ?? payload?.NewCoinBalance,
+            NewCoinBalance: payload?.newCoinBalance ?? payload?.NewCoinBalance,
             inventoryUpdated: payload?.inventory ? [payload.inventory] : payload?.inventoryUpdated || undefined,
         };
 
      
         let coins;
         try {
-            if (purchase.newCoinBalance == null) {
-                coins = await coinService.getCoins();
+            if (purchase.NewCoinBalance == null) {
+                coins = await coinServiceInstance.getCoins();
             } else {
           
-                coins = await coinService.getCoins();
+                coins = await coinServiceInstance.getCoins();
             }
         } catch (e) {
           
@@ -93,3 +94,4 @@ export class InventoryService {
         return { purchase, coins };
     }
 }
+export const inventoryServiceInstance = new InventoryService();

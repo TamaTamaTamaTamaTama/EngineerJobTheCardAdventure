@@ -2,7 +2,7 @@ import React from "react";
 import { useNavigate } from "react-router-dom";
 import { My_button } from "../Interactable_Components/Button";
 import { My_input } from "../Interactable_Components/Input";
-import { authService } from "../../Services/authService";
+import { authServiceInstance } from "../../Services/authService";
 import { useAuth } from "../Context/AuthContext";
 import { ApiError } from "../Types/auth.types";
 
@@ -27,7 +27,7 @@ export default function LoginPage() {
         setLoading(true);
 
         try {
-            const response = await authService.login({
+            const response = await authServiceInstance.login({
                 email,
                 password
             });

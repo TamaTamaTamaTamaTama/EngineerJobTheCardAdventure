@@ -3,7 +3,7 @@ import React from "react";
 import { useNavigate } from "react-router-dom";
 import { My_button } from "../Interactable_Components/Button";
 import { My_input } from "../Interactable_Components/Input";
-import { authService } from "../../Services/authService";
+import { authServiceInstance } from "../../Services/authService";
 import { ApiError } from "../Types/auth.types";
 
 export default function RegisterPage() {
@@ -59,7 +59,7 @@ export default function RegisterPage() {
         setLoading(true);
 
         try {
-            const result = await authService.register({
+            const result = await authServiceInstance.register({
                 username,
                 email,
                 password

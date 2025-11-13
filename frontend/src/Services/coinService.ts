@@ -36,4 +36,4 @@ export class CoinService {
     }
 }
 
-export const coinService = new CoinService();
+export const coinServiceInstance = new CoinService();
