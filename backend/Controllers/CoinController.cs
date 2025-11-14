@@ -8,7 +8,7 @@ using backend.Services;
 namespace backend.Controllers
 {
     [ApiController]
-    [Route("api/coins")]
+    [Route("api/[controller]")]
     public class CoinsController : ControllerBase
     {
         private readonly UserManager<User> _userManager;
