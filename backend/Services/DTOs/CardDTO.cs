@@ -15,7 +15,7 @@ namespace backend.DTOs
 
     public class RaritiesDTO
     {
-        public List<Models.Rarity> Rarities { get; set; } = new List<Models.Rarity>();
+        public List<Rarity> Rarities { get; set; } = new List<Rarity>();
     }
     
 }
