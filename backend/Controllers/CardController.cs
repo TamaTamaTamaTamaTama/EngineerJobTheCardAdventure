@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using backend.Services.Interfaces;
-
+using Microsoft.AspNetCore.Authorization;
+using System.Security.Claims;
 namespace backend.Controllers
 {
     [ApiController]
@@ -35,5 +36,43 @@ namespace backend.Controllers
             var rarities = await _cardService.GetAllRaritiesAsync();
             return Ok(rarities);
         }
+
+        
+        [HttpPost("craft/{cardId}/{quantity}")]
+        [Authorize]
+        public async Task<IActionResult> Craft(int cardId, int quantity)
+        {
+            var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            if (string.IsNullOrEmpty(userId)) return Unauthorized();
+
+            var result = await _cardService.CraftCardAsync(userId, cardId, quantity);
+            if (!result.Success) return BadRequest(result);
+            return Ok(result);
+        }
+
+        [HttpPost("disenchant/gold/{cardId}/{quantity}")]
+        [Authorize]
+        public async Task<IActionResult> DisenchantGold(int cardId, int quantity)
+        {
+            var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            if (string.IsNullOrEmpty(userId)) return Unauthorized();
+
+            var result = await _cardService.DisenchantCardGoldAsync(userId, cardId, quantity);
+            if (!result.Success) return BadRequest(result);
+            return Ok(result);
+        }
+
+        [HttpPost("disenchant/dust/{cardId}/{quantity}")]
+        [Authorize]
+        public async Task<IActionResult> DisenchantDust(int cardId, int quantity)
+        {
+            var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            if (string.IsNullOrEmpty(userId)) return Unauthorized();
+
+            var result = await _cardService.DisenchantCardDustAsync(userId, cardId, quantity);
+            if (!result.Success) return BadRequest(result);
+            return Ok(result);
+        }
+
     }
 }

@@ -27,7 +27,24 @@ export class CardPackService {
             const errorText = await response.text();
             throw new Error(errorText || "Failed to open card pack");
         }
-        return await response.json();
+        const data = await response.json();
+
+        const obtained = data.obtainedCards ?? data.ObtainedCards ?? [];
+       
+        const cardsOpened: number[] = (obtained || []).map((c: any) => {
+            if (c == null) return c;
+            if (typeof c === 'number') return c;
+            return c.id ?? c.cardId ?? c.CardId ?? 0;
+        });
+
+        const normalized: CardPackOpenResponse = {
+            packId: data.packId ?? data.PackId ?? packId,
+            cardsOpened,
+            remainingPacks: data.remainingPacks ?? data.RemainingPacks ?? 0,
+            updatedPityTimers: data.updatedPityTimers ?? data.UpdatedPityTimers ?? {}
+        };
+
+        return normalized;
     }
 
 

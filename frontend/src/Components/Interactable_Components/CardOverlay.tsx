@@ -3,47 +3,94 @@ import { Card } from "../Types/card.types";
 import { My_button } from "./Button";
 import { CardVisual } from "./Card";
 import { cardServiceInstance } from "../../Services/cardService";
+import { coinServiceInstance } from "../../Services/coinService";
 import { Rarity } from "../Types/card.types";
 
 type OverlayProps = {
     onClose: () => void;
     card: Card;
     quantity?: number;
+    onActionComplete?: () => void;
 };
-
-function HandleCraft(card: Card) {
-    console.log("Crafting card of rarity:", card.rarityId);
-}
-
-function HandleDisenchantGold(card: Card) {
-    console.log("Destroying for gold:", card.rarityId);
-}
-
-function HandleDisenchantDust(card: Card) {
-    console.log("Destroying for dust:", card.rarityId);
-}
 
 export const Overlay = (props: OverlayProps) => {
     const [rarities, setRarities] = useState<Rarity[]>([]);
     const [rarity, setRarity] = useState<Rarity | null>(null);
+    const [loading, setLoading] = useState(false);
+    const [dust, setDust] = useState<number>(0);
+    const [craftAmount, setCraftAmount] = useState<number>(1);
+    const [disenchantAmount, setDisenchantAmount] = useState<number>(1);
 
     useEffect(() => {
         const fetchRarities = async () => {
             try {
                 const fetched = await cardServiceInstance.fetchAllRarities();
                 setRarities(fetched);
-
                 const matched = fetched.find((r: Rarity) => r.id === props.card.rarityId) || null;
                 setRarity(matched);
-
-                console.log("Fetched rarities:", fetched);
-                console.log("Matched rarity:", matched);
             } catch (error) {
-                console.error("Error fetching rarities:", error);
             }
         };
         fetchRarities();
+        const fetchDust = async () => {
+            try {
+                const coins = await coinServiceInstance.getCoins();
+                setDust(coins.premiumCurrency ?? 0);
+            } catch (e) {
+                setDust(0);
+            }
+        };
+        fetchDust();
     }, [props.card.rarityId]);
+
+    const handleCraft = async (_e?: any) => {
+        const qty = Math.max(1, craftAmount);
+        if (loading) return;
+        setLoading(true);
+        try {
+            await cardServiceInstance.craftCard(props.card.id, qty);
+            if (props.onActionComplete) props.onActionComplete();
+            props.onClose();
+        } catch (e) {
+            alert("Craft failed");
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const handleDisenchantGold = async (_e?: any) => {
+        const qty = Math.max(1, disenchantAmount);
+        if (loading) return;
+        setLoading(true);
+        try {
+            await cardServiceInstance.disenchantCardGold(props.card.id, qty);
+            if (props.onActionComplete) props.onActionComplete();
+            props.onClose();
+        } catch (e) {
+            alert("Disenchant for gold failed");
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const handleDisenchantDust = async (_e?: any) => {
+        const qty = Math.max(1, disenchantAmount);
+        if (loading) return;
+        setLoading(true);
+        try {
+            await cardServiceInstance.disenchantCardDust(props.card.id, qty);
+            if (props.onActionComplete) props.onActionComplete();
+            props.onClose();
+        } catch (e) {
+            alert("Disenchant for dust failed");
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const isOwned = props.quantity !== undefined && props.quantity > 0;
+    const maxDisenchant = props.quantity ?? 0;
+    const maxCraftable = rarity ? (rarity.craftingCost > 0 ? Math.floor(dust / rarity.craftingCost) : 0) : 0;
 
     return (
         <div className="fixed inset-0 bg-black/90 z-50 flex items-center justify-center">
@@ -69,22 +116,55 @@ export const Overlay = (props: OverlayProps) => {
                         </div>
 
                         {rarity && (
-                            <>
-                                <div className="flex flex-col gap-2">
+                            <div className="flex flex-col gap-2">
+                                <div className="flex items-center gap-2">
                                     <My_button
-                                        label={`Craft (${rarity.craftingCost} Gold)`}
-                                        handleClick={() => HandleCraft(props.card)}
+                                        label={`-`}
+                                        handleClick={() => setCraftAmount(Math.max(1, craftAmount - 1))}
+                                        disabled={loading || craftAmount <= 1}
                                     />
+                                    <div className="px-2 py-1 bg-gray-800 rounded">Craft: {craftAmount}</div>
                                     <My_button
-                                        label={`Destroy for Gold (${rarity.disenchantGold})`}
-                                        handleClick={() => HandleDisenchantGold(props.card)}
+                                        label={`+`}
+                                        handleClick={() => setCraftAmount(Math.min(Math.max(1, craftAmount + 1), Math.max(1, maxCraftable)))}
+                                        disabled={loading || maxCraftable <= 0}
                                     />
-                                    <My_button
-                                        label={`Destroy for Dust (${rarity.disenchantDust})`}
-                                        handleClick={() => HandleDisenchantDust(props.card)}
-                                    />
+                                    <div className="text-sm text-gray-300">Cost per: {rarity.craftingCost} Dust — Max: {maxCraftable}</div>
                                 </div>
-                            </>
+                                <My_button
+                                    label={`Craft ${craftAmount} for Dust (${rarity.craftingCost * craftAmount})`}
+                                    handleClick={handleCraft}
+                                    disabled={loading || maxCraftable <= 0 || craftAmount <= 0 || (rarity.craftingCost * craftAmount) > dust}
+                                />
+                                {isOwned && (
+                                    <>
+                                        <div className="flex items-center gap-2">
+                                            <My_button
+                                                label={`-`}
+                                                handleClick={() => setDisenchantAmount(Math.max(1, disenchantAmount - 1))}
+                                                disabled={loading || disenchantAmount <= 1}
+                                            />
+                                            <div className="px-2 py-1 bg-gray-800 rounded">Disenchant: {disenchantAmount}</div>
+                                            <My_button
+                                                label={`+`}
+                                                handleClick={() => setDisenchantAmount(Math.min(maxDisenchant, disenchantAmount + 1))}
+                                                disabled={loading || disenchantAmount >= maxDisenchant}
+                                            />
+                                            <div className="text-sm text-gray-300">Owned: {maxDisenchant}</div>
+                                        </div>
+                                        <My_button
+                                            label={`Destroy ${disenchantAmount} for Gold (${rarity.disenchantGold * disenchantAmount})`}
+                                            handleClick={handleDisenchantGold}
+                                            disabled={loading || disenchantAmount <= 0}
+                                        />
+                                        <My_button
+                                            label={`Destroy ${disenchantAmount} for Dust (${rarity.disenchantDust * disenchantAmount})`}
+                                            handleClick={handleDisenchantDust}
+                                            disabled={loading || disenchantAmount <= 0}
+                                        />
+                                    </>
+                                )}
+                            </div>
                         )}
                     </div>
                 </div>

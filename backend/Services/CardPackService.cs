@@ -121,6 +121,12 @@ namespace backend.Services
 
             var openedCards = new List<Card>();
 
+            var isCommonInPack = false;
+            var isRareInPack = false;
+            var isEpicInPack = false;
+            var isLegendaryInPack = false;
+            var isExaltedInPack = false;
+
             for (int i = 0; i < pack.CardsInside; i++)
             {
                 var rarity = RollRarity(probs, pity, pack);
@@ -133,8 +139,22 @@ namespace backend.Services
                 var card = pool[_random.Next(pool.Count)];
                 openedCards.Add(card);
 
-                IncrementPity(pity, rarity, pack);
+                switch (rarity)
+                {
+                    case 1:
+                        isCommonInPack = true; break;
+                    case 2:
+                        isRareInPack = true; break;
+                    case 3:
+                        isEpicInPack = true; break;
+                    case 4:
+                        isLegendaryInPack = true; break;
+                    case 5:
+                        isExaltedInPack = true; break;
+                }
             }
+
+            IncrementPity(pity, pack, isCommonInPack, isRareInPack, isEpicInPack, isLegendaryInPack, isExaltedInPack);
 
             inventory.Quantity -= 1;
 
@@ -177,40 +197,37 @@ namespace backend.Services
         }
 
 
-       private void IncrementPity(PityTimer pity, int rarity, CardPack pack)
+       private void IncrementPity(PityTimer pity, CardPack pack, bool isCommonInPack, bool isRareInPack, bool isEpicInPack, bool isLegendaryInPack, bool isExaltedInPack)
         {
             if (pack.PityTimerThresholdCommon.HasValue)
             {
-                pity.CommonCounter++;
+                if (isCommonInPack) pity.CommonCounter = 0;
+                else pity.CommonCounter++;
             }
 
             if (pack.PityTimerThresholdRare.HasValue)
             {
-                pity.RareCounter++;
+                if (isRareInPack) pity.RareCounter = 0;
+                else pity.RareCounter++;
             }
-
 
             if (pack.PityTimerThresholdEpic.HasValue)
             {
-                pity.EpicCounter++;
+                if (isEpicInPack) pity.EpicCounter = 0;
+                else pity.EpicCounter++;
             }
 
             if (pack.PityTimerThresholdLegendary.HasValue)
             {
-                pity.LegendaryCounter++;
+                if (isLegendaryInPack) pity.LegendaryCounter = 0;
+                else pity.LegendaryCounter++;
             }
              
             if (pack.PityTimerThresholdExalted.HasValue)
             {
-                 pity.ExaltedCounter++; 
+                if (isExaltedInPack) pity.ExaltedCounter = 0;
+                else pity.ExaltedCounter++;
             }
-        
-
-            if (rarity == 5 && pack.PityTimerThresholdCommon.HasValue) pity.CommonCounter = 0;
-            if (rarity == 4 && pack.PityTimerThresholdRare.HasValue) pity.RareCounter = 0;
-            if (rarity == 3 && pack.PityTimerThresholdEpic.HasValue) pity.EpicCounter = 0;
-            if (rarity == 2 && pack.PityTimerThresholdLegendary.HasValue) pity.LegendaryCounter = 0;
-            if (rarity == 1 && pack.PityTimerThresholdExalted.HasValue) pity.ExaltedCounter = 0;
         }
 
 private int RollRarity(List<PackRarityProbabilities> probs, PityTimer pity, CardPack pack)

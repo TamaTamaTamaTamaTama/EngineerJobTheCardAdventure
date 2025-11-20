@@ -43,6 +43,33 @@ export class CardService {
         return rarities;
     }
 
+    async craftCard(cardId: number, quantity: number): Promise<any> {
+        const response = await fetch(`${this.baseUrl}/craft/${cardId}/${quantity}`, {
+            method: 'POST',
+            credentials: 'include',
+        });
+        if (!response.ok) throw new Error('Craft failed');
+        return response.json();
+    }
+
+    async disenchantCardDust(cardId: number, quantity: number): Promise<any> {
+        const response = await fetch(`${this.baseUrl}/disenchant/dust/${cardId}/${quantity}`, {
+            method: 'POST',
+            credentials: 'include',
+        });
+        if (!response.ok) throw new Error('Disenchant dust failed');
+        return response.json();
+    }
+
+    async disenchantCardGold(cardId: number, quantity: number): Promise<any> {
+        const response = await fetch(`${this.baseUrl}/disenchant/gold/${cardId}/${quantity}`, {
+            method: 'POST',
+            credentials: 'include',
+        });
+        if (!response.ok) throw new Error('Disenchant gold failed');
+        return response.json();
+    }
+
 }
 
 export const cardServiceInstance = new CardService();

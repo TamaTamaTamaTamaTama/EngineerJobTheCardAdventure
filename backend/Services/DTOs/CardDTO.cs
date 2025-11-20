@@ -18,4 +18,16 @@ namespace backend.DTOs
         public List<Rarity> Rarities { get; set; } = new List<Rarity>();
     }
     
+
+    public class CardOperationResultDTO
+    {
+        public bool Success { get; set; }
+        public string Message { get; set; } = string.Empty;
+        public int NewBalance { get; set; }
+
+        public int CardId { get; set; }
+
+        public int QuantityChange { get; set; }
+    }
+
 }

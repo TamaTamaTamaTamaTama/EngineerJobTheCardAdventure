@@ -11,5 +11,8 @@ namespace backend.Services.Interfaces
         Task<List<Card>> GetCardsByRarityAsync(int rarityId);
         Task<List<Card>> GetCardsByCardPackAsync(int cardPackId);
         Task<List<Rarity>> GetAllRaritiesAsync();
+        Task<CardOperationResultDTO> CraftCardAsync(string userId, int cardId, int quantity);
+        Task<CardOperationResultDTO> DisenchantCardGoldAsync(string userId, int cardId, int quantity);
+        Task<CardOperationResultDTO> DisenchantCardDustAsync(string userId, int cardId, int quantity);
     }
 }

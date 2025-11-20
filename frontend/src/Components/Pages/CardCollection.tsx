@@ -1,5 +1,7 @@
 import { useState, useEffect } from 'react';
 import { cardServiceInstance } from '../../Services/cardService';
+import { coinServiceInstance } from '../../Services/coinService';
+import { useCoins } from '../Context/CoinContext';
 import { useAuth } from '../Context/AuthContext';
 import { Card, OwnedCard } from '../Types/card.types';
 import { CardVisual } from '../Interactable_Components/Card';
@@ -14,6 +16,8 @@ export default function CardCollection() {
     const [selectedCard, setSelectedCard] = useState<Card | null>(null);
     const [selectedQuantity, setSelectedQuantity] = useState<number | null>(null);
     const [ownedCards, setOwnedCards] = useState<OwnedCard[]>([]);
+    const [dust, setDust] = useState<number>(0);
+    const { forceSync } = useCoins();
     useEffect(() => {
         const fetchCards = async () => {
             try {
@@ -32,6 +36,20 @@ export default function CardCollection() {
         };
 
         fetchCards();
+        const fetchDust = async () => {
+            try {
+                if (!user) {
+                    setDust(0);
+                    return;
+                }
+                const coins = await coinServiceInstance.getCoins();
+                setDust(coins.premiumCurrency ?? 0);
+            } catch (error) {
+                console.error('Error fetching dust:', error);
+            }
+        };
+
+        fetchDust();
     }, []);
 
     function CardList({ cards }: { cards: Card[] }) {
@@ -61,6 +79,20 @@ export default function CardCollection() {
         setSelectedCard(null);
         setSelectedQuantity(null);
     }
+
+    const refreshData = async () => {
+        try {
+            if (!user) return;
+            const fetched = await cardServiceInstance.fetchCardsOwned(user.id);
+            setOwnedCards(fetched);
+            setCards(fetched.map(ownedCard => ownedCard.card));
+            await forceSync();
+            const coins = await coinServiceInstance.getCoins();
+            setDust(coins.premiumCurrency ?? 0);
+        } catch (err) {
+            console.error('Error refreshing data:', err);
+        }
+    };
 
     function handleSort() {
         throw new Error('Function not implemented.');
@@ -99,6 +131,7 @@ export default function CardCollection() {
         <div className="gap-4 relative">
             <div>
                 <h1 className="text-2xl font-bold mb-4">My Card Collection</h1>
+                <h1 className="text-2xl font-bold mb-4">Dust: {dust}</h1>
                 <div className="flex gap-4">
                     <My_button label="Sort" handleClick={handleSort} />
                     <My_button label="Filter" handleClick={handleFilter} />
@@ -109,7 +142,7 @@ export default function CardCollection() {
             <CardList cards={cards} />
 
             {isOverlayVisible && selectedCard && (
-                <Overlay onClose={handleOverlayClose} card={selectedCard} quantity={selectedQuantity ?? undefined} />
+                <Overlay onClose={handleOverlayClose} card={selectedCard} quantity={selectedQuantity ?? undefined} onActionComplete={refreshData} />
             )}
         </div>
     )

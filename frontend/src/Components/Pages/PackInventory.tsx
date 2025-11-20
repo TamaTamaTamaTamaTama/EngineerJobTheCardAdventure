@@ -46,6 +46,7 @@ export function PackInventory() {
     function handlePackOpening(pack_id: number) {
         cardPackServiceInstance.OpenPack(pack_id).then(response => {
             console.log("Pack opened:", response);
+            console.log("Cards received:", response.cardsOpened);
             const remaining = Number(response.remainingPacks ?? 0);
             setInventoryCounts(prev => {
                 const next = { ...(prev ?? {}) } as Record<number, number>;

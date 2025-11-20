@@ -121,8 +121,6 @@ export default function Shop() {
         try {
 
             const { purchase, coins: coinsPayload } = await inventoryServiceInstance.buyPack(packId, q);
-
-
             try {
                 await forceSync();
             } catch (syncErr) {
