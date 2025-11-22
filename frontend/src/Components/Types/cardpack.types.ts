@@ -1,3 +1,4 @@
+import { Card } from "./card.types";
 import { InventoryPack } from "./inventory.types";
 
 export interface CardPack {
@@ -23,7 +24,7 @@ export interface CardPackBuyResponse {
 
 export interface CardPackOpenResponse {
     packId: number;
-    cardsOpened: number[];
+    cardsOpened: Card[];
     remainingPacks: number;
     updatedPityTimers: Record<string, number>;
 }

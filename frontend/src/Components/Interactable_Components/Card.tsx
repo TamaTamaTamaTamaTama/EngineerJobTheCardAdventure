@@ -15,11 +15,11 @@ const getImagePath = ({ imagePath }: { imagePath: string }) => {
 const getRarityGradient = (rarityId: number, quantity?: number): string => {
     if (quantity === 0) return "from-gray-700 to-gray-900";
     switch (rarityId) {
-        case 1: return "from-gray-700 to-gray-900"; // Common
-        case 2: return "from-green-700 to-gray-900"; // Rare
-        case 3: return "from-purple-700 to-gray-900"; // Epic
-        case 4: return "from-yellow-700 to-gray-900"; // Legendary
-        case 5: return "from-pink-600 to-gray-900"; // Exalted
+        case 1: return "from-gray-700 to-gray-900";
+        case 2: return "from-green-700 to-gray-900";
+        case 3: return "from-purple-700 to-gray-900";
+        case 4: return "from-yellow-700 to-gray-900";
+        case 5: return "from-pink-600 to-gray-900";
         default: return "from-gray-800 to-gray-900";
     }
 };
@@ -43,11 +43,13 @@ export const CardVisual = (props: CardProps) => {
                 <div className="absolute inset-0 bg-black/40 pointer-events-none z-10"></div>
             )}
 
-            <div className="text-center text-white font-bold text-lg mb-2 leading-[2.5] truncate w-full px-1 z-20">
-                {props.card.name}
+            <div className="absolute top-3 left-3 right-3 z-30">
+                <div className="bg-black/50 backdrop-blur-sm text-white font-bold text-lg px-3 py-1 rounded-md text-center truncate leading-tight">
+                    {props.card.name}
+                </div>
             </div>
 
-            <div className="w-full h-2/3 rounded-md overflow-hidden z-20">
+            <div className="w-full h-[56%] rounded-md overflow-hidden z-20 mt-10">
                 <img
                     src={getImagePath({ imagePath: props.card.imagePath })}
                     alt={props.card.name}
@@ -66,8 +68,14 @@ export const CardVisual = (props: CardProps) => {
                 {props.card.rarityId === 5 && <span className="text-pink-200">Exalted</span>}
             </div>
 
-            <div className="bg-gray-900/50 text-gray-200 text-sm italic rounded-md p-2 mt-1 w-full text-center h-[3.5rem] overflow-hidden z-20">
-                {props.quantity === 0 ? "???" : props.card.description}
+            <div className="w-full mt-2 z-20">
+                <div
+                    className="bg-gray-900/70 text-gray-200 text-sm rounded-md p-2 w-full text-left min-h-[3.5rem] max-h-[7.5rem] overflow-auto whitespace-normal break-words"
+                    title={props.card.description}
+                >
+                    {props.quantity === 0 ? "???" : props.card.description}
+                </div>
+
             </div>
 
             <div className="mt-2 text-white font-bold text-lg z-20">

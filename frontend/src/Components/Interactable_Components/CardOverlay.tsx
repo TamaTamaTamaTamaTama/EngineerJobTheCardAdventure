@@ -166,6 +166,11 @@ export const Overlay = (props: OverlayProps) => {
                                 )}
                             </div>
                         )}
+                        <div className="mt-2">
+                            <div className="bg-gray-800/60 text-gray-200 text-sm italic rounded-md p-3 w-[28rem] max-w-full">
+                                {props.card.flavorText ?? props.card.description ?? ""}
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>

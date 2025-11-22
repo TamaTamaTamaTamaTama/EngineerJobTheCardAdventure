@@ -28,6 +28,7 @@ namespace backend.Models
         public bool IsAvailable { get; set; } = true;
 
         public string? ImagePath { get; set; } = "/Images/CardPackCovers/placeholder.jpg";
+        public string? ImagePathBack { get; set; } = "/Images/CardBackCovers/placeholder.jpg";
 
         [Range(1, int.MaxValue)]
         public int? PityTimerThresholdCommon { get; set; }

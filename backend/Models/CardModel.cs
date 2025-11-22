@@ -19,6 +19,10 @@ namespace backend.Models
         public string Description { get; set; } = string.Empty;
 
         [Required]
+        [MaxLength(600)]
+        public string FlavorText { get; set; } = string.Empty;        
+
+        [Required]
         public int Attack { get; set; }
 
         [Required]

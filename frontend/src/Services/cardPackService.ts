@@ -1,3 +1,4 @@
+import { Card } from "../Components/Types/card.types";
 import { CardPack, CardPackOpenResponse } from "../Components/Types/cardpack.types";
 
 export class CardPackService {
@@ -29,17 +30,11 @@ export class CardPackService {
         }
         const data = await response.json();
 
-        const obtained = data.obtainedCards ?? data.ObtainedCards ?? [];
+        const obtained: Card[] = data.obtainedCards ?? data.ObtainedCards ?? [];
        
-        const cardsOpened: number[] = (obtained || []).map((c: any) => {
-            if (c == null) return c;
-            if (typeof c === 'number') return c;
-            return c.id ?? c.cardId ?? c.CardId ?? 0;
-        });
-
         const normalized: CardPackOpenResponse = {
             packId: data.packId ?? data.PackId ?? packId,
-            cardsOpened,
+            cardsOpened: obtained,
             remainingPacks: data.remainingPacks ?? data.RemainingPacks ?? 0,
             updatedPityTimers: data.updatedPityTimers ?? data.UpdatedPityTimers ?? {}
         };

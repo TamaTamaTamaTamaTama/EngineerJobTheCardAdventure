@@ -29,12 +29,16 @@ namespace backend.Services
     {
         return await _context.UserCollections
             .Where(uc => uc.UserId == userId)
+            .Include(uc => uc.Card)
+                .ThenInclude(c => c.Rarity)
+            .Include(uc => uc.Card)
+                .ThenInclude(c => c.Tribe)
             .Select(uc => new OwnedCardDTO
             {
                 Card = uc.Card,
                 Quantity = uc.Quantity
             })
-            .OrderByDescending(uc => uc.Card.RarityId)
+            .OrderByDescending(oc => oc.Card.RarityId)
             .ToListAsync();
     }
 

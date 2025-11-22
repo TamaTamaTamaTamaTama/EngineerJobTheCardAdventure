@@ -2,6 +2,7 @@ export interface Card {
   id: number;
   name: string;
   description: string;
+  flavorText?: string;
   attack: number;
   health: number;
   manaCost: number;
