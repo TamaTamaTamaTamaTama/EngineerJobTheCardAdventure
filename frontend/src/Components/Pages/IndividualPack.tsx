@@ -133,7 +133,7 @@ export default function IndividualPack() {
                                         <div className="text-white font-semibold text-xl">{Number(r.pct).toFixed(2)}%</div>
                                         <div className="text-white text-lg">
                                             {threshold !== null ? (
-                                                <span>{current}/{threshold} {remaining === 0 ? '(Due next pack)' : `(guaranteed in ${remaining} packs)`}</span>
+                                                <span>{current}/{threshold} {remaining === 0 ? '(guaranteed next pack)' : `(guaranteed in ${remaining} packs)`}</span>
                                             ) : (
                                                 <span>—</span>
                                             )}
