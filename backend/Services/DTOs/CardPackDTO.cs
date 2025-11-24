@@ -15,3 +15,10 @@ public class OpenedCardPackDTO
     public Dictionary<string, int> UpdatedPityTimers { get; set; } = new Dictionary<string, int>();
 
 }
+
+public class CardPackDetailsDTO
+{
+    public CardPack? Pack { get; set; }
+    public PackRarityProbabilities? Probabilities { get; set; }
+    public Dictionary<string, int> PityCounters { get; set; } = new Dictionary<string, int>();
+}

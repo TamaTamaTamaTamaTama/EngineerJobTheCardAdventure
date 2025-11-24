@@ -128,6 +128,22 @@ namespace backend.Controllers
             return Ok(cardPack);
         }
 
+        [HttpGet("details/{packId:int}")]
+        public async Task<ActionResult<CardPackDetailsDTO>> GetCardPackDetails(int packId)
+        {
+            var userId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+
+            var details = await _cardPackService.GetCardPackDetailsAsync(userId, packId);
+            if (details == null) return NotFound();
+
+            if (details.Pack != null)
+            {
+                details.Pack.ImagePath = NormalizeImagePath(details.Pack.ImagePath);
+            }
+
+            return Ok(details);
+        }
+
         [HttpPost]
         public async Task<ActionResult<CardPack>> CreateCardPack(CardPack cardPack)
         {

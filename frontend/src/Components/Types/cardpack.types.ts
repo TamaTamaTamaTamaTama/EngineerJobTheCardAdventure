@@ -18,6 +18,27 @@ export interface CardPack {
     pityTimerThresholdExalted?: number;
 }
 
+export interface CardPackWithPool {
+    cardpack: CardPack;
+    cardPool: Card[];
+}
+
+export interface PackRarityProbabilities {
+    id?: number;
+    cardPackId?: number;
+    commonPercentage: number;
+    rarePercentage: number;
+    epicPercentage: number;
+    legendaryPercentage: number;
+    exaltedPercentage: number;
+}
+
+export interface CardPackDetails {
+    pack?: CardPack;
+    probabilities?: PackRarityProbabilities;
+    pityCounters?: Record<string, number>;
+}
+
 export interface CardPackBuyRequest {
     packId: number;
     quantity: number;

@@ -46,6 +46,38 @@ namespace backend.Services
             return await _context.CardPacks.FindAsync(id);
         }
 
+        public async Task<CardPackDetailsDTO?> GetCardPackDetailsAsync(string? userId, int packId)
+        {
+            var pack = await _context.CardPacks.FindAsync(packId);
+            if (pack == null) return null;
+
+            var probs = await _context.PackRarityProbabilities
+                .FirstOrDefaultAsync(p => p.CardPackId == packId);
+
+            backend.Models.PityTimer? pity = null;
+            if (!string.IsNullOrEmpty(userId))
+            {
+                pity = await _context.PityTimers
+                    .FirstOrDefaultAsync(p => p.UserId == userId && p.CardPackId == packId);
+            }
+
+            var counters = new Dictionary<string, int>
+            {
+                { "Common", pity?.CommonCounter ?? 0 },
+                { "Rare", pity?.RareCounter ?? 0 },
+                { "Epic", pity?.EpicCounter ?? 0 },
+                { "Legendary", pity?.LegendaryCounter ?? 0 },
+                { "Exalted", pity?.ExaltedCounter ?? 0 }
+            };
+
+            return new CardPackDetailsDTO
+            {
+                Pack = pack,
+                Probabilities = probs,
+                PityCounters = counters
+            };
+        }
+
         public async Task<CardPack> CreateCardPackAsync(CardPack cardPack)
         {
             _context.CardPacks.Add(cardPack);

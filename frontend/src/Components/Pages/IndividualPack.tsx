@@ -1,6 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { CardPack } from '../Types/cardpack.types';
+import { CardPack, CardPackDetails } from '../Types/cardpack.types';
+import { cardPackServiceInstance } from '../../Services/cardPackService';
+import { Card } from '../Types/card.types';
+import { CardVisual } from '../Interactable_Components/Card';
 
 export default function IndividualPack() {
     const { Name } = useParams<{ Name?: string }>();
@@ -8,6 +11,9 @@ export default function IndividualPack() {
     const [notFound, setNotFound] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [pack, setPack] = useState<CardPack | null>(null);
+    const [details, setDetails] = useState<CardPackDetails | null>(null);
+    const [cards, setCards] = useState<Card[] | null>(null);
+    const [poolLoading, setPoolLoading] = useState(false);
 
     useEffect(() => {
         let mounted = true;
@@ -36,7 +42,28 @@ export default function IndividualPack() {
 
                 const data = await res.json();
                 if (!mounted) return;
-                setPack(data as CardPack);
+                const packData = data as CardPack;
+                setPack(packData);
+                setPoolLoading(true);
+                try {
+                    const pool = await cardPackServiceInstance.getCardPool(packData.id);
+                    if (!mounted) return;
+                    setCards(pool);
+                    try {
+                        const d = await cardPackServiceInstance.getPackDetails(packData.id);
+                        if (!mounted) return;
+                        setDetails(d);
+                    } catch {
+                        if (!mounted) return;
+                        setDetails(null);
+                    }
+                } catch (e) {
+                    if (!mounted) return;
+                    setCards([]);
+                } finally {
+                    if (!mounted) return;
+                    setPoolLoading(false);
+                }
             } catch (err: any) {
                 if (!mounted) return;
                 setError(err?.message || 'Failed to load pack');
@@ -69,6 +96,78 @@ export default function IndividualPack() {
                     <li>Cards inside: {pack.cardsInside}</li>
                     <li>Available: {pack.isAvailable ? 'Yes' : 'No'}</li>
                 </ul>
+            </section>
+
+            <section className="mt-6">
+                <h2 className="font-semibold mb-3">Possible drops by rarity</h2>
+                <div className="mb-2">
+                    <div className="bg-gray-200 rounded p-2 flex items-center justify-between text-sm font-semibold text-gray-800">
+                        <div>Drop rate chance</div>
+                        <div>Pity</div>
+                    </div>
+                </div>
+
+                {details?.probabilities && (
+                    <div className="mb-4 flex flex-col gap-3">
+                        {[
+                            { id: 5, name: 'Exalted', pct: details.probabilities.exaltedPercentage, key: 'Exalted', threshold: pack.pityTimerThresholdExalted },
+                            { id: 4, name: 'Legendary', pct: details.probabilities.legendaryPercentage, key: 'Legendary', threshold: pack.pityTimerThresholdLegendary },
+                            { id: 3, name: 'Epic', pct: details.probabilities.epicPercentage, key: 'Epic', threshold: pack.pityTimerThresholdEpic },
+                            { id: 2, name: 'Rare', pct: details.probabilities.rarePercentage, key: 'Rare', threshold: pack.pityTimerThresholdRare },
+                            { id: 1, name: 'Common', pct: details.probabilities.commonPercentage, key: 'Common', threshold: pack.pityTimerThresholdCommon },
+                        ].map(r => {
+                            const colors: Record<number, string> = {
+                                1: 'bg-gray-800',
+                                2: 'bg-green-700',
+                                3: 'bg-purple-700',
+                                4: 'bg-yellow-600',
+                                5: 'bg-pink-600'
+                            };
+                            const current = details.pityCounters?.[r.key] ?? 0;
+                            const threshold = r.threshold ?? null;
+                            const remaining = threshold !== null ? Math.max(0, (threshold as number) - current) : null;
+                            return (
+                                <div key={r.id} className="">
+                                    <div className="text-white font-bold text-2xl mb-1">{r.name}</div>
+                                    <div className={`${colors[r.id]} rounded p-3 flex items-center justify-between`}>
+                                        <div className="text-white font-semibold text-xl">{Number(r.pct).toFixed(2)}%</div>
+                                        <div className="text-white text-lg">
+                                            {threshold !== null ? (
+                                                <span>{current}/{threshold} {remaining === 0 ? '(Due next pack)' : `(guaranteed in ${remaining} packs)`}</span>
+                                            ) : (
+                                                <span>—</span>
+                                            )}
+                                        </div>
+                                    </div>
+                                </div>
+                            );
+                        })}
+                    </div>
+                )}
+                {poolLoading && <div>Loading drops…</div>}
+                {!poolLoading && cards && cards.length === 0 && <div>No cards defined for this pack.</div>}
+                {!poolLoading && cards && cards.length > 0 && (
+                    <div className="flex flex-col gap-6">
+                        {Object.values(cards.reduce((acc, c) => {
+                            const k = String(c.rarityId);
+                            if (!acc[k]) acc[k] = { rarity: c.rarity, items: [] as Card[] } as any;
+                            acc[k].items.push(c);
+                            return acc;
+                        }, {} as Record<string, { rarity: any, items: Card[] }>)).sort((a, b) => (b.rarity?.id ?? 0) - (a.rarity?.id ?? 0)).map(group => (
+                            <div key={group.rarity?.id ?? Math.random()} className="">
+                                <div className="mb-2 flex items-center gap-3">
+                                    <span className="font-semibold">{group.rarity?.name ?? `Rarity ${group.rarity?.id ?? ''}`}</span>
+                                    <span className="text-sm text-gray-500">({group.items.length})</span>
+                                </div>
+                                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+                                    {group.items.map(card => (
+                                        <CardVisual key={card.id} card={card} quantity={1} className="w-full" isLarge={true} />
+                                    ))}
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                )}
             </section>
         </div>
     );
