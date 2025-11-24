@@ -6,6 +6,7 @@ type ButtonProps = {
     type?: "button" | "submit" | "reset";
     disabled?: boolean;
     loading?: boolean;
+    className?: string;
 }
 
 export const My_button = (props: ButtonProps) => {
@@ -13,7 +14,7 @@ export const My_button = (props: ButtonProps) => {
         <button
             type={props.type || "button"}
             onClick={props.handleClick}
-            className={`btn-primary inline-flex items-center justify-center ${props.disabled ? 'opacity-50 pointer-events-none' : ''}`}
+            className={`btn-primary inline-flex items-center justify-center ${props.className ?? 'px-3 py-1 text-sm'} ${props.disabled ? 'opacity-50 pointer-events-none' : ''}`}
             disabled={props.disabled}
         >
             <span>{props.label}</span>

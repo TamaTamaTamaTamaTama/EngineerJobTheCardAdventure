@@ -4,6 +4,8 @@ type CardProps = {
     card: Card;
     handleClick?: (event: React.MouseEvent<HTMLDivElement>) => void | Promise<void>;
     quantity?: number;
+    className?: string;
+    isLarge?: boolean;
 };
 
 const getImagePath = ({ imagePath }: { imagePath: string }) => {
@@ -34,7 +36,7 @@ export const CardVisual = (props: CardProps) => {
     return (
         <div
             onClick={handleClick}
-            className={`relative flex flex-col items-center w-56 h-[26rem] rounded-xl shadow-lg overflow-hidden 
+            className={`relative flex flex-col items-center ${props.className ?? 'w-full h-[26rem]'} rounded-xl shadow-lg overflow-hidden 
                         bg-gradient-to-b ${getRarityGradient(props.card.rarityId, props.quantity)} 
                         p-3 cursor-pointer transition duration-300 
                         ${!isOwned ? "opacity-50 grayscale" : "opacity-100"}`}
@@ -44,23 +46,23 @@ export const CardVisual = (props: CardProps) => {
             )}
 
             <div className="absolute top-3 left-3 right-3 z-30">
-                <div className="bg-black/50 backdrop-blur-sm text-white font-bold text-lg px-3 py-1 rounded-md text-center truncate leading-tight">
+                <div className={`bg-black/50 backdrop-blur-sm text-white font-bold ${props.isLarge ? 'text-2xl px-4 py-2' : 'text-lg px-3 py-1'} rounded-md text-center truncate leading-tight`}>
                     {props.card.name}
                 </div>
             </div>
 
-            <div className="w-full h-[56%] rounded-md overflow-hidden z-20 mt-10">
+            <div className="w-full rounded-md overflow-hidden z-20 mt-10" style={{ aspectRatio: '1024/572' }}>
                 <img
                     src={getImagePath({ imagePath: props.card.imagePath })}
                     alt={props.card.name}
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-cover object-center"
                     onError={(e) => {
                         e.currentTarget.src = "http://localhost:5000/Images/CardsSplashArt/placeholder.jpg";
                     }}
                 />
             </div>
 
-            <div className="mt-2 text-white font-semibold text-sm z-20">
+            <div className={`mt-2 text-white font-semibold ${props.isLarge ? 'text-base' : 'text-sm'} z-20`}>
                 {props.card.rarityId === 1 && <span className="text-gray-200">Common</span>}
                 {props.card.rarityId === 2 && <span className="text-green-200">Rare</span>}
                 {props.card.rarityId === 3 && <span className="text-purple-200">Epic</span>}
@@ -70,7 +72,7 @@ export const CardVisual = (props: CardProps) => {
 
             <div className="w-full mt-2 z-20">
                 <div
-                    className="bg-gray-900/70 text-gray-200 text-sm rounded-md p-2 w-full text-left min-h-[3.5rem] max-h-[7.5rem] overflow-auto whitespace-normal break-words"
+                    className={`bg-gray-900/70 text-gray-200 ${props.isLarge ? 'text-lg p-4 min-h-[5rem] max-h-[12rem]' : 'text-sm p-2 min-h-[3.5rem] max-h-[7.5rem]'} rounded-md w-full text-left overflow-auto whitespace-normal break-words`}
                     title={props.card.description}
                 >
                     {props.quantity === 0 ? "???" : props.card.description}
@@ -78,12 +80,15 @@ export const CardVisual = (props: CardProps) => {
 
             </div>
 
-            <div className="mt-2 text-white font-bold text-lg z-20">
+            <div className={`mt-2 text-white font-bold ${props.isLarge ? 'text-2xl' : 'text-lg'} z-20`}>
                 💧 {props.card.manaCost}
             </div>
 
-            <div className="text-white font-bold text-lg mt-1 z-20">
+            <div className={`text-white font-bold ${props.isLarge ? 'text-2xl' : 'text-lg'} mt-1 z-20`}>
                 {props.card.attack} / {props.card.health}
+            </div>
+            <div className={`text-white italic ${props.isLarge ? 'text-base' : 'text-sm'} mt-1 z-20`}>
+                {props.card.tribe?.name || "No Tribe"}
             </div>
         </div>
     );

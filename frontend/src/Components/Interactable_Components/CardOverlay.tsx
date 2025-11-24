@@ -98,13 +98,13 @@ export const Overlay = (props: OverlayProps) => {
                 <My_button label="Close Overlay" handleClick={props.onClose} />
             </div>
 
-            <div className="flex items-center justify-center h-full">
-                <div className="transform scale-150 flex flex-row items-start gap-6">
-                    <CardVisual card={props.card} quantity={props.quantity} />
+            <div className="flex items-center justify-center h-full p-4">
+                <div className="flex flex-row items-start gap-6 max-w-[120rem]">
+                    <CardVisual card={props.card} quantity={props.quantity} className="w-[min(72vw,40rem)] h-[86vh] max-h-[90vh]" isLarge={true} />
 
                     <div className="flex flex-col gap-4 text-white">
                         <div className="flex items-center gap-3">
-                            <div className="text-lg font-semibold underline">
+                            <div className="text-2xl font-semibold underline">
                                 {rarity ? rarity.name : "Loading..."}
                             </div>
 
@@ -122,52 +122,59 @@ export const Overlay = (props: OverlayProps) => {
                                         label={`-`}
                                         handleClick={() => setCraftAmount(Math.max(1, craftAmount - 1))}
                                         disabled={loading || craftAmount <= 1}
+                                        className="px-4 py-3 text-lg"
                                     />
-                                    <div className="px-2 py-1 bg-gray-800 rounded">Craft: {craftAmount}</div>
+                                    <div className="px-4 py-2 bg-gray-800 rounded text-lg">Craft: {craftAmount}</div>
                                     <My_button
                                         label={`+`}
                                         handleClick={() => setCraftAmount(Math.min(Math.max(1, craftAmount + 1), Math.max(1, maxCraftable)))}
                                         disabled={loading || maxCraftable <= 0}
+                                        className="px-4 py-3 text-lg"
                                     />
-                                    <div className="text-sm text-gray-300">Cost per: {rarity.craftingCost} Dust — Max: {maxCraftable}</div>
+                                    <div className="text-base text-gray-300">Cost per: {rarity.craftingCost} Dust — Max: {maxCraftable}</div>
                                 </div>
                                 <My_button
                                     label={`Craft ${craftAmount} for Dust (${rarity.craftingCost * craftAmount})`}
                                     handleClick={handleCraft}
                                     disabled={loading || maxCraftable <= 0 || craftAmount <= 0 || (rarity.craftingCost * craftAmount) > dust}
+                                    className="px-6 py-3 text-lg"
                                 />
                                 {isOwned && (
                                     <>
-                                        <div className="flex items-center gap-2">
+                                        <div className="flex items-center gap-4">
                                             <My_button
                                                 label={`-`}
                                                 handleClick={() => setDisenchantAmount(Math.max(1, disenchantAmount - 1))}
                                                 disabled={loading || disenchantAmount <= 1}
+                                                className="px-4 py-3 text-lg"
                                             />
-                                            <div className="px-2 py-1 bg-gray-800 rounded">Disenchant: {disenchantAmount}</div>
+                                            <div className="px-4 py-2 bg-gray-800 rounded text-lg">Disenchant: {disenchantAmount}</div>
                                             <My_button
                                                 label={`+`}
                                                 handleClick={() => setDisenchantAmount(Math.min(maxDisenchant, disenchantAmount + 1))}
                                                 disabled={loading || disenchantAmount >= maxDisenchant}
+                                                className="px-4 py-3 text-lg"
                                             />
-                                            <div className="text-sm text-gray-300">Owned: {maxDisenchant}</div>
+                                            <div className="text-base text-gray-300">Owned: {maxDisenchant}</div>
                                         </div>
                                         <My_button
                                             label={`Destroy ${disenchantAmount} for Gold (${rarity.disenchantGold * disenchantAmount})`}
                                             handleClick={handleDisenchantGold}
                                             disabled={loading || disenchantAmount <= 0}
+                                            className="px-6 py-3 text-lg"
                                         />
                                         <My_button
                                             label={`Destroy ${disenchantAmount} for Dust (${rarity.disenchantDust * disenchantAmount})`}
                                             handleClick={handleDisenchantDust}
                                             disabled={loading || disenchantAmount <= 0}
+                                            className="px-6 py-3 text-lg"
                                         />
                                     </>
                                 )}
                             </div>
                         )}
-                        <div className="mt-2">
-                            <div className="bg-gray-800/60 text-gray-200 text-sm italic rounded-md p-3 w-[28rem] max-w-full">
+                        <div className="mt-4">
+                            <div className="bg-gray-800/60 text-gray-200 italic rounded-md p-4 max-w-[40rem] text-lg">
                                 {props.card.flavorText ?? props.card.description ?? ""}
                             </div>
                         </div>

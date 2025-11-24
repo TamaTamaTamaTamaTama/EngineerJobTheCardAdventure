@@ -165,7 +165,7 @@ export default function PackOpener(props: PackOpenerProps) {
                                                 const backendBase = (process.env.REACT_APP_API_BASE || "http://localhost:5000").replace(/\/$/, "");
                                                 let src = "";
                                                 if (!raw) {
-                                                    src = `${backendBase}/Images/CardBackCovers/placeholder.jpg`;
+                                                    src = `${backendBase}/Images/CardBackCovers/placeholderCard.jpg`;
                                                 } else if (/^https?:\/\//i.test(raw)) {
                                                     src = raw;
                                                 } else if (raw.startsWith("/")) {
@@ -175,7 +175,18 @@ export default function PackOpener(props: PackOpenerProps) {
                                                 }
 
                                                 return (
-                                                    <img src={src} alt="card back" className="w-full h-full object-cover rounded" draggable={false} onDragStart={(e) => e.preventDefault()} />
+                                                    <img
+                                                        src={src}
+                                                        alt={card.cardPack?.name ?? "card back"}
+                                                        className="w-full h-full object-cover rounded"
+                                                        draggable={false}
+                                                        onDragStart={(e) => e.preventDefault()}
+                                                        onError={(e: any) => {
+
+                                                            e.currentTarget.onerror = null;
+                                                            e.currentTarget.src = `${backendBase}/Images/CardBackCovers/placeholderCard.jpg`;
+                                                        }}
+                                                    />
                                                 );
                                             })()}
                                         </div>

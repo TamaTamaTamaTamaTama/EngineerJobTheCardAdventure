@@ -54,7 +54,7 @@ export default function CardCollection() {
 
     function CardList({ cards }: { cards: Card[] }) {
         return (
-            <div className="flex flex-wrap gap-4 justify-start">
+            <div className="grid grid-cols-6 gap-4">
                 {cards.map(card => (
                     <CardVisual
                         key={card.id}
@@ -130,7 +130,6 @@ export default function CardCollection() {
     return (
         <div className="gap-4 relative">
             <div>
-                <h1 className="text-2xl font-bold mb-4">My Card Collection</h1>
                 <h1 className="text-2xl font-bold mb-4">Dust: {dust}</h1>
                 <div className="flex gap-4">
                     <My_button label="Sort" handleClick={handleSort} />
