@@ -8,6 +8,14 @@ export interface CardPack {
     price: number;
     isAvailable: boolean;
     imagePath?: string; 
+    imagePathBack?: string;
+    normalizedName: string;
+    cardsInside: number;
+    pityTimerThresholdCommon?: number;
+    pityTimerThresholdRare?: number;
+    pityTimerThresholdEpic?: number;
+    pityTimerThresholdLegendary?: number;
+    pityTimerThresholdExalted?: number;
 }
 
 export interface CardPackBuyRequest {

@@ -30,6 +30,10 @@ namespace backend.Models
         public string? ImagePath { get; set; } = "/Images/CardPackCovers/placeholder.jpg";
         public string? ImagePathBack { get; set; } = "/Images/CardBackCovers/placeholder.jpg";
 
+        [Required]
+        [MaxLength(100)]
+        public string NormalizedName { get; set; } = string.Empty;
+       
         [Range(1, int.MaxValue)]
         public int? PityTimerThresholdCommon { get; set; }
         

@@ -28,7 +28,7 @@ export default function Shop() {
     const navigate = useNavigate();
 
     function handlePackInspect(pack_name: string) {
-        navigate(`/pack-inventory/${pack_name}`);
+        navigate(`/shop/${encodeURIComponent(pack_name)}`);
     }
 
     useEffect(() => {
@@ -202,7 +202,7 @@ export default function Shop() {
 
                                 <div className="gap-2 flex">
                                     <My_button label={buyingPackId === pack.id ? 'Purchasing...' : `Purchase (${qty})`} handleClick={async (e) => { e.preventDefault(); await handlePurchase(pack.id); }} disabled={qty <= 0 || qty > maxAffordable || buyingPackId === pack.id} loading={buyingPackId === pack.id}></My_button>
-                                    <My_button label="Inspect pack" handleClick={() => { handlePackInspect(pack.name) }} />
+                                    <My_button label="Inspect pack" handleClick={() => { handlePackInspect(pack.normalizedName) }} />
                                 </div>
                                 {(inventoryCounts[pack.id] ?? 0) > 0 ? (
                                     <div className="text-sm text-gray-700">Currently unopened: {inventoryCounts[pack.id]}</div>

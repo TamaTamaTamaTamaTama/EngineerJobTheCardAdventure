@@ -112,6 +112,22 @@ namespace backend.Controllers
             return Ok(cardPack);
         }
 
+        [HttpGet("by-normalized/{normalizedName}")]
+        public async Task<ActionResult<CardPack>> GetCardPackByNormalizedName(string normalizedName)
+        {
+            if (string.IsNullOrWhiteSpace(normalizedName)) return BadRequest();
+
+            var name = normalizedName.Trim();
+
+            var cardPacks = await _cardPackService.GetAllCardPacksAsync();
+            var cardPack = cardPacks.FirstOrDefault(cp => string.Equals(cp.NormalizedName, name, StringComparison.OrdinalIgnoreCase));
+
+            if (cardPack == null) return NotFound();
+
+            cardPack.ImagePath = NormalizeImagePath(cardPack.ImagePath);
+            return Ok(cardPack);
+        }
+
         [HttpPost]
         public async Task<ActionResult<CardPack>> CreateCardPack(CardPack cardPack)
         {

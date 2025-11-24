@@ -16,6 +16,7 @@ import { ProtectedRoute } from './Components/Interactable_Components/ProtectedRo
 import Shop from './Components/Pages/Shop';
 import { PackInventory } from './Components/Pages/PackInventory';
 import CardCollection from './Components/Pages/CardCollection';
+import IndividualPack from './Components/Pages/IndividualPack';
 
 
 const router = createBrowserRouter([
@@ -59,6 +60,15 @@ const router = createBrowserRouter([
         element: (
           <ProtectedRoute>
             <PackInventory />
+          </ProtectedRoute>
+        ),
+      }
+      ,
+      {
+        path: '/shop/:Name',
+        element: (
+          <ProtectedRoute>
+            <IndividualPack />
           </ProtectedRoute>
         )
       },
