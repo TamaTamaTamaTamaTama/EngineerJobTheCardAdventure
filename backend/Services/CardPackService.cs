@@ -159,11 +159,51 @@ namespace backend.Services
             var isLegendaryInPack = false;
             var isExaltedInPack = false;
 
+            var exaltedPityAvailable = pack.PityTimerThresholdExalted.HasValue && pity.ExaltedCounter >= pack.PityTimerThresholdExalted.Value;
+            var legendaryPityAvailable = pack.PityTimerThresholdLegendary.HasValue && pity.LegendaryCounter >= pack.PityTimerThresholdLegendary.Value;
+            var epicPityAvailable = pack.PityTimerThresholdEpic.HasValue && pity.EpicCounter >= pack.PityTimerThresholdEpic.Value;
+            var rarePityAvailable = pack.PityTimerThresholdRare.HasValue && pity.RareCounter >= pack.PityTimerThresholdRare.Value;
+            var commonPityAvailable = pack.PityTimerThresholdCommon.HasValue && pity.CommonCounter >= pack.PityTimerThresholdCommon.Value;
+
             for (int i = 0; i < pack.CardsInside; i++)
             {
-                var rarity = RollRarity(probs, pity, pack);
+                int rarity;
+
+               
+                if (exaltedPityAvailable)
+                {
+                    rarity = 5;
+                    exaltedPityAvailable = false;
+                }
+                else if (legendaryPityAvailable)
+                {
+                    rarity = 4;
+                    legendaryPityAvailable = false;
+                }
+                else if (epicPityAvailable)
+                {
+                    rarity = 3;
+                    epicPityAvailable = false;
+                }
+                else if (rarePityAvailable)
+                {
+                    rarity = 2;
+                    rarePityAvailable = false;
+                }
+                else if (commonPityAvailable)
+                {
+                    rarity = 1;
+                    commonPityAvailable = false;
+                }
+                else
+                {
+                    rarity = RollRarity(probs); 
+                }
+
                 var pool = await _context.Cards
                     .Where(c => c.CardPackId == packId && c.RarityId == rarity)
+                    .Include(c => c.Tribe)
+                    .Include(c => c.Rarity)
                     .ToListAsync();
 
                 if (!pool.Any()) continue;
@@ -190,23 +230,26 @@ namespace backend.Services
 
             inventory.Quantity -= 1;
 
-            foreach (var c in openedCards)
+            var grouped = openedCards.GroupBy(c => c.Id)
+                .Select(g => new { CardId = g.Key, Count = g.Count(), Card = g.First() });
+
+            foreach (var g in grouped)
             {
                 var collection = await _context.UserCollections
-                    .FirstOrDefaultAsync(uc => uc.UserId == userId && uc.CardId == c.Id);
+                    .FirstOrDefaultAsync(uc => uc.UserId == userId && uc.CardId == g.CardId);
                 if (collection == null)
                 {
                     collection = new UserCollections
                     {
                         UserId = userId,
-                        CardId = c.Id,
-                        Quantity = 1
+                        CardId = g.CardId,
+                        Quantity = g.Count
                     };
                     _context.UserCollections.Add(collection);
                 }
                 else
                 {
-                    collection.Quantity += 1;
+                    collection.Quantity += g.Count;
                 }
             }
 
@@ -262,43 +305,32 @@ namespace backend.Services
             }
         }
 
-private int RollRarity(List<PackRarityProbabilities> probs, PityTimer pity, CardPack pack)
+private int RollRarity(List<PackRarityProbabilities> probs)
     {
     var p = probs.First();
 
-    if (pack.PityTimerThresholdExalted.HasValue &&
-        pity.ExaltedCounter >= pack.PityTimerThresholdExalted.Value)
-        return 5; 
-
-    if (pack.PityTimerThresholdLegendary.HasValue &&
-        pity.LegendaryCounter >= pack.PityTimerThresholdLegendary.Value)
-        return 4; 
-
-    if (pack.PityTimerThresholdEpic.HasValue &&
-        pity.EpicCounter >= pack.PityTimerThresholdEpic.Value)
-        return 3; 
-
-    if (pack.PityTimerThresholdRare.HasValue &&
-        pity.RareCounter >= pack.PityTimerThresholdRare.Value)
-        return 2;
-
-    if (pack.PityTimerThresholdCommon.HasValue &&
-        pity.CommonCounter >= pack.PityTimerThresholdCommon.Value)
-        return 1;
-
-
-    var roll = _random.NextDouble() * 100.0;
-    if (roll <= p.CommonPercentage)
-        return 1;
-    if (roll <= p.CommonPercentage + p.RarePercentage)
-        return 2;
-    if (roll <= p.CommonPercentage + p.RarePercentage + p.EpicPercentage)
-        return 3;
-    if (roll <= p.CommonPercentage + p.RarePercentage + p.EpicPercentage + p.LegendaryPercentage)
-        return 4;
-
    
-    return 1; 
+    var total = p.CommonPercentage + p.RarePercentage + p.EpicPercentage + p.LegendaryPercentage + p.ExaltedPercentage;
+    if (total <= 0)
+    {
+      
+        return 1;
+    }
+
+    var roll = _random.NextDouble() * total;
+
+    if (roll < p.CommonPercentage) return 1;
+    roll -= p.CommonPercentage;
+
+    if (roll < p.RarePercentage) return 2;
+    roll -= p.RarePercentage;
+
+    if (roll < p.EpicPercentage) return 3;
+    roll -= p.EpicPercentage;
+
+    if (roll < p.LegendaryPercentage) return 4;
+
+    return 5;
 }
 
 

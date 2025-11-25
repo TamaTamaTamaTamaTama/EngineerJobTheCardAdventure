@@ -339,7 +339,7 @@ namespace backend.Migrations
 
                     b.HasIndex("CardPackId");
 
-                    b.HasIndex("UserId");
+                    b.HasIndex("UserId", "CardPackId");
 
                     b.ToTable("PityTimers");
                 });
@@ -389,6 +389,41 @@ namespace backend.Migrations
                     b.ToTable("Tribes");
                 });
 
+            modelBuilder.Entity("backend.Models.Upgrades", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<long>("Cost")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<int?>("PreviousUpgradeId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PreviousUpgradeId");
+
+                    b.ToTable("Upgrades");
+                });
+
             modelBuilder.Entity("backend.Models.User", b =>
                 {
                     b.Property<string>("Id")
@@ -412,6 +447,9 @@ namespace backend.Migrations
 
                     b.Property<bool>("EmailConfirmed")
                         .HasColumnType("boolean");
+
+                    b.Property<long>("GoldPerClick")
+                        .HasColumnType("bigint");
 
                     b.Property<DateTime?>("LastCoinEarn")
                         .HasColumnType("timestamp with time zone");
@@ -526,6 +564,35 @@ namespace backend.Migrations
                     b.ToTable("UserInventories");
                 });
 
+            modelBuilder.Entity("backend.Models.UserUpgrades", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("IsOwned")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("UpgradeId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("character varying(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UpgradeId");
+
+                    b.HasIndex("UserId", "UpgradeId")
+                        .IsUnique();
+
+                    b.ToTable("UserUpgrades");
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
                 {
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", null)
@@ -632,6 +699,15 @@ namespace backend.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("backend.Models.Upgrades", b =>
+                {
+                    b.HasOne("backend.Models.Upgrades", "PreviousUpgrade")
+                        .WithMany("NextUpgrades")
+                        .HasForeignKey("PreviousUpgradeId");
+
+                    b.Navigation("PreviousUpgrade");
+                });
+
             modelBuilder.Entity("backend.Models.UserCollections", b =>
                 {
                     b.HasOne("backend.Models.Card", "Card")
@@ -668,6 +744,30 @@ namespace backend.Migrations
                     b.Navigation("CardPack");
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("backend.Models.UserUpgrades", b =>
+                {
+                    b.HasOne("backend.Models.Upgrades", "Upgrade")
+                        .WithMany()
+                        .HasForeignKey("UpgradeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("backend.Models.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Upgrade");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("backend.Models.Upgrades", b =>
+                {
+                    b.Navigation("NextUpgrades");
                 });
 #pragma warning restore 612, 618
         }

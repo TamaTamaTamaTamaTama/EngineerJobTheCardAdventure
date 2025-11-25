@@ -14,5 +14,8 @@ namespace backend.Models
         [Column(TypeName = "bigint")]
         public int PremiumCurrency { get; set; } = 0;
         public DateTime? LastCoinEarn { get; set; }
+    
+        [Column(TypeName = "bigint")]
+        public long GoldPerClick { get; set; } = 1;
     }
 }

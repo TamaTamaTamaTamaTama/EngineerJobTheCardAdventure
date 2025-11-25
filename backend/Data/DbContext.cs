@@ -17,7 +17,9 @@ namespace backend.Data
         public DbSet<PackRarityProbabilities> PackRarityProbabilities { get; set; } = null!;
         public DbSet<PityTimer> PityTimers { get; set; } = null!;
         public DbSet<Card> Cards { get; set; } = null!;
+        public DbSet<UserUpgrades> UserUpgrades { get; set; } = null!;
 
+        public DbSet<Upgrades> Upgrades { get; set; } = null!;
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
@@ -43,6 +45,20 @@ namespace backend.Data
                    .HasDefaultValue("placeholder.jpg");
            });
 
+            modelBuilder.Entity<PityTimer>()
+                .HasIndex(p => new { p.UserId, p.CardPackId });
+
+            modelBuilder.Entity<PackRarityProbabilities>()
+                .HasIndex(p => p.CardPackId);
+           modelBuilder.Entity<Upgrades>()
+                .Property(u => u.Type)
+                .HasConversion<string>()
+                .HasMaxLength(256);
+            modelBuilder.Entity<UserUpgrades>()
+                .HasIndex(u => new { u.UserId, u.UpgradeId })
+                .IsUnique();
+            modelBuilder.Entity<Upgrades>()
+                .HasIndex(u => u.PreviousUpgradeId);
         }
     }
 }

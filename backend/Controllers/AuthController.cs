@@ -2,6 +2,7 @@ using backend.DTOs;
 using backend.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System;
 using System.Security.Claims;
 
 namespace backend.Controllers
@@ -50,7 +51,8 @@ namespace backend.Controllers
                 HttpOnly = true,
                 Secure = true,
                 SameSite = SameSiteMode.Lax,
-                Expires = DateTimeOffset.UtcNow.AddMinutes(60),
+                Expires = DateTimeOffset.UtcNow.AddHours(24),
+                MaxAge = TimeSpan.FromHours(24),
                 Path = "/"
             });
 
