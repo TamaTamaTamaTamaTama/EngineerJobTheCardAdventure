@@ -3,18 +3,12 @@ import { CoinManager } from '../../Services/CoinManager';
 import { coinServiceInstance } from '../../Services/coinService';
 import { CoinState } from '../../Components/Types/coin.types';
 import { useAuth } from '../../Components/Context/AuthContext';
-
-interface CoinContextValue {
-    coinState: CoinState;
-    earnCoins: (amount?: number) => void;
-    forceSync: () => Promise<void>;
-    isLoading: boolean;
-}
+import { CoinContextValue } from '../../Components/Types/coin.types';
 
 const CoinContext = createContext<CoinContextValue | undefined>(undefined);
 
 export const CoinProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-    const { isAuthenticated } = useAuth();
+    const { isAuthenticated, user } = useAuth();
     const [coinState, setCoinState] = useState<CoinState>({
         totalCoins: 0,
         pendingCoins: 0,
@@ -67,7 +61,8 @@ export const CoinProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }, [isAuthenticated]);
 
     const earnCoins = (amount?: number) => {
-        coinManagerRef.current?.earnCoins(amount);
+        const defaultAmount = amount !== undefined ? amount : (user?.goldPerClick ?? 1);
+        coinManagerRef.current?.earnCoins(defaultAmount);
     };
 
     const forceSync = async () => {

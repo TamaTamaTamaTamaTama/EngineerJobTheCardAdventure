@@ -50,15 +50,10 @@ namespace backend.Data
 
             modelBuilder.Entity<PackRarityProbabilities>()
                 .HasIndex(p => p.CardPackId);
-           modelBuilder.Entity<Upgrades>()
-                .Property(u => u.Type)
-                .HasConversion<string>()
-                .HasMaxLength(256);
+          
             modelBuilder.Entity<UserUpgrades>()
                 .HasIndex(u => new { u.UserId, u.UpgradeId })
                 .IsUnique();
-            modelBuilder.Entity<Upgrades>()
-                .HasIndex(u => u.PreviousUpgradeId);
         }
     }
 }

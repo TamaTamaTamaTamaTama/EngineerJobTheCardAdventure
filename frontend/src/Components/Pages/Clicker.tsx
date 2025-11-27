@@ -1,12 +1,12 @@
 import { My_button } from "../Interactable_Components/Button";
 import { useCoins } from '../Context/CoinContext';
 import { useState, useEffect } from 'react';
-
-
+import { UpgradeShop } from "./UpgradeShop";
 
 export default function Clicker() {
     const { coinState, earnCoins, forceSync, isLoading } = useCoins();
     const [timeUntilSync, setTimeUntilSync] = useState(0);
+    const [UpgradeShopVisibility, setUpgradeShopVisibility] = useState(false);
 
     useEffect(() => {
         if (coinState.pendingCoins > 0 && !coinState.isSyncing) {
@@ -58,6 +58,7 @@ export default function Clicker() {
                 color: 'var(--foreground)'
             }}
         >
+
             <h1 className="text-6xl font-bold mb-8">
                 {coinState.displayCoins.toLocaleString()}
             </h1>
@@ -66,7 +67,7 @@ export default function Clicker() {
                 label="Click me!"
                 handleClick={async () => {
 
-                    earnCoins(1);
+                    earnCoins();
                     await new Promise(r => setTimeout(r, 200));
                 }}
             />
@@ -123,6 +124,19 @@ export default function Clicker() {
                 <p>Pending: {coinState.pendingCoins}</p>
                 <p>Total: {coinState.displayCoins}</p>
             </div>
+
+            <My_button
+                label={UpgradeShopVisibility ? "Close Upgrade Shop" : "Open Upgrade Shop"}
+                handleClick={() => {
+                    setUpgradeShopVisibility(!UpgradeShopVisibility);
+                }}
+            />
+            {UpgradeShopVisibility && (
+                <div>
+                    <UpgradeShop />
+                </div>
+            )}
+
         </div>
     );
 }

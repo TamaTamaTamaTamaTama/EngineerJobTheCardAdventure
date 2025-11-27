@@ -404,22 +404,15 @@ namespace backend.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<int>("Impact")
+                        .HasColumnType("integer");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(256)
                         .HasColumnType("character varying(256)");
 
-                    b.Property<int?>("PreviousUpgradeId")
-                        .HasColumnType("integer");
-
-                    b.Property<string>("Type")
-                        .IsRequired()
-                        .HasMaxLength(256)
-                        .HasColumnType("character varying(256)");
-
                     b.HasKey("Id");
-
-                    b.HasIndex("PreviousUpgradeId");
 
                     b.ToTable("Upgrades");
                 });
@@ -699,15 +692,6 @@ namespace backend.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("backend.Models.Upgrades", b =>
-                {
-                    b.HasOne("backend.Models.Upgrades", "PreviousUpgrade")
-                        .WithMany("NextUpgrades")
-                        .HasForeignKey("PreviousUpgradeId");
-
-                    b.Navigation("PreviousUpgrade");
-                });
-
             modelBuilder.Entity("backend.Models.UserCollections", b =>
                 {
                     b.HasOne("backend.Models.Card", "Card")
@@ -763,11 +747,6 @@ namespace backend.Migrations
                     b.Navigation("Upgrade");
 
                     b.Navigation("User");
-                });
-
-            modelBuilder.Entity("backend.Models.Upgrades", b =>
-                {
-                    b.Navigation("NextUpgrades");
                 });
 #pragma warning restore 612, 618
         }

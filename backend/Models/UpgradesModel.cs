@@ -3,12 +3,6 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace backend.Models
 {
-    public enum UpgradeType
-    {
-        Click,
-        Multiplier
-    }
-
     public class Upgrades
     {
         [Key]
@@ -24,15 +18,8 @@ namespace backend.Models
 
         [Required]
         public string Description { get; set; } = null!;
-
+        
         [Required]
-        public UpgradeType Type { get; set; } = UpgradeType.Click;
-
-        public int? PreviousUpgradeId { get; set; }
-
-        [ForeignKey(nameof(PreviousUpgradeId))]
-        public Upgrades? PreviousUpgrade { get; set; }
-        public ICollection<Upgrades>? NextUpgrades { get; set; } = new List<Upgrades>();
-
+        public int Impact { get; set;} = 1;
     }
 }

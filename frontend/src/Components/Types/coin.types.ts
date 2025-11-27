@@ -17,3 +17,10 @@ export interface SyncResponse {
   newTotal: number;
   serverTime: number;
 }
+
+export interface CoinContextValue {
+    coinState: CoinState;
+    earnCoins: (amount?: number) => void;
+    forceSync: () => Promise<void>;
+    isLoading: boolean;
+}
