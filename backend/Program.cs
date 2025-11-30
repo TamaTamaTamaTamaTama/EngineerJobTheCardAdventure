@@ -69,14 +69,21 @@ builder.Services.AddAuthentication(options =>
 });
 
 builder.Services.AddControllers();
+builder.Services.AddAntiforgery(options =>
+{
+    options.HeaderName = "X-XSRF-TOKEN";
+    options.Cookie.Name = "XSRF-TOKEN";
+    options.Cookie.HttpOnly = false; 
+    options.Cookie.SameSite = SameSiteMode.Lax;
+});
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowFrontend", policy =>
     {
-        policy.WithOrigins("http://localhost:3000")
+        policy.WithOrigins("http://localhost:3000", "http://127.0.0.1:3000", "http://127.0.0.1:5173")
               .AllowAnyMethod()
               .AllowAnyHeader()
-              .AllowCredentials(); 
+              .AllowCredentials();
     });
 });
 builder.Services.AddScoped<IAuthService, AuthService>();
@@ -89,6 +96,34 @@ var app = builder.Build();
 app.UseRouting();
 app.UseCors("AllowFrontend");
 
+
+app.Use(async (context, next) =>
+{
+    var path = context.Request.Path.Value ?? string.Empty;
+    if (path.StartsWith("/api/auth/login", StringComparison.OrdinalIgnoreCase) ||
+        path.StartsWith("/api/auth/register", StringComparison.OrdinalIgnoreCase))
+    {
+        await next();
+        return;
+    }
+
+    if (HttpMethods.IsPost(context.Request.Method) || HttpMethods.IsPut(context.Request.Method) || HttpMethods.IsDelete(context.Request.Method))
+    {
+        var headerToken = context.Request.Headers["X-XSRF-TOKEN"].FirstOrDefault();
+        var cookieToken = context.Request.Cookies["XSRF-TOKEN"];
+
+        if (string.IsNullOrEmpty(headerToken) || string.IsNullOrEmpty(cookieToken) || headerToken != cookieToken)
+        {
+            context.Response.StatusCode = StatusCodes.Status400BadRequest;
+            await context.Response.WriteAsync("Antiforgery token validation failed.");
+            return;
+        }
+    }
+
+    await next();
+});
+ 
+ 
 app.UseStaticFiles(new StaticFileOptions
 {
     FileProvider = new PhysicalFileProvider(Path.Combine(builder.Environment.ContentRootPath, "Images")),

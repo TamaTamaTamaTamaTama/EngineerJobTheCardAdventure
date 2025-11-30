@@ -28,7 +28,7 @@ namespace backend.Services
             _logger = logger;
         }
 
-        public async Task<ServiceResult<AuthResponseDto>> LoginAsync(LoginDto loginDto)
+        public async Task<ServiceResult<LoginResultDto>> LoginAsync(LoginDto loginDto)
         {
             try
             {
@@ -36,34 +36,35 @@ namespace backend.Services
                 if (user == null)
                 {
                     _logger.LogWarning("Login failed: User with email {Email} not found", loginDto.Email);
-                    return ServiceResult<AuthResponseDto>.Failure("Invalid email or password");
+                    return ServiceResult<LoginResultDto>.Failure("Invalid email or password");
                 }
 
                 var result = await _signInManager.CheckPasswordSignInAsync(user, loginDto.Password, false);
                 if (!result.Succeeded)
                 {
                     _logger.LogWarning("Login failed: Invalid password for user {Email}", loginDto.Email);
-                    return ServiceResult<AuthResponseDto>.Failure("Invalid email or password");
+                    return ServiceResult<LoginResultDto>.Failure("Invalid email or password");
                 }
 
                 var token = GenerateJwtToken(user);
                 _logger.LogInformation("User {Email} logged in successfully", loginDto.Email);
 
-                var authResponse = new AuthResponseDto
+                var expiration = DateTime.UtcNow.AddMinutes(int.Parse(_configuration["JwtSettings:ExpiryInMinutes"]!));
+
+                var resultDto = new LoginResultDto
                 {
                     Token = token,
                     Email = user.Email!,
                     Username = user.UserName!,
-                    Expiration = DateTime.UtcNow.AddMinutes(
-                        int.Parse(_configuration["JwtSettings:ExpiryInMinutes"]!))
+                    Expiration = expiration
                 };
 
-                return ServiceResult<AuthResponseDto>.Success(authResponse);
+                return ServiceResult<LoginResultDto>.Success(resultDto);
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error during login for email {Email}", loginDto.Email);
-                return ServiceResult<AuthResponseDto>.Failure("An error occurred during login");
+                return ServiceResult<LoginResultDto>.Failure("An error occurred during login");
             }
         }
 

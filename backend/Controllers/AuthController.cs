@@ -12,11 +12,15 @@ namespace backend.Controllers
     {
         private readonly IAuthService _authService;
         private readonly ILogger<AuthController> _logger;
+        private readonly Microsoft.AspNetCore.Antiforgery.IAntiforgery _antiforgery;
+        private readonly IWebHostEnvironment _env;
 
-        public AuthController(IAuthService authService, ILogger<AuthController> logger)
+        public AuthController(IAuthService authService, ILogger<AuthController> logger, Microsoft.AspNetCore.Antiforgery.IAntiforgery antiforgery, IWebHostEnvironment env)
         {
             _authService = authService;
             _logger = logger;
+            _antiforgery = antiforgery;
+            _env = env;
         }
 
         [HttpPost("register")]
@@ -45,22 +49,27 @@ namespace backend.Controllers
                 return Unauthorized(new { message = result.Errors.FirstOrDefault() ?? "Login failed" });
 
 
-            Response.Cookies.Append("authToken", result.Data.Token, new CookieOptions
+            var cookieOptions = new CookieOptions
             {
                 HttpOnly = true,
-                Secure = true,
+                Secure = !_env.IsDevelopment(),
                 SameSite = SameSiteMode.Lax,
-                Expires = DateTimeOffset.UtcNow.AddHours(24),
-                MaxAge = TimeSpan.FromHours(24),
+                Expires = result.Data?.Expiration ?? DateTimeOffset.UtcNow.AddHours(24),
+                MaxAge = (result.Data?.Expiration ?? DateTimeOffset.UtcNow.AddHours(24)) - DateTimeOffset.UtcNow,
                 Path = "/"
-            });
+            };
+
+            var tokenValue = result.Data?.Token ?? string.Empty;
+            Response.Cookies.Append("authToken", tokenValue, cookieOptions);
+
+            var tokens = _antiforgery.GetAndStoreTokens(HttpContext);
+            Response.Cookies.Append("XSRF-TOKEN", tokens.RequestToken ?? string.Empty, new CookieOptions { HttpOnly = false, Secure = !_env.IsDevelopment(), SameSite = SameSiteMode.Lax, Path = "/" });
 
             return Ok(new
             {
-                token = result.Data.Token,
-                email = result.Data.Email,
-                username = result.Data.Username,
-                expiration = result.Data.Expiration
+                email = result.Data?.Email,
+                username = result.Data?.Username,
+                expiration = result.Data?.Expiration
             });
         }
 
@@ -88,7 +97,15 @@ namespace backend.Controllers
             Response.Cookies.Delete("authToken", new CookieOptions
             {
                 HttpOnly = true,
-                Secure = true,
+                Secure = !_env.IsDevelopment(),
+                SameSite = SameSiteMode.Lax,
+                Path = "/"
+            });
+
+            Response.Cookies.Delete("XSRF-TOKEN", new CookieOptions
+            {
+                HttpOnly = false,
+                Secure = !_env.IsDevelopment(),
                 SameSite = SameSiteMode.Lax,
                 Path = "/"
             });

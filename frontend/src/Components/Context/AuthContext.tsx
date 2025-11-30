@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { User, AuthContextType } from '../Types/auth.types';
+import { authServiceInstance } from '../../Services/authService';
 
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -40,13 +41,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     const logout = async () => {
         try {
-            await fetch('/api/auth/logout', {
-                method: 'POST',
-                credentials: 'include',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-            });
+            await authServiceInstance.logout();
         } catch (error) {
             console.error('Logout error:', error);
         } finally {

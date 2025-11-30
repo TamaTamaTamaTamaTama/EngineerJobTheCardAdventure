@@ -6,7 +6,6 @@ import { ThemeToggle } from "./Components/Interactable_Components/ThemeToggle";
 import { useAuth } from "./Components/Context/AuthContext";
 import React from "react";
 import { useCoins } from "./Components/Context/CoinContext";
-import { authServiceInstance } from "./Services/authService";
 
 export default function App() {
 
@@ -24,7 +23,6 @@ export default function App() {
 
   const handleLogout = async () => {
     await forceSync();
-    await authServiceInstance.logout();
     logout();
     navigate('/');
   };

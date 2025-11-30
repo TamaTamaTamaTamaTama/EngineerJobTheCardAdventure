@@ -1,5 +1,6 @@
 import { Card } from "../Components/Types/card.types";
 import { CardPack, CardPackOpenResponse, CardPackWithPool, CardPackDetails } from "../Components/Types/cardpack.types";
+import { getCookie } from "./csrf";
 
 export class CardPackService {
     private baseUrl = `/api/CardPack`;
@@ -32,9 +33,13 @@ export class CardPackService {
     }
 
     async OpenPack(packId: number): Promise<CardPackOpenResponse> {
+        const xsrf = getCookie('XSRF-TOKEN');
         const response = await fetch(`${this.baseUrl}/open/${packId}`, {
             method: "POST",
             credentials: "include",
+            headers: {
+                ...(xsrf ? { 'X-XSRF-TOKEN': xsrf } : {})
+            }
         });
         
         if(!response.ok) {

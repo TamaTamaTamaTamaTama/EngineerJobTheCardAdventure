@@ -1,4 +1,5 @@
 import { RegisterDto, LoginDto, AuthResponse, ApiError } from "../Components/Types/auth.types";
+import { getCookie } from "./csrf";
 
 class AuthService {
     private baseUrl = `/api/auth`;
@@ -46,9 +47,13 @@ class AuthService {
     }
 
     async logout(): Promise<void> {
+        const xsrf = getCookie('XSRF-TOKEN');
         await fetch(`${this.baseUrl}/logout`, {
             method: "POST",
-            credentials: "include", 
+            credentials: "include",
+            headers: {
+                ...(xsrf ? { 'X-XSRF-TOKEN': xsrf } : {})
+            }
         });
     }
 }

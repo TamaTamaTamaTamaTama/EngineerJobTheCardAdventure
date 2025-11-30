@@ -1,6 +1,7 @@
 import { CardPackBuyRequest, CardPackBuyResponse } from "../Components/Types/cardpack.types";
 import { InventoryResponse } from "../Components/Types/inventory.types";
 import { coinServiceInstance } from "./coinService";
+import { getCookie } from "./csrf";
 
 
 export class InventoryService {
@@ -39,9 +40,10 @@ export class InventoryService {
         const url = `${this.baseUrl}/purchase`;
         const body: CardPackBuyRequest = { packId, quantity } as any;
 
+        const xsrf = getCookie('XSRF-TOKEN');
         const res = await fetch(url, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'application/json', ...(xsrf ? { 'X-XSRF-TOKEN': xsrf } : {}) },
             credentials: 'include',
             body: JSON.stringify(body),
         });

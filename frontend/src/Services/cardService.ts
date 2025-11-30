@@ -1,4 +1,5 @@
 import { Card, OwnedCard, Rarity, Tribe } from "../Components/Types/card.types";
+import { getCookie } from "./csrf";
 
 
 export class CardService {
@@ -44,27 +45,39 @@ export class CardService {
     }
 
     async craftCard(cardId: number, quantity: number): Promise<any> {
+        const xsrf = getCookie('XSRF-TOKEN');
         const response = await fetch(`${this.baseUrl}/craft/${cardId}/${quantity}`, {
             method: 'POST',
             credentials: 'include',
+            headers: {
+                ...(xsrf ? { 'X-XSRF-TOKEN': xsrf } : {})
+            }
         });
         if (!response.ok) throw new Error('Craft failed');
         return response.json();
     }
 
     async disenchantCardDust(cardId: number, quantity: number): Promise<any> {
+        const xsrf = getCookie('XSRF-TOKEN');
         const response = await fetch(`${this.baseUrl}/disenchant/dust/${cardId}/${quantity}`, {
             method: 'POST',
             credentials: 'include',
+            headers: {
+                ...(xsrf ? { 'X-XSRF-TOKEN': xsrf } : {})
+            }
         });
         if (!response.ok) throw new Error('Disenchant dust failed');
         return response.json();
     }
 
     async disenchantCardGold(cardId: number, quantity: number): Promise<any> {
+        const xsrf = getCookie('XSRF-TOKEN');
         const response = await fetch(`${this.baseUrl}/disenchant/gold/${cardId}/${quantity}`, {
             method: 'POST',
             credentials: 'include',
+            headers: {
+                ...(xsrf ? { 'X-XSRF-TOKEN': xsrf } : {})
+            }
         });
         if (!response.ok) throw new Error('Disenchant gold failed');
         return response.json();
