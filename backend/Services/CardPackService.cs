@@ -118,157 +118,167 @@ namespace backend.Services
         }
         
         public async Task<OpenedCardPackDTO> OpenPackAsync(string userId, int packId)
+        {
+     
+            await using var transaction = await _context.Database.BeginTransactionAsync();
+            try
             {
-            var pack = await _context.CardPacks.FindAsync(packId);
-            if (pack == null) throw new Exception("Pack not found");
+                var pack = await _context.CardPacks.FindAsync(packId);
+                if (pack == null) throw new Exception("Pack not found");
 
-            var inventory = await _context.UserInventories
-                .FirstOrDefaultAsync(i => i.UserId == userId && i.CardPackId == packId);
-            if (inventory == null || inventory.Quantity <= 0)
-                throw new Exception("Not enough packs to open");
+                var inventory = await _context.UserInventories
+                    .FirstOrDefaultAsync(i => i.UserId == userId && i.CardPackId == packId);
+                if (inventory == null || inventory.Quantity <= 0)
+                    throw new Exception("Not enough packs to open");
 
-            var probs = await _context.PackRarityProbabilities
-                .Where(p => p.CardPackId == packId)
-                .ToListAsync();
-            if (probs.Count == 0)
-                throw new Exception("No rarity probabilities defined for this pack");
-
-            var pity = await _context.PityTimers
-                .FirstOrDefaultAsync(p => p.UserId == userId && p.CardPackId == packId);
-
-            if (pity == null)
-            {
-                pity = new PityTimer
-                {
-                    UserId = userId,
-                    CardPackId = packId,
-                    CommonCounter = 0,
-                    RareCounter = 0,
-                    EpicCounter = 0,
-                    LegendaryCounter = 0,
-                    ExaltedCounter = 0
-                };
-                _context.PityTimers.Add(pity);
-            }
-
-            var openedCards = new List<Card>();
-
-            var isCommonInPack = false;
-            var isRareInPack = false;
-            var isEpicInPack = false;
-            var isLegendaryInPack = false;
-            var isExaltedInPack = false;
-
-            var exaltedPityAvailable = pack.PityTimerThresholdExalted.HasValue && pity.ExaltedCounter >= pack.PityTimerThresholdExalted.Value;
-            var legendaryPityAvailable = pack.PityTimerThresholdLegendary.HasValue && pity.LegendaryCounter >= pack.PityTimerThresholdLegendary.Value;
-            var epicPityAvailable = pack.PityTimerThresholdEpic.HasValue && pity.EpicCounter >= pack.PityTimerThresholdEpic.Value;
-            var rarePityAvailable = pack.PityTimerThresholdRare.HasValue && pity.RareCounter >= pack.PityTimerThresholdRare.Value;
-            var commonPityAvailable = pack.PityTimerThresholdCommon.HasValue && pity.CommonCounter >= pack.PityTimerThresholdCommon.Value;
-
-            for (int i = 0; i < pack.CardsInside; i++)
-            {
-                int rarity;
-
-               
-                if (exaltedPityAvailable)
-                {
-                    rarity = 5;
-                    exaltedPityAvailable = false;
-                }
-                else if (legendaryPityAvailable)
-                {
-                    rarity = 4;
-                    legendaryPityAvailable = false;
-                }
-                else if (epicPityAvailable)
-                {
-                    rarity = 3;
-                    epicPityAvailable = false;
-                }
-                else if (rarePityAvailable)
-                {
-                    rarity = 2;
-                    rarePityAvailable = false;
-                }
-                else if (commonPityAvailable)
-                {
-                    rarity = 1;
-                    commonPityAvailable = false;
-                }
-                else
-                {
-                    rarity = RollRarity(probs); 
-                }
-
-                var pool = await _context.Cards
-                    .Where(c => c.CardPackId == packId && c.RarityId == rarity)
-                    .Include(c => c.Tribe)
-                    .Include(c => c.Rarity)
+                var probs = await _context.PackRarityProbabilities
+                    .Where(p => p.CardPackId == packId)
                     .ToListAsync();
+                if (probs.Count == 0)
+                    throw new Exception("No rarity probabilities defined for this pack");
 
-                if (!pool.Any()) continue;
+                var pity = await _context.PityTimers
+                    .FirstOrDefaultAsync(p => p.UserId == userId && p.CardPackId == packId);
 
-                var card = pool[_random.Next(pool.Count)];
-                openedCards.Add(card);
-
-                switch (rarity)
+                if (pity == null)
                 {
-                    case 1:
-                        isCommonInPack = true; break;
-                    case 2:
-                        isRareInPack = true; break;
-                    case 3:
-                        isEpicInPack = true; break;
-                    case 4:
-                        isLegendaryInPack = true; break;
-                    case 5:
-                        isExaltedInPack = true; break;
-                }
-            }
-
-            IncrementPity(pity, pack, isCommonInPack, isRareInPack, isEpicInPack, isLegendaryInPack, isExaltedInPack);
-
-            inventory.Quantity -= 1;
-
-            var grouped = openedCards.GroupBy(c => c.Id)
-                .Select(g => new { CardId = g.Key, Count = g.Count(), Card = g.First() });
-
-            foreach (var g in grouped)
-            {
-                var collection = await _context.UserCollections
-                    .FirstOrDefaultAsync(uc => uc.UserId == userId && uc.CardId == g.CardId);
-                if (collection == null)
-                {
-                    collection = new UserCollections
+                    pity = new PityTimer
                     {
                         UserId = userId,
-                        CardId = g.CardId,
-                        Quantity = g.Count
+                        CardPackId = packId,
+                        CommonCounter = 0,
+                        RareCounter = 0,
+                        EpicCounter = 0,
+                        LegendaryCounter = 0,
+                        ExaltedCounter = 0
                     };
-                    _context.UserCollections.Add(collection);
+                    _context.PityTimers.Add(pity);
                 }
-                else
+
+                var openedCards = new List<Card>();
+
+                var isCommonInPack = false;
+                var isRareInPack = false;
+                var isEpicInPack = false;
+                var isLegendaryInPack = false;
+                var isExaltedInPack = false;
+
+                var exaltedPityAvailable = pack.PityTimerThresholdExalted.HasValue && pity.ExaltedCounter >= pack.PityTimerThresholdExalted.Value;
+                var legendaryPityAvailable = pack.PityTimerThresholdLegendary.HasValue && pity.LegendaryCounter >= pack.PityTimerThresholdLegendary.Value;
+                var epicPityAvailable = pack.PityTimerThresholdEpic.HasValue && pity.EpicCounter >= pack.PityTimerThresholdEpic.Value;
+                var rarePityAvailable = pack.PityTimerThresholdRare.HasValue && pity.RareCounter >= pack.PityTimerThresholdRare.Value;
+                var commonPityAvailable = pack.PityTimerThresholdCommon.HasValue && pity.CommonCounter >= pack.PityTimerThresholdCommon.Value;
+
+                for (int i = 0; i < pack.CardsInside; i++)
                 {
-                    collection.Quantity += g.Count;
+                    int rarity;
+
+                    if (exaltedPityAvailable)
+                    {
+                        rarity = 5;
+                        exaltedPityAvailable = false;
+                    }
+                    else if (legendaryPityAvailable)
+                    {
+                        rarity = 4;
+                        legendaryPityAvailable = false;
+                    }
+                    else if (epicPityAvailable)
+                    {
+                        rarity = 3;
+                        epicPityAvailable = false;
+                    }
+                    else if (rarePityAvailable)
+                    {
+                        rarity = 2;
+                        rarePityAvailable = false;
+                    }
+                    else if (commonPityAvailable)
+                    {
+                        rarity = 1;
+                        commonPityAvailable = false;
+                    }
+                    else
+                    {
+                        rarity = RollRarity(probs);
+                    }
+
+                    var pool = await _context.Cards
+                        .Where(c => c.CardPackId == packId && c.RarityId == rarity)
+                        .Include(c => c.Tribe)
+                        .Include(c => c.Rarity)
+                        .ToListAsync();
+
+                    if (!pool.Any()) continue;
+
+                    var card = pool[_random.Next(pool.Count)];
+                    openedCards.Add(card);
+
+                    switch (rarity)
+                    {
+                        case 1:
+                            isCommonInPack = true; break;
+                        case 2:
+                            isRareInPack = true; break;
+                        case 3:
+                            isEpicInPack = true; break;
+                        case 4:
+                            isLegendaryInPack = true; break;
+                        case 5:
+                            isExaltedInPack = true; break;
+                    }
                 }
+
+                IncrementPity(pity, pack, isCommonInPack, isRareInPack, isEpicInPack, isLegendaryInPack, isExaltedInPack);
+
+                inventory.Quantity -= 1;
+
+                var grouped = openedCards.GroupBy(c => c.Id)
+                    .Select(g => new { CardId = g.Key, Count = g.Count(), Card = g.First() });
+
+                foreach (var g in grouped)
+                {
+                    var collection = await _context.UserCollections
+                        .FirstOrDefaultAsync(uc => uc.UserId == userId && uc.CardId == g.CardId);
+                    if (collection == null)
+                    {
+                        collection = new UserCollections
+                        {
+                            UserId = userId,
+                            CardId = g.CardId,
+                            Quantity = g.Count
+                        };
+                        _context.UserCollections.Add(collection);
+                    }
+                    else
+                    {
+                        collection.Quantity += g.Count;
+                    }
+                }
+
+                await _context.SaveChangesAsync();
+                await transaction.CommitAsync();
+
+                return new OpenedCardPackDTO
+                {
+                    PackId = packId,
+                    ObtainedCards = openedCards,
+                    RemainingPacks = inventory.Quantity,
+                    UpdatedPityTimers = new Dictionary<string, int>
+                    {
+                        { "Common", pity.CommonCounter },
+                        { "Rare", pity.RareCounter },
+                        { "Epic", pity.EpicCounter },
+                        { "Legendary", pity.LegendaryCounter },
+                        { "Exalted", pity.ExaltedCounter }
+                    }
+                };
             }
-
-            await _context.SaveChangesAsync();
-
-            return new OpenedCardPackDTO
+            catch
             {
-                PackId = packId,
-                ObtainedCards = openedCards,
-                RemainingPacks = inventory.Quantity,
-                UpdatedPityTimers = new Dictionary<string, int>
-                {
-                    { "Common", pity.CommonCounter },
-                    { "Rare", pity.RareCounter },
-                    { "Epic", pity.EpicCounter },
-                    { "Legendary", pity.LegendaryCounter },
-                    { "Exalted", pity.ExaltedCounter }
-                }
-            };
+                await transaction.RollbackAsync();
+                throw;
+            }
         }
 
 
