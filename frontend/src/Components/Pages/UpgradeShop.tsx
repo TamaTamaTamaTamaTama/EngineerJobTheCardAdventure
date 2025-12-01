@@ -62,7 +62,7 @@ export function UpgradeShop() {
     return (
         <div>
             <div>
-                <h1>You currently gain {useAuth().user?.goldPerClick} gold per click.</h1>
+                <h1>You currently gain {useAuth().user?.goldPerClick} gold per click and {useAuth().user?.progressPerClick}% progress per click.</h1>
 
                 <table className="table-auto border-collapse border border-gray-300 w-full text-left">
                     <thead>

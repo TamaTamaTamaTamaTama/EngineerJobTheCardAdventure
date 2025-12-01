@@ -473,6 +473,9 @@ namespace backend.Migrations
                     b.Property<long>("PremiumCurrency")
                         .HasColumnType("bigint");
 
+                    b.Property<int>("ProgressPerClick")
+                        .HasColumnType("integer");
+
                     b.Property<string>("SecurityStamp")
                         .HasColumnType("text");
 

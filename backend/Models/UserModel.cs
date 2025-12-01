@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Microsoft.AspNetCore.Identity;
 
@@ -17,5 +18,8 @@ namespace backend.Models
     
         [Column(TypeName = "bigint")]
         public long GoldPerClick { get; set; } = 1;
+
+        [Range(1, 100)]
+        public int ProgressPerClick { get; set; } = 1;
     }
 }

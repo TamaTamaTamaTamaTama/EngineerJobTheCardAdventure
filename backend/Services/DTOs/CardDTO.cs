@@ -4,7 +4,7 @@ namespace backend.DTOs
 {
     public class AllCardsDTO
     {
-        public List<Card> Cards { get; set; } = new List<Models.Card>();
+        public List<Card> Cards { get; set; } = new List<Card>();
     }
 
     public class OwnedCardDTO

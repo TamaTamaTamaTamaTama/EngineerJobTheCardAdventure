@@ -25,6 +25,7 @@ export interface User {
     email: string;
     userName: string;
     goldPerClick?: number;
+    progressPerClick?: number;
 }
 
 export interface AuthContextType {

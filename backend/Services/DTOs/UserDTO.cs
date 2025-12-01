@@ -6,5 +6,6 @@ namespace backend.DTOs
         public string Email { get; set; } = string.Empty;
         public string UserName { get; set; } = string.Empty;
         public long GoldPerClick { get; set; }
+        public int ProgressPerClick { get; set; }
     }
 }

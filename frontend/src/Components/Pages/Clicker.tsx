@@ -2,11 +2,14 @@ import { My_button } from "../Interactable_Components/Button";
 import { useCoins } from '../Context/CoinContext';
 import { useState, useEffect } from 'react';
 import { UpgradeShop } from "./UpgradeShop";
+import { useAuth } from "../Context/AuthContext";
 
 export default function Clicker() {
     const { coinState, earnCoins, forceSync, isLoading } = useCoins();
+    const { user } = useAuth();
     const [timeUntilSync, setTimeUntilSync] = useState(0);
     const [UpgradeShopVisibility, setUpgradeShopVisibility] = useState(false);
+    const [loadingBar, setLoadingBar] = useState(0);
 
     useEffect(() => {
         if (coinState.pendingCoins > 0 && !coinState.isSyncing) {
@@ -58,19 +61,41 @@ export default function Clicker() {
                 color: 'var(--foreground)'
             }}
         >
+            <div className="grid grid-cols-2 gap-16 mb-8">
+                <div>
+                    <h1 className="text-6xl font-bold mb-8">
+                        {coinState.displayCoins.toLocaleString()}
+                    </h1>
 
-            <h1 className="text-6xl font-bold mb-8">
-                {coinState.displayCoins.toLocaleString()}
-            </h1>
+                    <My_button
+                        label="Click me!"
+                        handleClick={async () => {
 
-            <My_button
-                label="Click me!"
-                handleClick={async () => {
+                            earnCoins();
+                            await new Promise(r => setTimeout(r, 200));
+                        }}
+                    />
+                </div>
+                <div>
+                    <h1 className="text-6xl font-bold mb-8">
+                        {loadingBar}%
+                    </h1>
 
-                    earnCoins();
-                    await new Promise(r => setTimeout(r, 200));
-                }}
-            />
+                    <My_button
+                        label="Click me!"
+                        handleClick={async () => {
+                            setLoadingBar(prev => prev + (user?.progressPerClick ?? 0));
+                            if (loadingBar >= 99) {
+                                setLoadingBar(0);
+                                console.log("Skibidi toilet")
+                            }
+                        }
+                        }
+                    />
+                </div>
+            </div>
+
+
 
 
             {coinState.pendingCoins > 0 && (
