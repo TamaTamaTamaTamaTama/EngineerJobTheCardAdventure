@@ -63,7 +63,17 @@ namespace backend.Controllers
             Response.Cookies.Append("authToken", tokenValue, cookieOptions);
 
             var tokens = _antiforgery.GetAndStoreTokens(HttpContext);
-            Response.Cookies.Append("XSRF-TOKEN", tokens.RequestToken ?? string.Empty, new CookieOptions { HttpOnly = false, Secure = !_env.IsDevelopment(), SameSite = SameSiteMode.Lax, Path = "/" });
+            var xsrfCookieOptions = new CookieOptions
+            {
+                HttpOnly = false,
+                Secure = !_env.IsDevelopment(),
+                SameSite = SameSiteMode.Lax,
+                Path = "/",
+                Expires = cookieOptions.Expires,
+                MaxAge = cookieOptions.MaxAge
+            };
+
+            Response.Cookies.Append("XSRF-TOKEN", tokens.RequestToken ?? string.Empty, xsrfCookieOptions);
 
             return Ok(new
             {

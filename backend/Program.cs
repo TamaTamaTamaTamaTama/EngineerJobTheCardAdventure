@@ -56,13 +56,18 @@ builder.Services.AddAuthentication(options =>
   
     options.Events = new JwtBearerEvents
     {
+      
         OnMessageReceived = context =>
         {
-          
-            if (context.Request.Cookies.ContainsKey("authToken"))
+            if (context.Request.Cookies.TryGetValue("authToken", out var cookieToken) && !string.IsNullOrEmpty(cookieToken))
             {
-                context.Token = context.Request.Cookies["authToken"];
+                context.Token = cookieToken;
             }
+            else
+            {
+                context.Token = null;
+            }
+
             return Task.CompletedTask;
         }
     };
