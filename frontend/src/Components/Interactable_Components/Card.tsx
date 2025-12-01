@@ -36,7 +36,7 @@ export const CardVisual = (props: CardProps) => {
     return (
         <div
             onClick={handleClick}
-            className={`relative flex flex-col items-center ${props.className ?? 'w-full h-[26rem]'} rounded-xl shadow-lg overflow-hidden 
+            className={`relative flex flex-col items-center ${props.className ?? 'w-full'} rounded-xl shadow-lg overflow-hidden 
                         bg-gradient-to-b ${getRarityGradient(props.card.rarityId, props.quantity)} 
                         p-3 cursor-pointer transition duration-300 
                         ${!isOwned ? "opacity-50 grayscale" : "opacity-100"}`}
@@ -55,7 +55,7 @@ export const CardVisual = (props: CardProps) => {
                 <img
                     src={getImagePath({ imagePath: props.card.imagePath })}
                     alt={props.card.name}
-                    className="w-full h-full object-cover object-center"
+                    className={`w-full h-full ${props.isLarge ? 'object-contain' : 'object-cover'} object-center`}
                     onError={(e) => {
                         e.currentTarget.src = "http://localhost:5000/Images/CardsSplashArt/placeholder.jpg";
                     }}

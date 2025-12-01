@@ -1,4 +1,4 @@
-import { Card, OwnedCard, Rarity, Tribe } from "../Components/Types/card.types";
+import { Card, OwnedCard, Rarity, Tribe, PagedResult } from "../Components/Types/card.types";
 import { getCookie } from "./csrf";
 
 
@@ -42,6 +42,52 @@ export class CardService {
 
         const rarities: Rarity[] = await response.json();
         return rarities;
+    }
+
+    async fetchCards(query: {
+        tribeId?: number | null;
+        rarityId?: number | null;
+        cardPackId?: number | null;
+        minAttack?: number | null;
+        maxAttack?: number | null;
+        minHealth?: number | null;
+        maxHealth?: number | null;
+        minMana?: number | null;
+        maxMana?: number | null;
+        name?: string | null;
+        sort?: string | null;
+        order?: string | null;
+        page?: number;
+        pageSize?: number;
+    }): Promise<PagedResult<Card>> {
+        const params = new URLSearchParams();
+        if (query.tribeId != null) params.append('tribeId', String(query.tribeId));
+        if (query.rarityId != null) params.append('rarityId', String(query.rarityId));
+        if (query.cardPackId != null) params.append('cardPackId', String(query.cardPackId));
+        if (query.minAttack != null) params.append('minAttack', String(query.minAttack));
+        if (query.maxAttack != null) params.append('maxAttack', String(query.maxAttack));
+        if (query.minHealth != null) params.append('minHealth', String(query.minHealth));
+        if (query.maxHealth != null) params.append('maxHealth', String(query.maxHealth));
+        if (query.minMana != null) params.append('minMana', String(query.minMana));
+        if (query.maxMana != null) params.append('maxMana', String(query.maxMana));
+        if (query.name) params.append('name', String(query.name));
+        if (query.sort) params.append('sort', query.sort);
+        if (query.order) params.append('order', query.order);
+        if (query.page != null) params.append('page', String(query.page));
+        if (query.pageSize != null) params.append('pageSize', String(query.pageSize));
+
+        const url = `${this.baseUrl}?${params.toString()}`;
+        const response = await fetch(url, { method: 'GET', credentials: 'include' });
+        if (!response.ok) throw new Error('Failed to fetch cards');
+        const data: PagedResult<Card> = await response.json();
+        return data;
+    }
+
+    async fetchTribes(): Promise<Tribe[]> {
+        const response = await fetch(`${this.baseUrl}/tribes`, { method: 'GET', credentials: 'include' });
+        if (!response.ok) throw new Error('Failed to fetch tribes');
+        const data: Tribe[] = await response.json();
+        return data;
     }
 
     async craftCard(cardId: number, quantity: number): Promise<any> {

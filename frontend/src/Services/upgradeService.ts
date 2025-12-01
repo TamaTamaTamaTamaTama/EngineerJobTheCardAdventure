@@ -1,4 +1,12 @@
 import { AllUpgrades } from "../Components/Types/upgrade.types";
+import { getCookie } from "./csrf";
+
+export interface PurchaseUpgradeResponse {
+    success: boolean;
+    message?: string;
+    newCoinBalance?: number;
+    newGoldPerClick?: number;
+}
 
 class UpgradeService {
     private baseUrl = `/api/upgrades`;
@@ -12,10 +20,56 @@ class UpgradeService {
                 const errorText = await response.text();
                 throw new Error(errorText || "Failed to fetch upgrades");
             }
+
+            const contentType = response.headers.get('content-type') ?? '';
+            if (!contentType.includes('application/json')) {
+                const text = await response.text().catch(() => '');
+                throw new Error('Expected JSON response but got: ' + (text || contentType));
+            }
+
             return await response.json();
         }
+
+    async purchaseUpgrade(upgradeId: number): Promise<PurchaseUpgradeResponse> {
+        const url = `${this.baseUrl}/purchase`;
+        const xsrf = getCookie('XSRF-TOKEN');
+        const res = await fetch(url, {
+            method: 'POST',
+            credentials: 'include',
+            headers: { 'Content-Type': 'application/json', ...(xsrf ? { 'X-XSRF-TOKEN': xsrf } : {}) },
+            body: JSON.stringify({ upgradeId })
+        });
+
+        let payload: any;
+        const contentType = res.headers.get('content-type') ?? '';
+        if (!contentType.includes('application/json')) {
+            const text = await res.text().catch(() => '');
+            throw new Error('Expected JSON response but got: ' + (text || contentType));
+        }
+
+        try {
+            payload = await res.json();
+        } catch (e) {
+            const text = await res.text().catch(() => '');
+            throw new Error(text || res.statusText || 'Purchase failed');
+        }
+
+        if (res.status === 401) throw new Error('Unauthorized');
+
+        if (!res.ok) {
+            const message = payload?.message || payload?.Message || payload?.error || JSON.stringify(payload);
+            throw new Error(message || 'Purchase failed');
+        }
+
+        return {
+            success: !!payload?.success,
+            message: payload?.message || payload?.Message,
+            newCoinBalance: payload?.newCoinBalance ?? payload?.NewCoinBalance,
+            newGoldPerClick: payload?.newGoldPerClick ?? payload?.NewGoldPerClick,
+        };
+    }
 
         
     }
 
-export const inventoryServiceInstance = new UpgradeService();
+export const upgradeServiceInstance = new UpgradeService();

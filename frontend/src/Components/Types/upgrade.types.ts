@@ -6,6 +6,11 @@ export interface Upgrade {
     impact: number;
 }
 
+export interface UpgradeEntry {
+    upgrade: Upgrade;
+    isOwned: boolean;
+}
+
 export interface AllUpgrades {
-    upgrades: Upgrade[]
+    upgrades: UpgradeEntry[];
 }

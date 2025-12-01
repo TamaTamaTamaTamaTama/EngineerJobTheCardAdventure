@@ -18,7 +18,68 @@ namespace backend.Services
         public async Task<AllUpgradesDTO> GetAllUpgradesAsync()
         {
             var upgrades = await _context.Upgrades.ToListAsync();
-            return new AllUpgradesDTO { Upgrades = upgrades };
+            var userUpgrades = await _context.UserUpgrades.ToListAsync();
+            var upgradeList = upgrades.Select(upgrade => new UpgradeEntryDTO
+            {
+                Upgrade = upgrade,
+                IsOwned = userUpgrades.Any(uu => uu.UpgradeId == upgrade.Id && uu.IsOwned)
+            }).ToList();
+
+            return new AllUpgradesDTO { Upgrades = upgradeList };
+        }
+
+        public async Task<UpgradePurchaseResultDTO?> PurchaseUpgradeAsync(string userId, int upgradeId)
+        {
+            var user = await _context.Users.FindAsync(userId);
+            var upgrade = await _context.Upgrades.FindAsync(upgradeId);
+
+            if (user == null || upgrade == null)
+                return null;
+
+            var existing = await _context.UserUpgrades.FirstOrDefaultAsync(u => u.UserId == userId && u.UpgradeId == upgradeId);
+            if (existing != null && existing.IsOwned)
+            {
+                return new UpgradePurchaseResultDTO
+                {
+                    Owned = true,
+                    NewCoinBalance = user.TotalCoins,
+                    NewGoldPerClick = user.GoldPerClick,
+                    Message = "Already owned"
+                };
+            }
+
+            if (user.TotalCoins < upgrade.Cost)
+                return null;
+
+            user.TotalCoins -= upgrade.Cost;
+
+            if (existing == null)
+            {
+                existing = new UserUpgrades
+                {
+                    UserId = userId,
+                    UpgradeId = upgradeId,
+                    IsOwned = true
+                };
+                _context.UserUpgrades.Add(existing);
+            }
+            else
+            {
+                existing.IsOwned = true;
+                _context.UserUpgrades.Update(existing);
+            }
+
+            user.GoldPerClick += upgrade.Impact;
+
+            await _context.SaveChangesAsync();
+
+            return new UpgradePurchaseResultDTO
+            {
+                Owned = true,
+                NewCoinBalance = user.TotalCoins,
+                NewGoldPerClick = user.GoldPerClick,
+                Message = "Upgrade purchased"
+            };
         }
     }
 }

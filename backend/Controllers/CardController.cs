@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using backend.Services.Interfaces;
+using backend.DTOs;
 using Microsoft.AspNetCore.Authorization;
 using System.Security.Claims;
 namespace backend.Controllers
@@ -13,6 +14,20 @@ namespace backend.Controllers
         public CardController(ICardService cardService)
         {
             _cardService = cardService;
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Get([FromQuery] CardQueryParameters query)
+        {
+            var cards = await _cardService.GetCardsAsync(query);
+            return Ok(cards);
+        }
+
+        [HttpGet("tribes")]
+        public async Task<IActionResult> GetAllTribes()
+        {
+            var tribes = await _cardService.GetAllTribesAsync();
+            return Ok(tribes);
         }
 
 

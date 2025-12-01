@@ -25,22 +25,24 @@ namespace backend.Services
                 .ToListAsync(); 
         }
 
-    public async Task<List<OwnedCardDTO>> GetAllCardsOwned(string userId)
-    {
-        return await _context.UserCollections
-            .Where(uc => uc.UserId == userId)
-            .Include(uc => uc.Card)
-                .ThenInclude(c => c.Rarity)
-            .Include(uc => uc.Card)
-                .ThenInclude(c => c.Tribe)
-            .Select(uc => new OwnedCardDTO
-            {
-                Card = uc.Card,
-                Quantity = uc.Quantity
-            })
-            .OrderByDescending(oc => oc.Card.RarityId)
-            .ToListAsync();
-    }
+        
+
+        public async Task<List<OwnedCardDTO>> GetAllCardsOwned(string userId)
+        {
+            return await _context.UserCollections
+                .Where(uc => uc.UserId == userId)
+                .Include(uc => uc.Card)
+                    .ThenInclude(c => c.Rarity)
+                .Include(uc => uc.Card)
+                    .ThenInclude(c => c.Tribe)
+                .Select(uc => new OwnedCardDTO
+                {
+                    Card = uc.Card,
+                    Quantity = uc.Quantity
+                })
+                .OrderByDescending(oc => oc.Card.RarityId)
+                .ToListAsync();
+        }
 
         public async Task<List<Card>> GetCardsByCardPackAsync(int cardPackId)
         {
@@ -69,10 +71,122 @@ namespace backend.Services
                 .ToListAsync();
         }
 
+        public async Task<PagedResult<Card>> GetCardsAsync(DTOs.CardQueryParameters queryParameters)
+        {
+            var query = _context.Cards
+                .Include(c => c.Rarity)
+                .Include(c => c.Tribe)
+                .AsQueryable();
+
+            if (queryParameters == null) queryParameters = new DTOs.CardQueryParameters();
+
+            if (queryParameters.TribeId.HasValue)
+            {
+                query = query.Where(c => c.TribeId == queryParameters.TribeId.Value);
+            }
+
+            if (queryParameters.CardPackId.HasValue)
+            {
+                query = query.Where(c => c.CardPackId == queryParameters.CardPackId.Value);
+            }
+
+            if (queryParameters.RarityId.HasValue)
+            {
+                query = query.Where(c => c.RarityId == queryParameters.RarityId.Value);
+            }
+
+            if (queryParameters.MinAttack.HasValue)
+            {
+                query = query.Where(c => c.Attack >= queryParameters.MinAttack.Value);
+            }
+            if (queryParameters.MaxAttack.HasValue)
+            {
+                query = query.Where(c => c.Attack <= queryParameters.MaxAttack.Value);
+            }
+
+            if (queryParameters.MinHealth.HasValue)
+            {
+                query = query.Where(c => c.Health >= queryParameters.MinHealth.Value);
+            }
+            if (queryParameters.MaxHealth.HasValue)
+            {
+                query = query.Where(c => c.Health <= queryParameters.MaxHealth.Value);
+            }
+
+            if (queryParameters.MinMana.HasValue)
+            {
+                query = query.Where(c => c.ManaCost >= queryParameters.MinMana.Value);
+            }
+            if (queryParameters.MaxMana.HasValue)
+            {
+                query = query.Where(c => c.ManaCost <= queryParameters.MaxMana.Value);
+            }
+
+            if (!string.IsNullOrWhiteSpace(queryParameters.Name))
+            {
+                var name = queryParameters.Name.Trim().ToLower();
+                query = query.Where(c => EF.Functions.Like(c.Name.ToLower(), $"%{name}%"));
+            }
+
+            var sort = queryParameters.Sort?.Trim().ToLower();
+            var desc = string.Equals(queryParameters.Order, "desc", StringComparison.OrdinalIgnoreCase);
+
+            switch (sort)
+            {
+                case "tribe":
+                    query = desc ? query.OrderByDescending(c => c.TribeId).ThenBy(c => c.Name) : query.OrderBy(c => c.TribeId).ThenBy(c => c.Name);
+                    break;
+                case "attack":
+                    query = desc ? query.OrderByDescending(c => c.Attack).ThenBy(c => c.Name) : query.OrderBy(c => c.Attack).ThenBy(c => c.Name);
+                    break;
+                case "health":
+                    query = desc ? query.OrderByDescending(c => c.Health).ThenBy(c => c.Name) : query.OrderBy(c => c.Health).ThenBy(c => c.Name);
+                    break;
+                case "mana":
+                    query = desc ? query.OrderByDescending(c => c.ManaCost).ThenBy(c => c.Name) : query.OrderBy(c => c.ManaCost).ThenBy(c => c.Name);
+                    break;
+                case "rarity":
+                    query = desc ? query.OrderByDescending(c => c.RarityId).ThenBy(c => c.Name) : query.OrderBy(c => c.RarityId).ThenBy(c => c.Name);
+                    break;
+                case "name":
+                    query = desc ? query.OrderByDescending(c => c.Name) : query.OrderBy(c => c.Name);
+                    break;
+                default:
+                    query = query.OrderByDescending(c => c.RarityId).ThenBy(c => c.Name);
+                    break;
+            }
+
+            var page = queryParameters.Page < 1 ? 1 : queryParameters.Page;
+            var pageSize = queryParameters.PageSize < 1 ? 8 : queryParameters.PageSize;
+            pageSize = pageSize > 200 ? 200 : pageSize;
+
+            var totalCount = await query.CountAsync();
+
+            var items = await query.Skip((page - 1) * pageSize).Take(pageSize).ToListAsync();
+
+            var totalPages = pageSize == 0 ? 0 : (int)Math.Ceiling((double)totalCount / pageSize);
+
+            return new PagedResult<Card>
+            {
+                Items = items,
+                TotalCount = totalCount,
+                Page = page,
+                PageSize = pageSize,
+                TotalPages = totalPages
+            };
+        }
+
         public async Task<List<Rarity>> GetAllRaritiesAsync()
         {
             return await _context.Rarities
                 .OrderBy(r => r.Id)
+                .ToListAsync();
+        }
+
+        public async Task<List<Tribe>> GetAllTribesAsync()
+        {
+            return await _context.Tribes
+                .OrderBy(t => t.Id)
                 .ToListAsync();
         }
 

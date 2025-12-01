@@ -80,7 +80,7 @@ namespace backend.Services
             return true;
         }
 
-        public async Task<backend.DTOs.PurchaseResultDTO?> PurchaseCardPackAsync(string userId, int cardPackId, int quantity = 1)
+        public async Task<PurchaseResultDTO?> PurchaseCardPackAsync(string userId, int cardPackId, int quantity = 1)
         {
             if (quantity <= 0)
             {
@@ -104,7 +104,7 @@ namespace backend.Services
 
             var inventory = await AddCardPackToUserAsync(userId, cardPackId, quantity);
 
-            return new backend.DTOs.PurchaseResultDTO
+            return new PurchaseResultDTO
             {
                 Inventory = inventory,
                 NewCoinBalance = user.TotalCoins,

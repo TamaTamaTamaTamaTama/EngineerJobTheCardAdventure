@@ -1,5 +1,8 @@
 using backend.Services.Interfaces;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using System.Security.Claims;
+using backend.DTOs;
 
 namespace backend.Controllers
 {
@@ -7,6 +10,7 @@ namespace backend.Controllers
 
     [ApiController]
     [Route("api/[controller]")]
+    [Authorize]
     public class UpgradesController : ControllerBase
     {
         private readonly IUpgradeService _upgradeService;
@@ -21,6 +25,42 @@ namespace backend.Controllers
         {
             var upgrades = await _upgradeService.GetAllUpgradesAsync();
             return Ok(upgrades);
+        }
+
+        public class PurchaseRequest
+        {
+            public int UpgradeId { get; set; }
+        }
+
+        public class PurchaseResponse
+        {
+            public bool Success { get; set; }
+            public string? Message { get; set; }
+            public long? NewCoinBalance { get; set; }
+            public long? NewGoldPerClick { get; set; }
+        }
+
+        [HttpPost("purchase")]
+        public async Task<ActionResult<PurchaseResponse>> Purchase([FromBody] PurchaseRequest request)
+        {
+            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier) ?? User.FindFirst("id");
+            if (userIdClaim == null)
+            {
+                return Unauthorized(new PurchaseResponse { Success = false, Message = "User not authenticated" });
+            }
+
+            var authenticatedUserId = userIdClaim.Value;
+
+            var result = await _upgradeService.PurchaseUpgradeAsync(authenticatedUserId, request.UpgradeId);
+            if (result == null) return BadRequest(new PurchaseResponse { Success = false, Message = "Purchase failed or insufficient funds" });
+
+            return Ok(new PurchaseResponse
+            {
+                Success = true,
+                Message = result.Message,
+                NewCoinBalance = result.NewCoinBalance,
+                NewGoldPerClick = result.NewGoldPerClick
+            });
         }
     }
 }

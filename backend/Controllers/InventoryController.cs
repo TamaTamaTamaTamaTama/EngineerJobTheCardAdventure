@@ -21,15 +21,7 @@ namespace backend.Controllers
        [HttpGet("{userId}")]
        public async Task<ActionResult<List<UserInventoryDTO>>> GetUserInventory(string userId)
        {
-          
-           var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier) ?? User.FindFirst("id");
-           if (userIdClaim == null)
-           {
-               return Unauthorized();
-           }
-
-           var authenticatedUserId = userIdClaim.Value;
-           var inventory = await _inventoryService.GetUserInventoryAsync(authenticatedUserId);
+           var inventory = await _inventoryService.GetUserInventoryAsync(userId);
            return Ok(inventory);
        }
 
