@@ -274,6 +274,13 @@ export default function CardCollection() {
                     <Overlay onClose={handleOverlayClose} card={selectedCard} quantity={selectedQuantity ?? undefined} onActionComplete={refreshData} />
                 )}
 
+                <div className="mb-4 flex justify-center items-center gap-2">
+                    <button className="px-3 py-1 border rounded" onClick={() => gotoPage(page - 1)} disabled={page <= 1}>Prev</button>
+                    <div className="px-3 py-1">Page {page} / {totalPages}</div>
+                    <button className="px-3 py-1 border rounded" onClick={() => gotoPage(page + 1)} disabled={page >= totalPages}>Next</button>
+                </div>
+
+
             </div>
         </div>
     )

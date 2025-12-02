@@ -22,3 +22,4 @@ public class CardPackDetailsDTO
     public PackRarityProbabilities? Probabilities { get; set; }
     public Dictionary<string, int> PityCounters { get; set; } = new Dictionary<string, int>();
 }
+

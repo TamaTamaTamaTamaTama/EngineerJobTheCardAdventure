@@ -77,20 +77,33 @@ export default function Clicker() {
                     />
                 </div>
                 <div>
-                    <h1 className="text-6xl font-bold mb-8">
-                        {loadingBar}%
-                    </h1>
+                    <div className="mb-4">
+                        <h1 className="text-4xl font-bold mb-4">When you reach 100% you will unlock a random CardPack!</h1>
+                        <div className="text-6xl font-bold mb-4">{Math.floor(loadingBar)}%</div>
+                        <div className="w-80 sm:w-96 bg-gray-200 rounded-full h-6 overflow-hidden"
+                            style={{ backgroundColor: 'var(--muted)' }}>
+                            <div
+                                className="h-full rounded-full transition-all duration-500 ease-linear"
+                                style={{
+                                    backgroundColor: 'var(--primary)',
+                                    width: `${loadingBar}%`
+                                }}
+                            />
+                        </div>
+                    </div>
 
                     <My_button
                         label="Click me!"
                         handleClick={async () => {
-                            setLoadingBar(prev => prev + (user?.progressPerClick ?? 0));
-                            if (loadingBar >= 99) {
-                                setLoadingBar(0);
-                                console.log("Skibidi toilet")
-                            }
-                        }
-                        }
+                            setLoadingBar(prev => {
+                                const increment = user?.progressPerClick ?? 0;
+                                const next = Math.min(100, prev + increment);
+                                if (next >= 100) {
+                                    setTimeout(() => setLoadingBar(0), 300);
+                                }
+                                return next;
+                            });
+                        }}
                     />
                 </div>
             </div>

@@ -193,5 +193,16 @@ namespace backend.Controllers
             return Ok(openedPack);
         }
 
+        [HttpPost("random")]
+        public async Task<ActionResult<CardPack>> GetRandomCardPack()
+        {
+            var cardPack = await _cardPackService.GetRandomCardPackAsync();
+            if (cardPack == null)
+            {
+                return NotFound();
+            }
+            return Ok(cardPack);
+        }
+
     }
 }

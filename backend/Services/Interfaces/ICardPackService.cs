@@ -13,5 +13,6 @@ namespace backend.Services.Interfaces
         Task<List<Card>> GetCardPoolForPackAsync(int packId);
         Task<CardPackDetailsDTO?> GetCardPackDetailsAsync(string? userId, int packId);
         Task<OpenedCardPackDTO> OpenPackAsync(string userId, int packId);
+        Task<CardPack> GetRandomCardPackAsync();
     }
 }

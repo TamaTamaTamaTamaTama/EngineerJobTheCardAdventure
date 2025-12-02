@@ -2,8 +2,11 @@ import React, { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { CardPack, CardPackDetails } from '../Types/cardpack.types';
 import { cardPackServiceInstance } from '../../Services/cardPackService';
-import { Card } from '../Types/card.types';
+import { cardServiceInstance } from '../../Services/cardService';
+import { Card, OwnedCard } from '../Types/card.types';
+import { useAuth } from '../Context/AuthContext';
 import { CardVisual } from '../Interactable_Components/Card';
+import { Overlay } from '../Interactable_Components/CardOverlay';
 
 export default function IndividualPack() {
     const { Name } = useParams<{ Name?: string }>();
@@ -14,6 +17,43 @@ export default function IndividualPack() {
     const [details, setDetails] = useState<CardPackDetails | null>(null);
     const [cards, setCards] = useState<Card[] | null>(null);
     const [poolLoading, setPoolLoading] = useState(false);
+    const [isOverlayVisible, setIsOverlayVisible] = useState(false);
+    const [selectedCard, setSelectedCard] = useState<Card | null>(null);
+    const [selectedQuantity, setSelectedQuantity] = useState<number | null>(null);
+    const [ownedCards, setOwnedCards] = useState<OwnedCard[]>([]);
+    const { user } = useAuth();
+
+    const handleOverlayOpen = (card: Card) => {
+        const owned = ownedCards.find(oc => oc.card.id === card.id);
+        setSelectedQuantity(owned ? owned.quantity : 0);
+        setSelectedCard(card);
+        setIsOverlayVisible(true);
+    };
+
+    const handleOverlayClose = () => {
+        setIsOverlayVisible(false);
+        setSelectedCard(null);
+        setSelectedQuantity(null);
+    };
+
+    const refreshPackData = async () => {
+        if (!pack) return;
+        setPoolLoading(true);
+        try {
+            const pool = await cardPackServiceInstance.getCardPool(pack.id);
+            setCards(pool);
+            try {
+                const d = await cardPackServiceInstance.getPackDetails(pack.id);
+                setDetails(d);
+            } catch {
+                setDetails(null);
+            }
+        } catch (e) {
+            setCards([]);
+        } finally {
+            setPoolLoading(false);
+        }
+    };
 
     useEffect(() => {
         let mounted = true;
@@ -44,6 +84,16 @@ export default function IndividualPack() {
                 if (!mounted) return;
                 const packData = data as CardPack;
                 setPack(packData);
+                if (mounted && user) {
+                    try {
+                        const fetchedOwned = await cardServiceInstance.fetchCardsOwned(user.id);
+                        if (!mounted) return;
+                        setOwnedCards(fetchedOwned);
+                    } catch {
+                        if (!mounted) return;
+                        setOwnedCards([]);
+                    }
+                }
                 setPoolLoading(true);
                 try {
                     const pool = await cardPackServiceInstance.getCardPool(packData.id);
@@ -76,7 +126,7 @@ export default function IndividualPack() {
         fetchPack();
 
         return () => { mounted = false; };
-    }, [Name]);
+    }, [Name, user]);
 
     if (loading) return <div className="p-4">Loading pack…</div>;
     if (notFound) return <div className="p-4">404 — Pack not found</div>;
@@ -161,12 +211,23 @@ export default function IndividualPack() {
                                 </div>
                                 <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
                                     {group.items.map(card => (
-                                        <CardVisual key={card.id} card={card} quantity={1} className="w-full" isLarge={true} />
+                                        <CardVisual
+                                            key={card.id}
+                                            card={card}
+                                            quantity={1}
+                                            className="w-full"
+                                            isLarge={true}
+                                            handleClick={() => handleOverlayOpen(card)}
+                                        />
                                     ))}
                                 </div>
                             </div>
                         ))}
                     </div>
+                )}
+
+                {isOverlayVisible && selectedCard && (
+                    <Overlay onClose={handleOverlayClose} card={selectedCard} quantity={selectedQuantity ?? undefined} onActionComplete={refreshPackData} />
                 )}
             </section>
         </div>
