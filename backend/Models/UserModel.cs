@@ -21,5 +21,8 @@ namespace backend.Models
 
         [Range(1, 100)]
         public int ProgressPerClick { get; set; } = 1;
+
+        [Range(1, 100)]
+        public int CurrentProgressOnRandomPack { get; set; } = 0;
     }
 }

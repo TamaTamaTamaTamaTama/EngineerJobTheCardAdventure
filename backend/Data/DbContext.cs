@@ -54,6 +54,12 @@ namespace backend.Data
             modelBuilder.Entity<UserUpgrades>()
                 .HasIndex(u => new { u.UserId, u.UpgradeId })
                 .IsUnique();
+
+            modelBuilder.Entity<Upgrades>()
+                .Property(u => u.Update)
+                    .HasConversion<string>()
+                    .HasMaxLength(20)
+                    .HasDefaultValueSql($"'{UpgradeType.Gold}'"); 
         }
     }
 }

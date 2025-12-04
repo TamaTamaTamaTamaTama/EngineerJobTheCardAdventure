@@ -1,5 +1,8 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using System.Text.Json.Serialization;
+
+
 
 namespace backend.Models
 {
@@ -19,7 +22,19 @@ namespace backend.Models
         [Required]
         public string Description { get; set; } = null!;
         
+        public int Impact { get; set; } = 1;
+
         [Required]
-        public int Impact { get; set;} = 1;
+        [MaxLength(20)]
+        [JsonConverter(typeof(JsonStringEnumConverter))]
+        public UpgradeType Update { get; set; } = UpgradeType.Gold;
+          
+    }
+
+    public enum UpgradeType
+    {
+        Gold,
+        Progress,
+        Unlock
     }
 }

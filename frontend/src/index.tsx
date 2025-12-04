@@ -39,14 +39,15 @@ const router = createBrowserRouter([
           }
         ],
       },
-      {
-        path: '/clicker',
-        element: (
-          <ProtectedRoute>
-            <Clicker />
-          </ProtectedRoute>
-        )
-      },
+      // Moved clicker page into the home page (App.tsx) for easier access 
+      //{
+      //   path: '/clicker',
+      //   element: (
+      //     <ProtectedRoute>
+      //       <Clicker />
+      //     </ProtectedRoute>
+      //   )
+      // },
       {
         path: '/shop',
         element: (
