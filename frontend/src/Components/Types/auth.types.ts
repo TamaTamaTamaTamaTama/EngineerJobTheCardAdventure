@@ -26,6 +26,7 @@ export interface User {
     userName: string;
     goldPerClick?: number;
     progressPerClick?: number;
+    currentProgressOnRandomPack?: number;
 }
 
 export interface AuthContextType {

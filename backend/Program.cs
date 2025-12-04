@@ -96,6 +96,7 @@ builder.Services.AddScoped<ICardPackService, CardPackService>();
 builder.Services.AddScoped<IInventoryService, InventoryService>();
 builder.Services.AddScoped<ICardService, CardService>();
 builder.Services.AddScoped<IUpgradeService, UpgradeService>();
+builder.Services.AddScoped<CoinService>();
 
 var app = builder.Build();
 app.UseRouting();

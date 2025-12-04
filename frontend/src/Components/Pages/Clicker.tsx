@@ -15,6 +15,7 @@ export default function Clicker() {
     const [isAwarding, setIsAwarding] = useState(false);
 
     useEffect(() => {
+        setLoadingBar(user?.currentProgressOnRandomPack ?? 0);
         if (coinState.pendingCoins > 0 && !coinState.isSyncing) {
             const updateTimer = () => {
                 const timeLeft = Math.max(0, coinState.nextSyncTime - Date.now());

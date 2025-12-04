@@ -116,7 +116,8 @@ namespace backend.Services
                     Email = user.Email!,
                     UserName = user.UserName!,
                     GoldPerClick = user.GoldPerClick,
-                    ProgressPerClick = user.ProgressPerClick
+                    ProgressPerClick = user.ProgressPerClick,
+                    CurrentProgressOnRandomPack = user.CurrentProgressOnRandomPack
                 };
 
                 return ServiceResult<UserDto>.Success(userDto);

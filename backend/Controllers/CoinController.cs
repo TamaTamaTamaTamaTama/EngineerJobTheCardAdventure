@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using backend.Models;
 using backend.DTOs;
 using backend.Services;
+using System.Security.Claims;
 
 namespace backend.Controllers
 {
@@ -13,13 +14,16 @@ namespace backend.Controllers
     {
         private readonly UserManager<User> _userManager;
         private readonly ILogger<CoinsController> _logger;
+        private readonly CoinService _coinService; 
 
         public CoinsController(
             UserManager<User> userManager,
-            ILogger<CoinsController> logger)
+            ILogger<CoinsController> logger,
+            CoinService coinService)
         {
             _userManager = userManager;
             _logger = logger;
+            _coinService = coinService;
         }
 
         [HttpGet]
@@ -40,6 +44,7 @@ namespace backend.Controllers
                 PremiumCurrency = user.PremiumCurrency
             });
         }
+
         [HttpPost("add")]
         [Authorize]
         public async Task<ActionResult<SyncCoinsResponse>> AddCoins([FromBody] SyncCoinsRequest request)
@@ -51,7 +56,6 @@ namespace backend.Controllers
                 _logger.LogWarning("AddCoins: User not found");
                 return Unauthorized(new { error = "User not found" });
             }
-
 
             if (request.Amount <= 0)
             {
@@ -65,7 +69,7 @@ namespace backend.Controllers
                 return BadRequest(new { error = "Amount too large" });
             }
 
-
+          
             var validation = CoinService.ValidateEarnedAmount(
                 request.Amount,
                 request.EarnedSince,
@@ -98,6 +102,37 @@ namespace backend.Controllers
                 NewTotal = user.TotalCoins,
                 ServerTime = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()
             });
+        }
+
+        [HttpPost("SetProgress/{newValue}")]
+        [Authorize]
+        public async Task<ActionResult<SyncRandomProgressResponse>> SetProgress(int newValue)
+        {
+            var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+            if (string.IsNullOrEmpty(userId)) 
+            {
+                return Unauthorized();
+            }
+
+
+            var result = await _coinService.SetRandomProgressAsync(userId, newValue);
+            return Ok(result);
+        }
+
+        [HttpGet("GetProgress")]
+        [Authorize]
+        public async Task<ActionResult<GetRandomProgressResponse>> GetProgress()
+        {
+            var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+            if (string.IsNullOrEmpty(userId)) 
+            {
+                return Unauthorized();
+            }
+
+            var result = await _coinService.GetRandomProgressAsync(userId);
+            return Ok(result);
         }
     }
 }

@@ -18,4 +18,16 @@ namespace backend.DTOs
         public long NewTotal { get; set; }
         public long ServerTime { get; set; } 
     }
+
+    public class SyncRandomProgressResponse
+    {
+        public bool Success { get; set; } = false;
+        public int? NewProgress { get; set; }
+    }
+
+    public class GetRandomProgressResponse
+    {
+        public bool Success { get; set; } = false;
+        public int? CurrentProgress { get; set; }
+    }
 }
