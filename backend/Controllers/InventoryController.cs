@@ -141,5 +141,20 @@ namespace backend.Controllers
             var quantity = await _inventoryService.GetCardPackQuantityAsync(authenticatedUserId, cardPackId);
             return Ok(quantity);
         }
+
+        
+        [HttpPost("random")]
+        public async Task<ActionResult<AddRandomPackResponseDTO>> GetRandomCardPack()
+        {
+           var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            if (string.IsNullOrEmpty(userId))
+            {
+                return Unauthorized();
+            }
+
+            var addedPack = await _inventoryService.AddRandomCardPackAsync(userId);
+
+            return Ok(addedPack);
+        }
     }
 }

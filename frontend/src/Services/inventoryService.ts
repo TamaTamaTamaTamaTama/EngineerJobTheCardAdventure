@@ -1,5 +1,5 @@
 import { CardPackBuyRequest, CardPackBuyResponse } from "../Components/Types/cardpack.types";
-import { InventoryResponse } from "../Components/Types/inventory.types";
+import { AddRandomPackResponse, InventoryResponse } from "../Components/Types/inventory.types";
 import { coinServiceInstance } from "./coinService";
 import { getCookie } from "./csrf";
 
@@ -94,6 +94,22 @@ export class InventoryService {
         }
 
         return { purchase, coins };
+    }
+
+
+    async addRandomPack(): Promise<AddRandomPackResponse> {
+        const url = `${this.baseUrl}/random`;
+        const xsrf = getCookie('XSRF-TOKEN');
+        const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', ...(xsrf ? { 'X-XSRF-TOKEN': xsrf } : {}) },
+            credentials: 'include',
+        });
+        if (!res.ok) {
+            throw new Error(`HTTP ${res.status}`);
+        }
+        const data: AddRandomPackResponse = await res.json();
+        return data;
     }
 }
 export const inventoryServiceInstance = new InventoryService();

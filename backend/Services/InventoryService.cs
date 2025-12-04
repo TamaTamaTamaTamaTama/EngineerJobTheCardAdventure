@@ -119,5 +119,47 @@ namespace backend.Services
 
             return inventoryItem?.Quantity ?? 0;
         }
+
+        public async Task<AddRandomPackResponseDTO> AddRandomCardPackAsync(string userId)
+        {
+  
+            var pack = await _context.CardPacks
+                .Where(cp => cp.IsAvailable)
+                .OrderBy(cp => EF.Functions.Random())
+                .FirstOrDefaultAsync();
+
+            if (pack == null)
+            {
+                return new AddRandomPackResponseDTO { isSuccess = false, AwardedPack = null };
+            }
+
+ 
+            var existing = await _context.UserInventories
+                .FirstOrDefaultAsync(ui => ui.UserId == userId && ui.CardPackId == pack.Id);
+
+            if (existing != null)
+            {
+                existing.Quantity += 1;
+            }
+            else
+            {
+                existing = new UserInventory
+                {
+                    UserId = userId,
+                    CardPackId = pack.Id,
+                    Quantity = 1
+                };
+                _context.UserInventories.Add(existing);
+            }
+
+            await _context.SaveChangesAsync();
+
+
+            return new AddRandomPackResponseDTO
+            {
+                isSuccess = true,
+                AwardedPack = pack
+            };
+        }
     }
 }

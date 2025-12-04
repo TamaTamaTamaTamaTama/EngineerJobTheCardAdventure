@@ -10,4 +10,10 @@ namespace backend.DTOs
         public CardPack CardPack { get; set; } = null!;
         public int Quantity { get; set; }
     }
+
+    public class AddRandomPackResponseDTO
+    {
+        public bool isSuccess {get; set; } = false;
+        public CardPack? AwardedPack {get; set;}
+    }
 }

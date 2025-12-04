@@ -14,3 +14,8 @@ export interface InventoryResponse {
     cardPack?: CardPack | null;
     quantity: number;
 }
+
+export interface AddRandomPackResponse {
+    isSuccess: boolean;
+    awardedPack?: CardPack;
+}

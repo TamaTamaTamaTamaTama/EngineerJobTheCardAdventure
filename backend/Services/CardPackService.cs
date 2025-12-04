@@ -343,22 +343,5 @@ private int RollRarity(List<PackRarityProbabilities> probs)
     return 5;
 }
 
-  public async Task<CardPack> GetRandomCardPackAsync()
-        {
-            var pack = await _context.CardPacks
-                .OrderBy(cp => EF.Functions.Random())
-                .AsNoTracking()
-                .FirstOrDefaultAsync();
-
-            if (pack == null)
-            {
-                throw new InvalidOperationException("No card packs available.");
-            }
-
-            return pack;
-        }
-
     }
-
-  
 }

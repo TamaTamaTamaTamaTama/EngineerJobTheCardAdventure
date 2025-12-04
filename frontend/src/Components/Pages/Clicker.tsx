@@ -3,6 +3,7 @@ import { useCoins } from '../Context/CoinContext';
 import { useState, useEffect } from 'react';
 import { UpgradeShop } from "./UpgradeShop";
 import { useAuth } from "../Context/AuthContext";
+import { inventoryServiceInstance } from "../../Services/inventoryService";
 
 export default function Clicker() {
     const { coinState, earnCoins, forceSync, isLoading } = useCoins();
@@ -10,6 +11,8 @@ export default function Clicker() {
     const [timeUntilSync, setTimeUntilSync] = useState(0);
     const [UpgradeShopVisibility, setUpgradeShopVisibility] = useState(false);
     const [loadingBar, setLoadingBar] = useState(0);
+    const [showWhichPack, setShowWhichPack] = useState<boolean>(false);
+    const [isAwarding, setIsAwarding] = useState(false);
 
     useEffect(() => {
         if (coinState.pendingCoins > 0 && !coinState.isSyncing) {
@@ -51,6 +54,26 @@ export default function Clicker() {
                 <p>Loading...</p>
             </div>
         );
+    }
+
+    async function handleAwardRandomPack() {
+        if (isAwarding) return;
+        setIsAwarding(true);
+        setLoadingBar(0);
+        try {
+            const response = await inventoryServiceInstance.addRandomPack();
+            if (response.isSuccess && response.awardedPack && showWhichPack) {
+                alert(`Congratulations! You have been awarded one pack of ${response.awardedPack.name} Card Pack!`);
+            } else if (!response.isSuccess) {
+                alert('Failed to award a random pack. Please try again.');
+            }
+        } finally {
+            setIsAwarding(false);
+        }
+    }
+
+    function switchAwardPackMode() {
+        setShowWhichPack(!showWhichPack);
     }
 
     return (
@@ -95,15 +118,18 @@ export default function Clicker() {
                     <My_button
                         label="Click me!"
                         handleClick={async () => {
-                            setLoadingBar(prev => {
-                                const increment = user?.progressPerClick ?? 0;
-                                const next = Math.min(100, prev + increment);
-                                if (next >= 100) {
-                                    setTimeout(() => setLoadingBar(0), 300);
-                                }
-                                return next;
-                            });
+                            if (isAwarding) return;
+                            const increment = user?.progressPerClick ?? 0;
+                            const next = Math.min(100, loadingBar + increment);
+                            setLoadingBar(next);
+                            if (next >= 100) {
+                                await handleAwardRandomPack();
+                            }
                         }}
+                    />
+                    <My_button
+                        label={showWhichPack ? "Notify me what kind of pack I get!" : "Quick add"}
+                        handleClick={switchAwardPackMode}
                     />
                 </div>
             </div>
