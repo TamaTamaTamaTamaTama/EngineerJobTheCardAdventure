@@ -23,7 +23,7 @@ namespace backend.DTOs
     {
         public bool Success { get; set; }
         public string Message { get; set; } = string.Empty;
-        public int NewBalance { get; set; }
+        public long NewBalance { get; set; }
 
         public int CardId { get; set; }
 

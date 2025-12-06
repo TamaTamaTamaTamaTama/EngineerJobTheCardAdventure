@@ -11,24 +11,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     const validateToken = async (): Promise<User | null> => {
         try {
-            const response = await fetch('/api/auth/validate', {
-                method: 'GET',
-                credentials: 'include',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-            });
-
-            if (response.ok) {
-                const userData = await response.json();
-                return userData;
-            }
-
-            if (response.status === 401) {
-                console.log('No active session - user not logged in');
-            }
-
-            return null;
+            return await authServiceInstance.validate();
         } catch (error) {
             console.error('Token validation failed:', error);
             return null;

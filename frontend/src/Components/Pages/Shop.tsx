@@ -1,5 +1,4 @@
 import { My_button } from "../Interactable_Components/Button";
-import { useCoins } from '../Context/CoinContext';
 import { useAuth } from '../Context/AuthContext';
 import React, { useEffect, useState } from "react";
 import { CardPack } from "../Types/cardpack.types";
@@ -7,10 +6,11 @@ import { cardPackServiceInstance } from "../../Services/cardPackService";
 import { inventoryServiceInstance } from "../../Services/inventoryService";
 import PackImage from "../Interactable_Components/ImagePathBuilder";
 import { useNavigate } from "react-router-dom";
+import { useStats } from '../Context/StatContext';
 
 export default function Shop() {
-    const { coinState, forceSync } = useCoins();
-    const coins = coinState.totalCoins;
+    const { statDisplay, reload: reloadStats, overlay } = useStats();
+    const coins = statDisplay.totalCoins ?? 0;
     const [packs, setPacks] = useState<CardPack[]>([]);
     const [inventoryCounts, setInventoryCounts] = useState<Record<number, number>>({});
     const [loading, setLoading] = useState<boolean>(true);
@@ -36,9 +36,6 @@ export default function Shop() {
 
         const init = async () => {
             try {
-                if (coinState.pendingCoins > 0) {
-                    await forceSync();
-                }
 
                 const fetched = await cardPackServiceInstance.getAvailablePacks();
 
@@ -121,17 +118,9 @@ export default function Shop() {
         try {
 
             const { purchase, coins: coinsPayload } = await inventoryServiceInstance.buyPack(packId, q);
-            try {
-                await forceSync();
-            } catch (syncErr) {
-
-                console.error('forceSync failed after purchase', syncErr);
-            }
-
 
             setError('');
             setQuantityMap(prev => ({ ...prev, [packId]: 0 }));
-
 
             try {
                 await fetchInventoryCounts();
@@ -139,11 +128,22 @@ export default function Shop() {
                 console.error('Failed to refresh inventory counts after purchase', e);
             }
 
+            try {
+                if (coinsPayload && (typeof coinsPayload.totalCoins !== 'undefined')) {
+
+                    await reloadStats();
+                } else {
+
+                    await reloadStats();
+                }
+            } catch (e) {
+                console.warn('Failed to reload stats after purchase', e);
+            }
+
         } catch (err: any) {
 
             setError(err?.message || 'Purchase failed');
 
-            try { await forceSync(); } catch (_) { }
         } finally {
             setBuyingPackId(null);
         }
@@ -152,7 +152,6 @@ export default function Shop() {
 
     return (
         <div className="flex flex-col gap-4 p-4 border-2">
-            <p>Available coins to spend: {coinState.totalCoins}</p>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 mt-4">
                 {packs.map(pack => {

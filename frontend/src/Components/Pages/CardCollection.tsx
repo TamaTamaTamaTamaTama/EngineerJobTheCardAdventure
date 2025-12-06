@@ -1,9 +1,8 @@
 import { useState, useEffect, useCallback } from 'react';
 import { cardServiceInstance } from '../../Services/cardService';
 import { cardPackServiceInstance } from '../../Services/cardPackService';
-import { coinServiceInstance } from '../../Services/coinService';
-import { useCoins } from '../Context/CoinContext';
 import { useAuth } from '../Context/AuthContext';
+import { useStats } from '../Context/StatContext';
 import { Card, OwnedCard, PagedResult } from '../Types/card.types';
 import { CardVisual } from '../Interactable_Components/Card';
 import { My_button } from '../Interactable_Components/Button';
@@ -17,7 +16,8 @@ export default function CardCollection() {
     const [selectedCard, setSelectedCard] = useState<Card | null>(null);
     const [selectedQuantity, setSelectedQuantity] = useState<number | null>(null);
     const [ownedCards, setOwnedCards] = useState<OwnedCard[]>([]);
-    const [dust, setDust] = useState<number>(0);
+    const { statDisplay } = useStats();
+    const dust = statDisplay.premiumCurrency ?? 0;
     const [page, setPage] = useState<number>(1);
     const [totalPages, setTotalPages] = useState<number>(1);
     const [totalCount, setTotalCount] = useState<number>(0);
@@ -37,7 +37,6 @@ export default function CardCollection() {
     const [rarities, setRarities] = useState<{ id: number; name: string }[]>([]);
     const [sortBy, setSortBy] = useState<string>('rarity');
     const [order, setOrder] = useState<string>('desc');
-    const { forceSync } = useCoins();
     useEffect(() => {
         const fetchInitial = async () => {
             try {
@@ -56,8 +55,6 @@ export default function CardCollection() {
                         setPage(current);
                     }
                 }
-                const coins = await coinServiceInstance.getCoins();
-                setDust(coins.premiumCurrency ?? 0);
                 try {
                     const t = await cardServiceInstance.fetchTribes();
                     setTribes(t);
@@ -171,9 +168,6 @@ export default function CardCollection() {
             } else {
                 fetchPaged(page);
             }
-            await forceSync();
-            const coins = await coinServiceInstance.getCoins();
-            setDust(coins.premiumCurrency ?? 0);
         } catch (err) {
             console.error('Error refreshing data:', err);
         }

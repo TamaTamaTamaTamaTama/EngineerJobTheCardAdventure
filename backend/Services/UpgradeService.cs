@@ -69,7 +69,19 @@ namespace backend.Services
                 _context.UserUpgrades.Update(existing);
             }
 
-            user.GoldPerClick += upgrade.Impact;
+            switch (upgrade.Update)
+            {
+                case UpgradeType.Gold:
+                    user.GoldPerClick += upgrade.Impact;
+                    break;
+                case UpgradeType.Progress:
+                    user.ProgressPerClick += upgrade.Impact;
+                    break;
+                case UpgradeType.Unlock:
+                    break;
+                default:
+                    break;
+            }
 
             await _context.SaveChangesAsync();
 
@@ -78,6 +90,7 @@ namespace backend.Services
                 Owned = true,
                 NewCoinBalance = user.TotalCoins,
                 NewGoldPerClick = user.GoldPerClick,
+                NewProgressPerClick = user.ProgressPerClick,
                 Message = "Upgrade purchased"
             };
         }

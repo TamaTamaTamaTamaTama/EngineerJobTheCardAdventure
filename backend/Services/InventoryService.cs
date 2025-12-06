@@ -99,17 +99,49 @@ namespace backend.Services
             if (user.TotalCoins < totalCost)
                 return null;
 
-            user.TotalCoins -= totalCost;
-            await _context.SaveChangesAsync();
-
-            var inventory = await AddCardPackToUserAsync(userId, cardPackId, quantity);
-
-            return new PurchaseResultDTO
+            await using var tx = await _context.Database.BeginTransactionAsync();
+            try
             {
-                Inventory = inventory,
-                NewCoinBalance = user.TotalCoins,
-                Message = "Purchase successful"
-            };
+                user.TotalCoins -= totalCost;
+
+                var existingItem = await _context.UserInventories
+                    .FirstOrDefaultAsync(ui => ui.UserId == userId && ui.CardPackId == cardPackId);
+
+                if (existingItem != null)
+                {
+                    existingItem.Quantity += quantity;
+                    _context.UserInventories.Update(existingItem);
+                }
+                else
+                {
+                    existingItem = new UserInventory
+                    {
+                        UserId = userId,
+                        CardPackId = cardPackId,
+                        Quantity = quantity
+                    };
+                    await _context.UserInventories.AddAsync(existingItem);
+                }
+
+                await _context.SaveChangesAsync();
+                await tx.CommitAsync();
+
+                var inventory = await _context.UserInventories
+                    .Include(ui => ui.CardPack)
+                    .FirstOrDefaultAsync(ui => ui.Id == existingItem.Id);
+
+                return new PurchaseResultDTO
+                {
+                    Inventory = inventory,
+                    NewCoinBalance = user.TotalCoins,
+                    Message = "Purchase successful"
+                };
+            }
+            catch
+            {
+                await tx.RollbackAsync();
+                return null;
+            }
         }
 
         public async Task<int> GetCardPackQuantityAsync(string userId, int cardPackId)

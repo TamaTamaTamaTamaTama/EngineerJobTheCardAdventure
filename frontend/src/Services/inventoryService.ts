@@ -1,6 +1,5 @@
 import { CardPackBuyRequest, CardPackBuyResponse } from "../Components/Types/cardpack.types";
 import { AddRandomPackResponse, InventoryResponse } from "../Components/Types/inventory.types";
-import { coinServiceInstance } from "./coinService";
 import { getCookie } from "./csrf";
 
 
@@ -38,78 +37,59 @@ export class InventoryService {
 
     async buyPack(packId: number, quantity = 1): Promise<{ purchase: CardPackBuyResponse; coins?: { totalCoins: number; premiumCurrency: number } }> {
         const url = `${this.baseUrl}/purchase`;
-        const body: CardPackBuyRequest = { packId, quantity } as any;
-
-        const xsrf = getCookie('XSRF-TOKEN');
-        const res = await fetch(url, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', ...(xsrf ? { 'X-XSRF-TOKEN': xsrf } : {}) },
-            credentials: 'include',
-            body: JSON.stringify(body),
-        });
-
-        let payload: any;
         try {
-            payload = await res.json();
-        } catch (e) {
-       
-            const text = await res.text().catch(() => '');
-            throw new Error(text || res.statusText || 'Purchase failed');
-        }
+            const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+            const xsrf = getCookie('XSRF-TOKEN');
+            if (xsrf) headers['X-XSRF-TOKEN'] = xsrf;
 
-        if (res.status === 401) {
-            throw new Error('Unauthorized');
-        }
-
-   
-        if (!res.ok) {
-            const message = payload?.message || payload?.Message || payload?.error || JSON.stringify(payload);
-      
-            if (payload && typeof payload === 'object' && 'success' in payload) {
-     
-            } else {
-                throw new Error(message || 'Purchase failed');
+            const body = JSON.stringify({ packId, quantity });
+            const resp = await fetch(url, { method: 'POST', credentials: 'include', headers, body });
+            if (!resp.ok) {
+                const txt = await resp.text();
+                throw new Error(`Purchase failed: ${resp.status} ${txt}`);
             }
-        }
-
-        const purchase: CardPackBuyResponse = {
-            success: !!payload?.success,
-            message: payload?.message || payload?.Message,
-            NewCoinBalance: payload?.newCoinBalance ?? payload?.NewCoinBalance,
-            inventoryUpdated: payload?.inventory ? [payload.inventory] : payload?.inventoryUpdated || undefined,
-        };
-
-     
-        let coins;
-        try {
-            if (purchase.NewCoinBalance == null) {
-                coins = await coinServiceInstance.getCoins();
-            } else {
-          
-                coins = await coinServiceInstance.getCoins();
+            const data = await resp.json();
+            const purchase: CardPackBuyResponse = {
+                success: data.success ?? false,
+                message: data.message,
+                NewCoinBalance: data.newCoinBalance ?? data.NewCoinBalance
+            };
+            const coins = { totalCoins: data.newCoinBalance ?? data.NewCoinBalance ?? 0, premiumCurrency: data.premiumCurrency ?? data.PremiumCurrency ?? 0 };
+            try {
+                window.dispatchEvent(new CustomEvent('statUpdated', { detail: coins }));
+            } catch (e) {
             }
-        } catch (e) {
-          
-            coins = undefined;
-        }
 
-        return { purchase, coins };
+            return { purchase, coins };
+        } catch (e) {
+            console.error('Failed to purchase pack', e);
+            throw e;
+        }
     }
 
 
     async addRandomPack(): Promise<AddRandomPackResponse> {
         const url = `${this.baseUrl}/random`;
-        const xsrf = getCookie('XSRF-TOKEN');
-        const res = await fetch(url, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', ...(xsrf ? { 'X-XSRF-TOKEN': xsrf } : {}) },
-            credentials: 'include',
-        });
-        if (!res.ok) {
-            throw new Error(`HTTP ${res.status}`);
+        try {
+            const headers: Record<string, string> = {};
+            const xsrf = getCookie('XSRF-TOKEN');
+            if (xsrf) headers['X-XSRF-TOKEN'] = xsrf;
+
+            const resp = await fetch(url, { method: 'POST', credentials: 'include', headers });
+            if (!resp.ok) throw new Error(`Add random pack failed: ${resp.status}`);
+            const data = await resp.json();
+
+         
+            try {
+                const coinsPayload = { totalCoins: data.newCoinBalance ?? data.NewCoinBalance ?? 0, premiumCurrency: data.premiumCurrency ?? data.PremiumCurrency ?? 0 };
+                window.dispatchEvent(new CustomEvent('statUpdated', { detail: coinsPayload }));
+            } catch { }
+
+            return { isSuccess: data.isSuccess ?? data.is_success ?? false, awardedPack: data.awardedPack ?? data.AwardedPack };
+        } catch (e) {
+            console.error('Failed to add random pack', e);
+            return { isSuccess: false };
         }
-        const data: AddRandomPackResponse = await res.json();
-        return data;
     }
 }
 export const inventoryServiceInstance = new InventoryService();

@@ -4,16 +4,25 @@ import { Outlet, useNavigate, useLocation } from "react-router-dom";
 import './index.css';
 import { ThemeToggle } from "./Components/Interactable_Components/ThemeToggle";
 import { useAuth } from "./Components/Context/AuthContext";
+import { useFlushOnNavigate } from './Components/Context/useFlushOnNavigate';
+import { useStats } from './Components/Context/StatContext';
 import React from "react";
-import { useCoins } from "./Components/Context/CoinContext";
 import Clicker from './Components/Pages/Clicker';
 
 export default function App() {
 
   const navigate = useNavigate();
   const { user, isAuthenticated, logout } = useAuth();
-  const { forceSync } = useCoins();
   const location = useLocation();
+  const { flushLocalOverlay, statDisplay, reload: reloadStats, overlay } = useStats();
+
+  React.useEffect(() => {
+    const handler = () => {
+      void reloadStats().catch(() => { });
+    };
+    window.addEventListener('statUpdated', handler as EventListener);
+    return () => window.removeEventListener('statUpdated', handler as EventListener);
+  }, [reloadStats]);
 
   const handleLogin = (event: React.MouseEvent<HTMLButtonElement>) => {
     navigate('/auth/login');
@@ -24,10 +33,15 @@ export default function App() {
   }
 
   const handleLogout = async () => {
-    await forceSync();
-    logout();
+    try {
+      await flushLocalOverlay(true);
+    } catch (e) {
+      console.warn('Flush on logout failed', e);
+    }
+    await logout();
     navigate('/');
   };
+  useFlushOnNavigate();
   return (
     <div className="min-h-screen bg-background text-foreground">
       <div className="flex items-center justify-between p-10">
@@ -35,6 +49,8 @@ export default function App() {
           {isAuthenticated ? (
             <>
               <span className="text-foreground">Hello, {user?.userName}</span>
+              <div className="ml-4 text-sm text-foreground">Coins: <strong>{(statDisplay.totalCoins ?? 0).toLocaleString()}</strong></div>
+              <div className="ml-4 text-sm text-foreground">Dust: <strong>{(statDisplay.premiumCurrency ?? 0).toLocaleString()}</strong></div>
               <My_button label='Logout' handleClick={handleLogout} />
             </>
           ) : (

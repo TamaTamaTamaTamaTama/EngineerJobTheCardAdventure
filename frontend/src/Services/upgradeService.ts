@@ -6,6 +6,7 @@ export interface PurchaseUpgradeResponse {
     message?: string;
     newCoinBalance?: number;
     newGoldPerClick?: number;
+    newProgressPerClick?: number;
 }
 
 class UpgradeService {
@@ -66,6 +67,7 @@ class UpgradeService {
             message: payload?.message || payload?.Message,
             newCoinBalance: payload?.newCoinBalance ?? payload?.NewCoinBalance,
             newGoldPerClick: payload?.newGoldPerClick ?? payload?.NewGoldPerClick,
+            newProgressPerClick: payload?.newProgressPerClick ?? payload?.NewProgressPerClick,
         };
     }
 

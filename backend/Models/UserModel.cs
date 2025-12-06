@@ -13,7 +13,7 @@ namespace backend.Models
         public long TotalCoins { get; set; } = 0;
 
         [Column(TypeName = "bigint")]
-        public int PremiumCurrency { get; set; } = 0;
+        public long PremiumCurrency { get; set; } = 0;
         public DateTime? LastCoinEarn { get; set; }
     
         [Column(TypeName = "bigint")]
@@ -22,7 +22,7 @@ namespace backend.Models
         [Range(1, 100)]
         public int ProgressPerClick { get; set; } = 1;
 
-        [Range(1, 100)]
+        [Range(0, 100)]
         public int CurrentProgressOnRandomPack { get; set; } = 0;
     }
 }

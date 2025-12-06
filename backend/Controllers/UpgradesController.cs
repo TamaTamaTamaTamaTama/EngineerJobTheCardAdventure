@@ -2,7 +2,6 @@ using backend.Services.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System.Security.Claims;
-using backend.DTOs;
 
 namespace backend.Controllers
 {
@@ -38,6 +37,7 @@ namespace backend.Controllers
             public string? Message { get; set; }
             public long? NewCoinBalance { get; set; }
             public long? NewGoldPerClick { get; set; }
+            public int? NewProgressPerClick { get; set; }
         }
 
         [HttpPost("purchase")]
@@ -59,7 +59,8 @@ namespace backend.Controllers
                 Success = true,
                 Message = result.Message,
                 NewCoinBalance = result.NewCoinBalance,
-                NewGoldPerClick = result.NewGoldPerClick
+                NewGoldPerClick = result.NewGoldPerClick,
+                NewProgressPerClick = result.NewProgressPerClick
             });
         }
     }

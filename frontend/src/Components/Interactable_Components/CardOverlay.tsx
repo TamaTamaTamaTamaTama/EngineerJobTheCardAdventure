@@ -1,9 +1,9 @@
 import { useState, useEffect } from "react";
+import { useStats } from "../Context/StatContext";
 import { Card } from "../Types/card.types";
 import { My_button } from "./Button";
 import { CardVisual } from "./Card";
 import { cardServiceInstance } from "../../Services/cardService";
-import { coinServiceInstance } from "../../Services/coinService";
 import { Rarity } from "../Types/card.types";
 
 type OverlayProps = {
@@ -17,7 +17,8 @@ export const Overlay = (props: OverlayProps) => {
     const [rarities, setRarities] = useState<Rarity[]>([]);
     const [rarity, setRarity] = useState<Rarity | null>(null);
     const [loading, setLoading] = useState(false);
-    const [dust, setDust] = useState<number>(0);
+    const { statDisplay, reload } = useStats();
+    const [dust, setDust] = useState<number>(statDisplay.premiumCurrency ?? 0);
     const [craftAmount, setCraftAmount] = useState<number>(1);
     const [disenchantAmount, setDisenchantAmount] = useState<number>(1);
 
@@ -32,23 +33,21 @@ export const Overlay = (props: OverlayProps) => {
             }
         };
         fetchRarities();
-        const fetchDust = async () => {
-            try {
-                const coins = await coinServiceInstance.getCoins();
-                setDust(coins.premiumCurrency ?? 0);
-            } catch (e) {
-                setDust(0);
-            }
-        };
-        fetchDust();
-    }, [props.card.rarityId]);
+        setDust(statDisplay.premiumCurrency ?? 0);
+    }, [props.card.rarityId, statDisplay.premiumCurrency]);
 
     const handleCraft = async (_e?: any) => {
         const qty = Math.max(1, craftAmount);
         if (loading) return;
         setLoading(true);
         try {
-            await cardServiceInstance.craftCard(props.card.id, qty);
+            const resp = await cardServiceInstance.craftCard(props.card.id, qty);
+            const newBalance = resp?.newBalance ?? resp?.NewBalance;
+            if (typeof newBalance !== 'undefined') {
+                setDust(Number(newBalance));
+
+                try { await reload(); } catch { }
+            }
             if (props.onActionComplete) props.onActionComplete();
             props.onClose();
         } catch (e) {
@@ -63,7 +62,11 @@ export const Overlay = (props: OverlayProps) => {
         if (loading) return;
         setLoading(true);
         try {
-            await cardServiceInstance.disenchantCardGold(props.card.id, qty);
+            const resp = await cardServiceInstance.disenchantCardGold(props.card.id, qty);
+            const newBalanceGold = resp?.newBalance ?? resp?.NewBalance;
+            if (typeof newBalanceGold !== 'undefined') {
+                try { await reload(); } catch { }
+            }
             if (props.onActionComplete) props.onActionComplete();
             props.onClose();
         } catch (e) {
@@ -78,7 +81,12 @@ export const Overlay = (props: OverlayProps) => {
         if (loading) return;
         setLoading(true);
         try {
-            await cardServiceInstance.disenchantCardDust(props.card.id, qty);
+            const resp = await cardServiceInstance.disenchantCardDust(props.card.id, qty);
+            const newBalanceDust = resp?.newBalance ?? resp?.NewBalance;
+            if (typeof newBalanceDust !== 'undefined') {
+                setDust(Number(newBalanceDust));
+                try { await reload(); } catch { }
+            }
             if (props.onActionComplete) props.onActionComplete();
             props.onClose();
         } catch (e) {

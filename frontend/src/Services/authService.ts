@@ -1,4 +1,4 @@
-import { RegisterDto, LoginDto, AuthResponse, ApiError } from "../Components/Types/auth.types";
+import { RegisterDto, LoginDto, AuthResponse, ApiError, User } from "../Components/Types/auth.types";
 import { getCookie } from "./csrf";
 
 class AuthService {
@@ -55,6 +55,27 @@ class AuthService {
                 ...(xsrf ? { 'X-XSRF-TOKEN': xsrf } : {})
             }
         });
+    }
+
+    async validate(): Promise<User | null> {
+        const response = await fetch(`${this.baseUrl}/validate`, {
+            method: "GET",
+            credentials: "include",
+            headers: {
+                "Content-Type": "application/json",
+            },
+        });
+
+        if (!response.ok) {
+            if (response.status === 401) return null;
+            const errorText = await response.text();
+            throw {
+                message: errorText || "Validate failed",
+                statusCode: response.status,
+            } as ApiError;
+        }
+
+        return await response.json() as User;
     }
 }
 

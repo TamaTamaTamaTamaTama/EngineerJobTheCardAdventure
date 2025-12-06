@@ -6,12 +6,11 @@ import reportWebVitals from './reportWebVitals';
 import { createBrowserRouter, RouterProvider } from 'react-router-dom';
 import ErrorPage from './Components/Pages/ErrorPage';
 import { ThemeProvider } from './Components/Context/ThemeContext';
+import { StatProvider } from './Components/Context/StatContext';
 import AuthPage from './Components/Pages/Auth';
 import LoginPage from './Components/Pages/Login';
 import RegisterPage from './Components/Pages/Register';
 import { AuthProvider } from './Components/Context/AuthContext';
-import Clicker from './Components/Pages/Clicker';
-import { CoinProvider } from './Components/Context/CoinContext';
 import { ProtectedRoute } from './Components/Interactable_Components/ProtectedRoute';
 import Shop from './Components/Pages/Shop';
 import { PackInventory } from './Components/Pages/PackInventory';
@@ -39,15 +38,6 @@ const router = createBrowserRouter([
           }
         ],
       },
-      // Moved clicker page into the home page (App.tsx) for easier access 
-      //{
-      //   path: '/clicker',
-      //   element: (
-      //     <ProtectedRoute>
-      //       <Clicker />
-      //     </ProtectedRoute>
-      //   )
-      // },
       {
         path: '/shop',
         element: (
@@ -95,11 +85,11 @@ const root = ReactDOM.createRoot(
 root.render(
   <React.StrictMode>
     <AuthProvider>
-      <CoinProvider>
-        <ThemeProvider>
+      <ThemeProvider>
+        <StatProvider>
           <RouterProvider router={router} />
-        </ThemeProvider>
-      </CoinProvider>
+        </StatProvider>
+      </ThemeProvider>
     </AuthProvider >
   </React.StrictMode >
 );

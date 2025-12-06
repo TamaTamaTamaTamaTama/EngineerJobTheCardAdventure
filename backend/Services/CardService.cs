@@ -243,7 +243,7 @@ namespace backend.Services
                 {
                     Success = true,
                     Message = "Card crafted",
-                    NewBalance = (int)(updatedUser?.PremiumCurrency ?? 0),
+                    NewBalance = updatedUser?.PremiumCurrency ?? 0,
                     CardId = cardId,
                     QuantityChange = quantity
                 };
@@ -313,7 +313,7 @@ namespace backend.Services
                 {
                     Success = true,
                     Message = "Disenchant successful",
-                    NewBalance = (int)(updatedUser?.TotalCoins ?? 0), 
+                    NewBalance = updatedUser?.TotalCoins ?? 0, 
                     CardId = cardId,
                     QuantityChange = -quantity
                 };
@@ -387,7 +387,7 @@ namespace backend.Services
                 {
                     Success = true,
                     Message = "Disenchant successful",
-                    NewBalance = (int)(updatedUser?.PremiumCurrency ?? 0), 
+                    NewBalance = updatedUser?.PremiumCurrency ?? 0, 
                     CardId = cardId,
                     QuantityChange = -quantity
                 };

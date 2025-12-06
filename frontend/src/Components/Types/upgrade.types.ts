@@ -4,6 +4,7 @@ export interface Upgrade {
     cost: number;
     description: string;
     impact: number;
+    update: "Gold" | "Progress" | "Unlock";
 }
 
 export interface UpgradeEntry {
