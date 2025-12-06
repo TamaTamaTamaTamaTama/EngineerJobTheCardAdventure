@@ -207,38 +207,38 @@ export default function CardCollection() {
     }
 
     return (
-        <div className="gap-4 relative">
+        <div className="panel-stack">
             <div>
-                <h1 className="text-2xl font-bold mb-4">Dust: {dust}</h1>
-                <div className="flex gap-4 mb-4">
+                <h1 className="page-title">Dust: {dust}</h1>
+                <div className="inline-controls mb-4">
                     <My_button label={isOwnedView ? "Show All" : "Show Owned Only"} handleClick={ToggleOwned} />
                 </div>
 
                 {!isOwnedView && (
-                    <div className="mb-4 p-3 border rounded">
-                        <div className="flex gap-2 mb-2">
-                            <input className="border p-1" placeholder="Search name" value={searchName} onChange={e => setSearchName(e.target.value)} />
-                            <input className="w-20 border p-1" placeholder="minAtk" value={minAttack} onChange={e => setMinAttack(e.target.value)} />
-                            <input className="w-20 border p-1" placeholder="maxAtk" value={maxAttack} onChange={e => setMaxAttack(e.target.value)} />
-                            <input className="w-20 border p-1" placeholder="minHp" value={minHealth} onChange={e => setMinHealth(e.target.value)} />
-                            <input className="w-20 border p-1" placeholder="maxHp" value={maxHealth} onChange={e => setMaxHealth(e.target.value)} />
-                            <input className="w-20 border p-1" placeholder="minMana" value={minMana} onChange={e => setMinMana(e.target.value)} />
-                            <input className="w-20 border p-1" placeholder="maxMana" value={maxMana} onChange={e => setMaxMana(e.target.value)} />
+                    <div className="panel">
+                        <div className="inline-controls mb-2">
+                            <input className="input" placeholder="Search name" value={searchName} onChange={e => setSearchName(e.target.value)} />
+                            <input className="input-small" placeholder="minAtk" value={minAttack} onChange={e => setMinAttack(e.target.value)} />
+                            <input className="input-small" placeholder="maxAtk" value={maxAttack} onChange={e => setMaxAttack(e.target.value)} />
+                            <input className="input-small" placeholder="minHp" value={minHealth} onChange={e => setMinHealth(e.target.value)} />
+                            <input className="input-small" placeholder="maxHp" value={maxHealth} onChange={e => setMaxHealth(e.target.value)} />
+                            <input className="input-small" placeholder="minMana" value={minMana} onChange={e => setMinMana(e.target.value)} />
+                            <input className="input-small" placeholder="maxMana" value={maxMana} onChange={e => setMaxMana(e.target.value)} />
                         </div>
-                        <div className="flex gap-2 mb-2">
-                            <select className="w-32 border p-1" value={tribeId} onChange={e => setTribeId(e.target.value)}>
+                        <div className="inline-controls mb-2">
+                            <select className="w-32 input-small" value={tribeId} onChange={e => setTribeId(e.target.value)}>
                                 <option value="">Any Tribe</option>
                                 {tribes.map(t => <option key={t.id} value={String(t.id)}>{t.name}</option>)}
                             </select>
-                            <select className="w-32 border p-1" value={rarityId} onChange={e => setRarityId(e.target.value)}>
+                            <select className="w-32 input-small" value={rarityId} onChange={e => setRarityId(e.target.value)}>
                                 <option value="">Any Rarity</option>
                                 {rarities.map(r => <option key={r.id} value={String(r.id)}>{r.name}</option>)}
                             </select>
-                            <select className="w-48 border p-1" value={cardPackId} onChange={e => setCardPackId(e.target.value)}>
+                            <select className="w-48 input-small" value={cardPackId} onChange={e => setCardPackId(e.target.value)}>
                                 <option value="">Any Pack</option>
                                 {cardPacks.map(p => <option key={p.id} value={String(p.id)}>{p.name}</option>)}
                             </select>
-                            <select className="border p-1" value={sortBy} onChange={e => setSortBy(e.target.value)}>
+                            <select className="input-small" value={sortBy} onChange={e => setSortBy(e.target.value)}>
                                 <option value="rarity">Rarity</option>
                                 <option value="name">Name</option>
                                 <option value="attack">Attack</option>
@@ -246,20 +246,20 @@ export default function CardCollection() {
                                 <option value="mana">Mana</option>
                                 <option value="tribe">Tribe</option>
                             </select>
-                            <select className="border p-1" value={order} onChange={e => setOrder(e.target.value)}>
+                            <select className="input-small" value={order} onChange={e => setOrder(e.target.value)}>
                                 <option value="desc">Desc</option>
                                 <option value="asc">Asc</option>
                             </select>
                             <My_button label="Apply" handleClick={applyFilters} />
                         </div>
-                        <div className="text-sm text-gray-600">Total: {totalCount} — Page {page} / {totalPages}</div>
+                        <div className="muted">Total: {totalCount} — Page {page} / {totalPages}</div>
                     </div>
                 )}
 
-                <div className="mb-4 flex justify-center items-center gap-2">
-                    <button className="px-3 py-1 border rounded" onClick={() => gotoPage(page - 1)} disabled={page <= 1}>Prev</button>
+                <div className="mb-4 inline-controls">
+                    <button className="small-btn" onClick={() => gotoPage(page - 1)} disabled={page <= 1}>Prev</button>
                     <div className="px-3 py-1">Page {page} / {totalPages}</div>
-                    <button className="px-3 py-1 border rounded" onClick={() => gotoPage(page + 1)} disabled={page >= totalPages}>Next</button>
+                    <button className="small-btn" onClick={() => gotoPage(page + 1)} disabled={page >= totalPages}>Next</button>
                 </div>
 
                 <CardList cards={cards} />
@@ -268,10 +268,10 @@ export default function CardCollection() {
                     <Overlay onClose={handleOverlayClose} card={selectedCard} quantity={selectedQuantity ?? undefined} onActionComplete={refreshData} />
                 )}
 
-                <div className="mb-4 flex justify-center items-center gap-2">
-                    <button className="px-3 py-1 border rounded" onClick={() => gotoPage(page - 1)} disabled={page <= 1}>Prev</button>
+                <div className="mb-4 inline-controls">
+                    <button className="small-btn" onClick={() => gotoPage(page - 1)} disabled={page <= 1}>Prev</button>
                     <div className="px-3 py-1">Page {page} / {totalPages}</div>
-                    <button className="px-3 py-1 border rounded" onClick={() => gotoPage(page + 1)} disabled={page >= totalPages}>Next</button>
+                    <button className="small-btn" onClick={() => gotoPage(page + 1)} disabled={page >= totalPages}>Next</button>
                 </div>
 
 

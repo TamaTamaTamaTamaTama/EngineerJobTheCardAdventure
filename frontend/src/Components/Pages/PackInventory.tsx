@@ -96,29 +96,29 @@ export function PackInventory() {
     }
 
     return (
-        <div className="flex flex-col gap-4 p-4 border-2">
+        <div className="panel-stack">
             {loading && <p>Loading...</p>}
 
             {!loading && !error && (
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+                <div className="grid-inventory">
                     {packs
                         .filter(pack => (inventoryCounts[pack.id] ?? 0) > 0)
                         .map(pack => {
                             const count = inventoryCounts[pack.id] ?? 0;
 
                             return (
-                                <div key={pack.id} className="relative bg-white rounded shadow overflow-hidden">
+                                <div key={pack.id} className="inventory-card">
 
                                     <div className="relative w-full" style={{ paddingBottom: '100%' }}>
                                         <PackImage
                                             path={pack.imagePath ?? (pack as any).ImagePath ?? 'placeholder.jpg'}
                                             alt={pack.name}
-                                            className="absolute inset-0 w-full h-full object-cover"
+                                            className="abs-img"
                                         />
                                     </div>
 
                                     <div className="absolute top-2 right-2">
-                                        <span className="inline-flex items-center px-2 py-1 bg-indigo-600 text-white text-xs font-semibold rounded-full shadow">
+                                        <span className="badge">
                                             {count}
                                         </span>
                                     </div>

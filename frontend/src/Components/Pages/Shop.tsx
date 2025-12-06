@@ -81,13 +81,13 @@ export default function Shop() {
 
     if (loading) {
         return (
-            <div className="p-4">Loading card packs…</div>
+            <div className="section-info">Loading card packs…</div>
         );
     }
 
     if (error) {
         return (
-            <div className="p-4 text-red-600">Error: {error}</div>
+            <div className="section-info" style={{ color: 'var(--destructive)' }}>Error: {error}</div>
         );
     }
 
@@ -151,12 +151,12 @@ export default function Shop() {
 
 
     return (
-        <div className="flex flex-col gap-4 p-4 border-2">
+        <div className="panel-stack">
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 mt-4">
+            <div className="grid-cards mt-4">
                 {packs.map(pack => {
 
-                    const imgClass = "w-full h-48 md:h-56 lg:h-64 object-cover object-center rounded bg-gray-100";
+                    const imgClass = "pack-img";
 
                     const maxAffordable = pack.price > 0 ? Math.floor((coins ?? 0) / pack.price) : 9999;
                     const qty = quantityMap[pack.id] ?? 0;
@@ -178,25 +178,25 @@ export default function Shop() {
                     };
 
                     return (
-                        <div key={pack.id} className="border rounded p-3 flex flex-col justify-between">
+                        <div key={pack.id} className="pack-card">
                             <div className="mb-2">
                                 <a href={pack.imagePath ?? (pack as any).ImagePath ?? '/Images/CardPackCovers/placeholder.jpg'} target="_blank" rel="noopener noreferrer">
                                     <PackImage path={pack.imagePath ?? (pack as any).ImagePath ?? 'placeholder.jpg'} alt={pack.name} className={imgClass} />
                                 </a>
                             </div>
                             <div>
-                                <h3 className="font-semibold">{pack.name}</h3>
-                                <p className="text-sm text-gray-600">Price: {pack.price}</p>
-                                <p className="text-sm">{pack.description}</p>
+                                <h3 className="panel-title">{pack.name}</h3>
+                                <p className="muted">Price: {pack.price}</p>
+                                <p className="muted-desc">{pack.description}</p>
                             </div>
 
-                            <div className="mt-3 flex flex-col gap-2">
-                                <div className="flex items-center gap-2">
-                                    <button className="px-2 py-1 border rounded" onClick={dec} aria-label="decrease">-</button>
-                                    <input type="number" className="w-20 p-1 border rounded text-center" value={qty} min={0} max={maxAffordable} onChange={onInputChange} />
-                                    <button className="px-2 py-1 border rounded" onClick={inc} aria-label="increase">+</button>
-                                    <button className="px-2 py-1 border rounded text-sm" onClick={reset} title="Reset to 0">Reset</button>
-                                    <button className="px-2 py-1 border rounded text-sm" onClick={setMax} title={`Set to max (${maxAffordable})`}>Max</button>
+                            <div className="controls-row">
+                                <div className="inline-controls">
+                                    <button className="small-btn" onClick={dec} aria-label="decrease">-</button>
+                                    <input type="number" className="input-small" value={qty} min={0} max={maxAffordable} onChange={onInputChange} />
+                                    <button className="small-btn" onClick={inc} aria-label="increase">+</button>
+                                    <button className="small-btn" onClick={reset} title="Reset to 0">Reset</button>
+                                    <button className="small-btn" onClick={setMax} title={`Set to max (${maxAffordable})`}>Max</button>
                                 </div>
 
                                 <div className="gap-2 flex">
@@ -204,7 +204,7 @@ export default function Shop() {
                                     <My_button label="Inspect pack" handleClick={() => { handlePackInspect(pack.normalizedName) }} />
                                 </div>
                                 {(inventoryCounts[pack.id] ?? 0) > 0 ? (
-                                    <div className="text-sm text-gray-700">Currently unopened: {inventoryCounts[pack.id]}</div>
+                                    <div className="muted">Currently unopened: {inventoryCounts[pack.id]}</div>
                                 ) : null}
                             </div>
                         </div>

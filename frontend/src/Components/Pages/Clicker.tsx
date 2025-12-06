@@ -16,16 +16,16 @@ export default function Clicker() {
     }
 
     return (
-        <div className={`flex flex-col items-center ${showShop ? 'justify-start' : 'justify-center'} ${showShop ? 'min-h-full' : 'min-h-screen'} p-8`} style={{ backgroundColor: 'var(--background)', color: 'var(--foreground)' }}>
-            <div className={`grid grid-cols-2 gap-16 ${showShop ? 'mb-4' : 'mb-8'}`}>
+        <div className={`clicker-root`} style={{ backgroundColor: 'var(--background)', color: 'var(--foreground)', justifyContent: showShop ? 'flex-start' : 'center', minHeight: showShop ? 'auto' : '100vh' }}>
+            <div className={`clicker-grid`} style={{ marginBottom: showShop ? '1rem' : '2rem' }}>
                 <div>
-                    <h1 className="text-6xl font-bold mb-8">
+                    <h1 className="big-number">
                         {statState.totalCoins.toLocaleString()}
                         {overlay.pendingCoins > 0 && (
                             <span className="text-2xl font-medium"> + {overlay.pendingCoins.toLocaleString()} (pending)</span>
                         )}
                         {overlay.pendingCoins > 0 && secondsLeft > 0 && (
-                            <div className="text-sm text-gray-400">Auto-save in: {secondsLeft}s</div>
+                            <div className="muted-progress-text">Auto-save in: {secondsLeft}s</div>
                         )}
                     </h1>
                     <button className="btn-primary" onClick={clickGold}>Click me!</button>
@@ -35,9 +35,9 @@ export default function Clicker() {
                     <div className="mb-4">
                         <h1 className="text-4xl font-bold mb-4">When you reach 100% you will unlock a random CardPack!</h1>
                         <div className="text-6xl font-bold mb-4">{Math.floor(statDisplay.currentProgress)}%</div>
-                        <div className="text-sm text-gray-400 mb-2">Progress per click: {statDisplay.progressPerClick ?? statState.progressPerClick}%</div>
-                        <div className="w-80 sm:w-96 bg-gray-200 rounded-full h-6 overflow-hidden" style={{ backgroundColor: 'var(--muted)' }}>
-                            <div className="h-full rounded-full transition-all duration-500 ease-linear" style={{ backgroundColor: 'var(--primary)', width: `${statDisplay.currentProgress}%` }} />
+                        <div className="muted-progress-text mb-2">Progress per click: {statDisplay.progressPerClick ?? statState.progressPerClick}%</div>
+                        <div className="progress-container" style={{ backgroundColor: 'var(--muted)' }}>
+                            <div className="progress-fill" style={{ width: `${statDisplay.currentProgress}%` }} />
                         </div>
                     </div>
                     <button className="btn-primary" onClick={clickProgress} disabled={isProgressLocked}>

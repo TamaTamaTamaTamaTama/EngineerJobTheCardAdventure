@@ -70,19 +70,19 @@ export function UpgradeShop() {
     return (
         <div>
             <div>
-                <h1 className="text-2xl font-bold mb-4">Upgrades</h1>
+                <h1 className="page-title">Upgrades</h1>
 
-                <div className="p-2 mb-4">
+                <div className="section-info">
                     <p className="mb-2">You currently gain <strong>{statDisplay.goldPerClick}</strong> gold per click and <strong>{statDisplay.progressPerClick}%</strong> progress per click.</p>
                     <p className="mb-2">Total coins: <strong>{statState.totalCoins.toLocaleString()}</strong>{overlay.pendingCoins > 0 && (<span> + {overlay.pendingCoins.toLocaleString()} (pending)</span>)}</p>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="grid-3">
                     {["Gold", "Progress", "Unlock"].map((type) => (
-                        <div key={type} className="p-4 border rounded">
-                            <h2 className="font-semibold mb-2">{type} Upgrades</h2>
+                        <div key={type} className="panel">
+                            <h2 className="panel-title">{type} Upgrades</h2>
                             {upgradeList?.upgrades?.filter(u => (u.upgrade as any).update === type).length === 0 && (
-                                <div className="text-sm text-gray-500">No upgrades available</div>
+                                <div className="muted">No upgrades available</div>
                             )}
                             {upgradeList?.upgrades
                                 ?.filter(u => (u.upgrade as any).update === type)
@@ -93,15 +93,15 @@ export function UpgradeShop() {
                                     const owned = entry.isOwned;
                                     const affordable = (statDisplay.totalCoins ?? 0) >= (up.cost ?? 0);
                                     return (
-                                        <div key={idx} className="mb-3 p-2 rounded bg-white/5">
-                                            <div className="flex justify-between items-start">
+                                        <div key={idx} className="upgrade-item">
+                                            <div className="flex-between">
                                                 <div>
                                                     <div className="font-medium">{up.name} {owned && <span className="text-sm text-green-400">(Owned)</span>}</div>
-                                                    <div className="text-sm text-gray-400">{up.description}</div>
-                                                    <div className="text-xs text-gray-500">Impact: {up.impact}</div>
+                                                    <div className="muted-desc">{up.description}</div>
+                                                    <div className="impact">Impact: {up.impact}</div>
                                                 </div>
                                                 <div className="text-right">
-                                                    <div className="font-semibold">{(up.cost ?? 0).toLocaleString()} gold</div>
+                                                    <div className="cost">{(up.cost ?? 0).toLocaleString()} gold</div>
                                                     <button
                                                         className="btn-primary mt-2"
                                                         disabled={owned || !affordable}

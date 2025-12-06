@@ -128,20 +128,20 @@ export default function IndividualPack() {
         return () => { mounted = false; };
     }, [Name, user]);
 
-    if (loading) return <div className="p-4">Loading pack…</div>;
-    if (notFound) return <div className="p-4">404 — Pack not found</div>;
-    if (error) return <div className="p-4 text-red-600">Error: {error}</div>;
-    if (!pack) return <div className="p-4">No data</div>;
+    if (loading) return <div className="section-info">Loading pack…</div>;
+    if (notFound) return <div className="section-info">404 — Pack not found</div>;
+    if (error) return <div className="section-info" style={{ color: 'var(--destructive)' }}>Error: {error}</div>;
+    if (!pack) return <div className="section-info">No data</div>;
 
     return (
-        <div className="p-4">
-            <h1 className="text-3xl font-bold mb-4">{pack.name}</h1>
-            {pack.imagePath && <img src={pack.imagePath} alt={`${pack.name} cover`} className="w-64 h-64 object-cover mb-4" />}
-            <p className="mb-2">Price: {pack.price}</p>
-            <p className="mb-4">{pack.description}</p>
+        <div className="section-info">
+            <h1 className="page-title-xl">{pack.name}</h1>
+            {pack.imagePath && <img src={pack.imagePath} alt={`${pack.name} cover`} className="pack-cover" />}
+            <p className="muted">Price: {pack.price}</p>
+            <p className="muted-desc">{pack.description}</p>
 
             <section>
-                <h2 className="font-semibold mb-2">Pack details</h2>
+                <h2 className="panel-title">Pack details</h2>
                 <ul className="list-disc ml-6">
                     <li>Cards inside: {pack.cardsInside}</li>
                     <li>Available: {pack.isAvailable ? 'Yes' : 'No'}</li>
@@ -149,7 +149,7 @@ export default function IndividualPack() {
             </section>
 
             <section className="mt-6">
-                <h2 className="font-semibold mb-3">Possible drops by rarity</h2>
+                <h2 className="panel-title">Possible drops by rarity</h2>
                 <div className="mb-2">
                     <div className="bg-gray-200 rounded p-2 flex items-center justify-between text-sm font-semibold text-gray-800">
                         <div>Drop rate chance</div>
@@ -158,7 +158,7 @@ export default function IndividualPack() {
                 </div>
 
                 {details?.probabilities && (
-                    <div className="mb-4 flex flex-col gap-3">
+                    <div className="mb-4 card-grid">
                         {[
                             { id: 5, name: 'Exalted', pct: details.probabilities.exaltedPercentage, key: 'Exalted', threshold: pack.pityTimerThresholdExalted },
                             { id: 4, name: 'Legendary', pct: details.probabilities.legendaryPercentage, key: 'Legendary', threshold: pack.pityTimerThresholdLegendary },

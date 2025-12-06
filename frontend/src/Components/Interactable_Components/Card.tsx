@@ -75,7 +75,7 @@ export const CardVisual = (props: CardProps) => {
                     className={`bg-gray-900/70 text-gray-200 ${props.isLarge ? 'text-lg p-4 min-h-[5rem] max-h-[12rem]' : 'text-sm p-2 min-h-[3.5rem] max-h-[7.5rem]'} rounded-md w-full text-left overflow-auto whitespace-normal break-words`}
                     title={props.card.description}
                 >
-                    {props.quantity === 0 ? "???" : props.card.description}
+                    {(props.quantity === 0 && !props.isLarge) ? "???" : props.card.description}
                 </div>
 
             </div>
