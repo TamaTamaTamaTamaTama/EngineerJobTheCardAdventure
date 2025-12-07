@@ -79,7 +79,8 @@ namespace backend.Controllers
             {
                 email = result.Data?.Email,
                 username = result.Data?.Username,
-                expiration = result.Data?.Expiration
+                expiration = result.Data?.Expiration,
+                roles = result.Data?.Roles
             });
         }
 

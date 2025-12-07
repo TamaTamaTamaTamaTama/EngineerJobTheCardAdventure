@@ -12,7 +12,7 @@ import Clicker from './Components/Pages/Clicker';
 export default function App() {
 
   const navigate = useNavigate();
-  const { user, isAuthenticated, logout } = useAuth();
+  const { user, isAuthenticated, isAdmin, logout } = useAuth();
   const location = useLocation();
   const { flushLocalOverlay, statDisplay, reload: reloadStats, overlay } = useStats();
 
@@ -51,6 +51,11 @@ export default function App() {
               <span className="text-foreground">Hello, {user?.userName}</span>
               <div className="ml-4 text-sm text-foreground">Coins: <strong>{(statDisplay.totalCoins ?? 0).toLocaleString()}</strong></div>
               <div className="ml-4 text-sm text-foreground">Dust: <strong>{(statDisplay.premiumCurrency ?? 0).toLocaleString()}</strong></div>
+              {isAdmin && (
+                <div>
+                  You are now logged in as an Administrator.
+                </div>
+              )}
               <My_button label='Logout' handleClick={handleLogout} />
             </>
           ) : (
@@ -63,18 +68,30 @@ export default function App() {
 
         <div className="flex items-center gap-6">
           <My_button label='Home' handleClick={() => navigate('/')} />
-          {isAuthenticated && (
+          {isAuthenticated && !isAdmin && (
             <>
               <My_button label='Shop' handleClick={() => navigate('shop')} />
               <My_button label='Pack Inventory' handleClick={() => navigate('pack-inventory')} />
               <My_button label='Card Collection' handleClick={() => navigate('card-collection')} />
             </>
           )}
+          {isAdmin && (
+            <>
+              <My_button label='Clicker' handleClick={() => navigate('clicker')} />
+              <My_button label='Shop' handleClick={() => navigate('shop')} />
+              <My_button label='Pack Inventory' handleClick={() => navigate('pack-inventory')} />
+              <My_button label='Card Collection' handleClick={() => navigate('card-collection')} />
+            </>
+
+          )
+
+          }
           <ThemeToggle />
         </div>
       </div>
 
-      {location.pathname === '/' && isAuthenticated ? <Clicker /> : null}
+      {location.pathname === '/' && !isAdmin ? <Clicker /> : null}
+      {location.pathname === '/' && isAuthenticated && isAdmin ? (() => { navigate('/admin'); return null; })() : null}
       <Outlet />
     </div>
   )

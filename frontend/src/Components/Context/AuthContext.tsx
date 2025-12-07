@@ -8,6 +8,7 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
     const [user, setUser] = useState<User | null>(null);
     const [loading, setLoading] = useState(true);
+    const [isAdmin, setIsAdmin] = useState(false);
 
     const validateToken = async (): Promise<User | null> => {
         try {
@@ -20,6 +21,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     const login = (userData: User) => {
         setUser(userData);
+        setIsAdmin(!!userData.roles && userData.roles.includes('Admin'));
+        try { window.dispatchEvent(new CustomEvent('stat:reload')); } catch { }
     };
 
     const logout = async () => {
@@ -28,6 +31,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         } catch (error) {
             console.error('Logout error:', error);
         } finally {
+            try { localStorage.removeItem('statOverlay_v1'); } catch { }
+            try { window.dispatchEvent(new CustomEvent('stat:resetToDefaults')); } catch { }
             setUser(null);
         }
     };
@@ -37,6 +42,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             const userData = await validateToken();
             if (userData) {
                 setUser(userData);
+                setIsAdmin(!!userData.roles && userData.roles.includes('Admin'));
             }
             setLoading(false);
         };
@@ -53,6 +59,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         login,
         logout,
         isAuthenticated: !!user,
+        isAdmin,
     };
 
     return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

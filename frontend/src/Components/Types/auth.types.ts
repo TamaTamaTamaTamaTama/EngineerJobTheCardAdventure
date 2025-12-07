@@ -13,6 +13,7 @@ export interface AuthResponse {
     email: string;
     username: string;
     expiration: string;
+    roles?: string[];
 }
 
 export interface ApiError {
@@ -24,6 +25,7 @@ export interface User {
     id: string;
     email: string;
     userName: string;
+    roles?: string[];
 }
 
 export interface AuthContextType {
@@ -31,4 +33,5 @@ export interface AuthContextType {
     login: (user: User) => void;
     logout: () => void;
     isAuthenticated: boolean;
+    isAdmin: boolean;
 }

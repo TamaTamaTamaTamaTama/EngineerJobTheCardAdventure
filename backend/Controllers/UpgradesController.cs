@@ -20,9 +20,13 @@ namespace backend.Controllers
         }
 
         [HttpGet("all")]
+        [AllowAnonymous]
         public async Task<IActionResult> GetAllUpgrades()
         {
-            var upgrades = await _upgradeService.GetAllUpgradesAsync();
+            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier) ?? User.FindFirst("id");
+            string? authenticatedUserId = userIdClaim?.Value;
+
+            var upgrades = await _upgradeService.GetAllUpgradesAsync(authenticatedUserId);
             return Ok(upgrades);
         }
 

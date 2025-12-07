@@ -11,11 +11,13 @@ import AuthPage from './Components/Pages/Auth';
 import LoginPage from './Components/Pages/Login';
 import RegisterPage from './Components/Pages/Register';
 import { AuthProvider } from './Components/Context/AuthContext';
-import { ProtectedRoute } from './Components/Interactable_Components/ProtectedRoute';
+import { AdminRoute, ProtectedRoute } from './Components/Interactable_Components/SecurityRoutes';
 import Shop from './Components/Pages/Shop';
 import { PackInventory } from './Components/Pages/PackInventory';
 import CardCollection from './Components/Pages/CardCollection';
 import IndividualPack from './Components/Pages/IndividualPack';
+import Clicker from './Components/Pages/Clicker';
+import AdminPanel from './Components/Pages/AdminPanel';
 
 
 const router = createBrowserRouter([
@@ -69,6 +71,22 @@ const router = createBrowserRouter([
           <ProtectedRoute>
             <CardCollection />
           </ProtectedRoute>
+        )
+      },
+      {
+        path: '/clicker',
+        element: (
+          <ProtectedRoute>
+            <Clicker />
+          </ProtectedRoute>
+        )
+      },
+      {
+        path: '/admin',
+        element: (
+          <AdminRoute>
+            <AdminPanel />
+          </AdminRoute>
         )
       }
 

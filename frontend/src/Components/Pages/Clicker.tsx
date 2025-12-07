@@ -1,16 +1,28 @@
 import React, { useState } from 'react'
 import { useStats } from '../Context/StatContext'
 import { UpgradeShop } from './UpgradeShop'
+import { useAuth } from '../Context/AuthContext';
+import { useNavigate } from 'react-router-dom';
 
 export default function Clicker() {
     const [showShop, setShowShop] = useState(false)
     const { statState, statDisplay, overlay, incrementCoins, incrementProgress, flushLocalOverlay, secondsLeft, isProgressLocked } = useStats()
+    const auth = useAuth();
+    const navigate = useNavigate();
 
     const clickGold = () => {
+        if (!auth.isAuthenticated) {
+            navigate('/auth/register');
+            return;
+        }
         incrementCoins(statDisplay.goldPerClick ?? 1);
     }
 
     const clickProgress = () => {
+        if (!auth.isAuthenticated) {
+            navigate('/auth/register');
+            return;
+        }
         if (isProgressLocked) return;
         incrementProgress(statDisplay.progressPerClick ?? 1);
     }

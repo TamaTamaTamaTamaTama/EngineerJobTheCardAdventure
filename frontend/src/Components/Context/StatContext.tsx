@@ -23,6 +23,7 @@ type StatContextValue = {
     resetLocalOverlay: () => void;
     flushLocalOverlay: (force?: boolean) => Promise<void>;
     isProgressLocked: boolean;
+    resetToDefaults: () => void;
 };
 
 const STORAGE_KEY = 'statOverlay_v1';
@@ -49,6 +50,7 @@ const StatContext = createContext<StatContextValue>({
     resetLocalOverlay: () => { },
     flushLocalOverlay: async () => { },
     isProgressLocked: false,
+    resetToDefaults: () => { },
 });
 
 export const StatProvider: React.FC<React.PropsWithChildren<{}>> = ({ children }) => {
@@ -151,6 +153,15 @@ export const StatProvider: React.FC<React.PropsWithChildren<{}>> = ({ children }
     }, []);
 
 
+    React.useEffect(() => {
+        const handler = () => {
+            void load();
+        };
+        window.addEventListener('stat:reload', handler as EventListener);
+        return () => window.removeEventListener('stat:reload', handler as EventListener);
+    }, [load]);
+
+
     useEffect(() => {
         saveOverlayToStorage(overlay);
 
@@ -177,6 +188,24 @@ export const StatProvider: React.FC<React.PropsWithChildren<{}>> = ({ children }
         flushDeadlineRef.current = null;
         setSecondsLeft(0);
     }, []);
+
+    const resetToDefaults = useCallback(() => {
+        setOverlay(defaultOverlay);
+        try { localStorage.removeItem(STORAGE_KEY); } catch { }
+        clearFlushTimer();
+        flushDeadlineRef.current = null;
+        setSecondsLeft(0);
+        setStatState({
+            ...defaultState,
+            lastServerSync: undefined,
+        });
+    }, []);
+
+    React.useEffect(() => {
+        const handler = () => resetToDefaults();
+        window.addEventListener('stat:resetToDefaults', handler as EventListener);
+        return () => window.removeEventListener('stat:resetToDefaults', handler as EventListener);
+    }, [resetToDefaults]);
 
     const closeAwardModal = useCallback(() => {
         setAwardedPack(null);
@@ -301,7 +330,7 @@ export const StatProvider: React.FC<React.PropsWithChildren<{}>> = ({ children }
     }, [statState.currentProgress, commitProgressImmediately, isProgressLocked]);
 
     return (
-        <StatContext.Provider value={{ statState, statDisplay, overlay, secondsLeft, isLoading, reload: load, incrementCoins, incrementProgress, resetLocalOverlay, flushLocalOverlay, isProgressLocked }}>
+        <StatContext.Provider value={{ statState, statDisplay, overlay, secondsLeft, isLoading, reload: load, incrementCoins, incrementProgress, resetLocalOverlay, flushLocalOverlay, isProgressLocked, resetToDefaults }}>
             {children}
             {awardedPack && <AwardModal pack={awardedPack} onClose={closeAwardModal} />}
         </StatContext.Provider>

@@ -91,7 +91,7 @@ export function UpgradeShop() {
                                 .map((entry, idx) => {
                                     const up = entry.upgrade as any;
                                     const owned = entry.isOwned;
-                                    const affordable = (statDisplay.totalCoins ?? 0) >= (up.cost ?? 0);
+                                    const affordable = (statState.totalCoins ?? 0) >= (up.cost ?? 0);
                                     return (
                                         <div key={idx} className="upgrade-item">
                                             <div className="flex-between">
@@ -102,13 +102,12 @@ export function UpgradeShop() {
                                                 </div>
                                                 <div className="text-right">
                                                     <div className="cost">{(up.cost ?? 0).toLocaleString()} gold</div>
-                                                    <button
-                                                        className="btn-primary mt-2"
+                                                    <My_button
+                                                        label={owned ? 'Owned' : (!affordable ? 'Too expensive' : 'Buy')}
+                                                        handleClick={() => void handleUpgradeBuy(up.id)}
                                                         disabled={owned || !affordable}
-                                                        onClick={() => void handleUpgradeBuy(up.id)}
-                                                    >
-                                                        {owned ? 'Owned' : (!affordable ? 'Too expensive' : 'Buy')}
-                                                    </button>
+                                                        className="mt-2"
+                                                    />
                                                 </div>
                                             </div>
                                         </div>

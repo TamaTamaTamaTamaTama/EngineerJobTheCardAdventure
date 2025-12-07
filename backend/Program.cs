@@ -9,6 +9,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
 
+
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddDbContext<AppDbContext>(options =>
@@ -144,6 +145,59 @@ using (var scope = app.Services.CreateScope())
 {
     var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     dbContext.Database.Migrate();
+    var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
+    var userManager = scope.ServiceProvider.GetRequiredService<UserManager<User>>();
+
+    var adminRoleName = "Admin";
+    if (!roleManager.RoleExistsAsync(adminRoleName).GetAwaiter().GetResult())
+    {
+        roleManager.CreateAsync(new IdentityRole(adminRoleName)).GetAwaiter().GetResult();
+    }
+
+    var userRoleName = "User";
+    if (!roleManager.RoleExistsAsync(userRoleName).GetAwaiter().GetResult())
+    {
+        roleManager.CreateAsync(new IdentityRole(userRoleName)).GetAwaiter().GetResult();
+    }
+
+    var adminEmail = "admin@local";
+    var adminPassword = "REMOVED";
+
+    var adminUser = userManager.FindByEmailAsync(adminEmail).GetAwaiter().GetResult();
+    if (adminUser == null)
+    {
+        var newAdmin = new User
+        {
+            UserName = "Administrator",
+            Email = adminEmail,
+            EmailConfirmed = true
+        };
+
+        var createResult = userManager.CreateAsync(newAdmin, adminPassword).GetAwaiter().GetResult();
+        if (createResult.Succeeded)
+        {
+            userManager.AddToRoleAsync(newAdmin, adminRoleName).GetAwaiter().GetResult();
+        }
+    }
+
+    try
+    {
+        var missingCount = dbContext.Users
+            .Where(u => !dbContext.Set<IdentityUserRole<string>>()
+                .Any(ur => ur.UserId == u.Id && ur.RoleId == dbContext.Roles.First(r => r.Name == userRoleName).Id))
+            .Count();
+
+        if (missingCount > 0)
+        {
+            var logger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
+            logger.LogWarning("{Count} users are missing the 'User' role. Run the one-time SQL script to add them.", missingCount);
+        }
+    }
+    catch (Exception ex)
+    {
+        var logger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
+        logger.LogWarning(ex, "Could not verify missing user roles at startup.");
+    }
 }
 
 app.Run();

@@ -15,10 +15,21 @@ namespace backend.Services
             _context = context;
         }
 
-        public async Task<AllUpgradesDTO> GetAllUpgradesAsync()
+        public async Task<AllUpgradesDTO> GetAllUpgradesAsync(string? userId = null)
         {
             var upgrades = await _context.Upgrades.ToListAsync();
-            var userUpgrades = await _context.UserUpgrades.ToListAsync();
+            List<UserUpgrades> userUpgrades;
+            if (!string.IsNullOrEmpty(userId))
+            {
+                userUpgrades = await _context.UserUpgrades
+                    .Where(uu => uu.UserId == userId)
+                    .ToListAsync();
+            }
+            else
+            {
+                userUpgrades = new List<UserUpgrades>();
+            }
+
             var upgradeList = upgrades.Select(upgrade => new UpgradeEntryDTO
             {
                 Upgrade = upgrade,
