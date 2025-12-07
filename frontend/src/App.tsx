@@ -7,6 +7,7 @@ import { useAuth } from "./Components/Context/AuthContext";
 import { useFlushOnNavigate } from './Components/Context/useFlushOnNavigate';
 import { useStats } from './Components/Context/StatContext';
 import React from "react";
+import { useRef, useState, useEffect } from 'react';
 import Clicker from './Components/Pages/Clicker';
 
 export default function App() {
@@ -42,6 +43,78 @@ export default function App() {
     navigate('/');
   };
   useFlushOnNavigate();
+
+  function AdminNavDropdown({ navigate }: { navigate: (path: string) => void }) {
+    const [open, setOpen] = useState(false);
+    const ref = useRef<HTMLDivElement | null>(null);
+
+    useEffect(() => {
+      function onDoc(e: MouseEvent) {
+        if (!ref.current) return;
+        if (!ref.current.contains(e.target as Node)) setOpen(false);
+      }
+      document.addEventListener('click', onDoc);
+      return () => document.removeEventListener('click', onDoc);
+    }, []);
+
+    const handleNavigate = (path: string) => {
+      setOpen(false);
+      navigate(path);
+    };
+
+    return (
+      <div className="relative" ref={ref}>
+        <button className="px-3 py-1 rounded bg-secondary hover:bg-secondary/80" onClick={() => setOpen((v) => !v)}>
+          Admin only Navigation ▾
+        </button>
+        {open && (
+          <div className="absolute right-0 mt-2 w-56 bg-card border rounded shadow-lg z-50">
+            <button className="w-full text-left px-4 py-2 hover:bg-accent/20" onClick={() => handleNavigate('/admin/cards')}>Manage Cards</button>
+            <button className="w-full text-left px-4 py-2 hover:bg-accent/20" onClick={() => handleNavigate('/admin/create-card')}>Create Card</button>
+            <button className="w-full text-left px-4 py-2 hover:bg-accent/20" onClick={() => handleNavigate('/admin/packs')}>Manage Packs</button>
+            <button className="w-full text-left px-4 py-2 hover:bg-accent/20" onClick={() => handleNavigate('/admin/upgrades')}>Manage Upgrades</button>
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  function UserNavDropdown({ navigate }: { navigate: (path: string) => void }) {
+    const [open, setOpen] = useState(false);
+    const ref = useRef<HTMLDivElement | null>(null);
+
+    useEffect(() => {
+      function onDoc(e: MouseEvent) {
+        if (!ref.current) return;
+        if (!ref.current.contains(e.target as Node)) setOpen(false);
+      }
+      document.addEventListener('click', onDoc);
+      return () => document.removeEventListener('click', onDoc);
+    }, []);
+
+    const handleNavigate = (path: string) => {
+      setOpen(false);
+      navigate(path);
+    };
+
+    return (
+      <div className="relative" ref={ref}>
+        <button className="px-3 py-1 rounded bg-secondary hover:bg-secondary/80" onClick={() => setOpen((v) => !v)}>
+          Menu ▾
+        </button>
+        {open && (
+          <div className="absolute right-0 mt-2 w-56 bg-card border rounded shadow-lg z-50">
+            <button className="w-full text-left px-4 py-2 hover:bg-accent/20" onClick={() => handleNavigate('/')}>Home</button>
+            <button className="w-full text-left px-4 py-2 hover:bg-accent/20" onClick={() => handleNavigate('/clicker')}>Clicker</button>
+            <button className="w-full text-left px-4 py-2 hover:bg-accent/20" onClick={() => handleNavigate('/shop')}>Shop</button>
+            <button className="w-full text-left px-4 py-2 hover:bg-accent/20" onClick={() => handleNavigate('/pack-inventory')}>Pack Inventory</button>
+            <button className="w-full text-left px-4 py-2 hover:bg-accent/20" onClick={() => handleNavigate('/card-collection')}>Card Collection</button>
+          </div>
+        )}
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-background text-foreground">
       <div className="flex items-center justify-between p-10">
@@ -67,28 +140,25 @@ export default function App() {
         </div>
 
         <div className="flex items-center gap-6">
-          <My_button label='Home' handleClick={() => navigate('/')} />
-          {isAuthenticated && !isAdmin && (
-            <>
-              <My_button label='Shop' handleClick={() => navigate('shop')} />
-              <My_button label='Pack Inventory' handleClick={() => navigate('pack-inventory')} />
-              <My_button label='Card Collection' handleClick={() => navigate('card-collection')} />
-            </>
+          <My_button label="Home" handleClick={() => navigate('/')} />
+          {isAuthenticated ? (
+            isAdmin ? (
+              <>
+                <AdminNavDropdown navigate={navigate} />
+                <UserNavDropdown navigate={navigate} />
+              </>
+            ) : (
+              <UserNavDropdown navigate={navigate} />
+            )
+          ) : (
+            null
           )}
-          {isAdmin && (
-            <>
-              <My_button label='Clicker' handleClick={() => navigate('clicker')} />
-              <My_button label='Shop' handleClick={() => navigate('shop')} />
-              <My_button label='Pack Inventory' handleClick={() => navigate('pack-inventory')} />
-              <My_button label='Card Collection' handleClick={() => navigate('card-collection')} />
-            </>
-
-          )
-
-          }
           <ThemeToggle />
         </div>
+
       </div>
+
+
 
       {location.pathname === '/' && !isAdmin ? <Clicker /> : null}
       {location.pathname === '/' && isAuthenticated && isAdmin ? (() => { navigate('/admin'); return null; })() : null}

@@ -58,4 +58,27 @@ export const AdminRoute = ({ children }: ProtectedRouteProps) => {
     }
 
     return <>{children}</>;
+
+}
+
+
+export const LoginRelatedRoute = ({ children }: ProtectedRouteProps) => {
+    const { isAuthenticated } = useAuth();
+    const navigate = useNavigate();
+
+    useEffect(() => {
+        if (isAuthenticated) {
+            navigate('/');
+        }
+    }, [isAuthenticated, navigate]);
+
+    if (!isAuthenticated) {
+        return (
+            <div className="flex items-center justify-center min-h-screen">
+                <p>You are already logged in, no need to be here...</p>
+            </div>
+        );
+    }
+
+    return <>{children}</>;
 };
