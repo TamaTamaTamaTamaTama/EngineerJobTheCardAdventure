@@ -18,6 +18,8 @@ import CardCollection from './Components/Pages/CardCollection';
 import IndividualPack from './Components/Pages/IndividualPack';
 import Clicker from './Components/Pages/Clicker';
 import AdminPanel from './Components/Pages/AdminPanel';
+import AdminCards from './Components/Pages/AdminCards';
+import AdminCreateCards from './Components/Pages/AdminCreateCards';
 
 
 const router = createBrowserRouter([
@@ -86,6 +88,23 @@ const router = createBrowserRouter([
         element: (
           <AdminRoute>
             <AdminPanel />
+          </AdminRoute>
+        )
+      },
+      {
+        path: '/admin/cards',
+        element: (
+          <AdminRoute>
+            <AdminCards />
+          </AdminRoute>
+        )
+      }
+      ,
+      {
+        path: '/admin/create-card',
+        element: (
+          <AdminRoute>
+            <AdminCreateCards />
           </AdminRoute>
         )
       }

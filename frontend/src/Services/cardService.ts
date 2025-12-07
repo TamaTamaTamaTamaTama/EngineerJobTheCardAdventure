@@ -44,6 +44,48 @@ export class CardService {
         return rarities;
     }
 
+    async createCard(payload: any): Promise<Card> {
+        const xsrf = getCookie('XSRF-TOKEN');
+        const response = await fetch(`${this.baseUrl}`, {
+            method: 'POST',
+            credentials: 'include',
+            headers: {
+                'Content-Type': 'application/json',
+                ...(xsrf ? { 'X-XSRF-TOKEN': xsrf } : {})
+            },
+            body: JSON.stringify(payload)
+        });
+        if (!response.ok) throw new Error('Failed to create card');
+        return await response.json();
+    }
+
+    async updateCard(id: number, payload: any): Promise<Card> {
+        const xsrf = getCookie('XSRF-TOKEN');
+        const response = await fetch(`${this.baseUrl}/${id}`, {
+            method: 'PUT',
+            credentials: 'include',
+            headers: {
+                'Content-Type': 'application/json',
+                ...(xsrf ? { 'X-XSRF-TOKEN': xsrf } : {})
+            },
+            body: JSON.stringify(payload)
+        });
+        if (!response.ok) throw new Error('Failed to update card');
+        return await response.json();
+    }
+
+    async deleteCard(id: number): Promise<void> {
+        const xsrf = getCookie('XSRF-TOKEN');
+        const response = await fetch(`${this.baseUrl}/${id}`, {
+            method: 'DELETE',
+            credentials: 'include',
+            headers: {
+                ...(xsrf ? { 'X-XSRF-TOKEN': xsrf } : {})
+            }
+        });
+        if (!response.ok) throw new Error('Failed to delete card');
+    }
+
     async fetchCards(query: {
         tribeId?: number | null;
         rarityId?: number | null;
@@ -101,6 +143,22 @@ export class CardService {
         });
         if (!response.ok) throw new Error('Craft failed');
         return response.json();
+    }
+
+    async uploadCardImage(id: number, file: File): Promise<{ imagePath: string }> {
+        const xsrf = getCookie('XSRF-TOKEN');
+        const fd = new FormData();
+        fd.append('file', file);
+        const response = await fetch(`${this.baseUrl}/${id}/image`, {
+            method: 'POST',
+            credentials: 'include',
+            headers: {
+                ...(xsrf ? { 'X-XSRF-TOKEN': xsrf } : {})
+            },
+            body: fd
+        });
+        if (!response.ok) throw new Error('Failed to upload image');
+        return await response.json();
     }
 
     async disenchantCardDust(cardId: number, quantity: number): Promise<any> {

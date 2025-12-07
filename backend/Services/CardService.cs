@@ -183,6 +183,101 @@ namespace backend.Services
                 .ToListAsync();
         }
 
+        public async Task<Card?> GetCardByIdAsync(int id)
+        {
+            return await _context.Cards
+                .Include(c => c.Rarity)
+                .Include(c => c.Tribe)
+                .FirstOrDefaultAsync(c => c.Id == id);
+        }
+
+        public async Task<Card> CreateCardAsync(DTOs.CardCreateDto dto)
+        {
+            var card = new Card
+            {
+                Name = dto.Name?.Trim() ?? string.Empty,
+                Description = dto.Description ?? string.Empty,
+                FlavorText = dto.FlavorText ?? string.Empty,
+                TribeId = dto.TribeId,
+                RarityId = dto.RarityId ?? 0,
+                Attack = dto.Attack ?? 0,
+                Health = dto.Health ?? 0,
+                ManaCost = dto.ManaCost ?? 0,
+                CardPackId = dto.CardPackId ?? 0
+            };
+
+            _context.Cards.Add(card);
+            await _context.SaveChangesAsync();
+
+            if (dto.CardPackId.HasValue)
+            {
+                var pack = await _context.CardPacks.AsNoTracking().FirstOrDefaultAsync(p => p.Id == dto.CardPackId.Value);
+                if (pack != null)
+                {
+                    var baseName = (pack.NormalizedName ?? "card").Trim();
+
+                    var existing = await _context.Cards
+                        .Where(c => c.CardPackId == pack.Id && !string.IsNullOrEmpty(c.ImagePath) && (c.ImagePath.StartsWith(baseName + "-") || c.ImagePath.StartsWith(baseName)))
+                        .Select(c => c.ImagePath)
+                        .ToListAsync();
+
+                    int maxIndex = 0;
+                    foreach (var ip in existing)
+                    {
+                        var nameOnly = Path.GetFileNameWithoutExtension(ip ?? string.Empty) ?? string.Empty;
+                        if (nameOnly.StartsWith(baseName + "-"))
+                        {
+                            var suffix = nameOnly.Substring((baseName + "-").Length);
+                            if (int.TryParse(suffix, out var n))
+                            {
+                                if (n > maxIndex) maxIndex = n;
+                            }
+                        }
+                    }
+
+                    var next = maxIndex + 1;
+                    var imageFileName = $"{baseName}-{next}";
+                    card.ImagePath = imageFileName;
+                    _context.Cards.Update(card);
+                    await _context.SaveChangesAsync();
+                }
+            }
+
+            return card;
+        }
+
+        public async Task<Card?> UpdateCardAsync(int id, DTOs.CardUpdateDto dto)
+        {
+            var card = await _context.Cards.FirstOrDefaultAsync(c => c.Id == id);
+            if (card == null) return null;
+
+            if (dto.Name != null) card.Name = dto.Name.Trim();
+            if (dto.Description != null) card.Description = dto.Description;
+            if (dto.FlavorText != null) card.FlavorText = dto.FlavorText;
+            if (dto.TribeId.HasValue) card.TribeId = dto.TribeId.Value;
+            if (dto.RarityId.HasValue) card.RarityId = dto.RarityId.Value;
+            if (dto.Attack.HasValue) card.Attack = dto.Attack.Value;
+            if (dto.Health.HasValue) card.Health = dto.Health.Value;
+            if (dto.ManaCost.HasValue) card.ManaCost = dto.ManaCost.Value;
+            if (dto.ImagePath != null) card.ImagePath = dto.ImagePath;
+            if (dto.CardPackId.HasValue) card.CardPackId = dto.CardPackId.Value;
+
+            _context.Cards.Update(card);
+            await _context.SaveChangesAsync();
+
+            return card;
+        }
+
+        public async Task<bool> DeleteCardAsync(int id)
+        {
+            var card = await _context.Cards.FirstOrDefaultAsync(c => c.Id == id);
+            if (card == null) return false;
+
+            _context.Cards.Remove(card);
+            await _context.SaveChangesAsync();
+            return true;
+        }
+
         public async Task<List<Tribe>> GetAllTribesAsync()
         {
             return await _context.Tribes

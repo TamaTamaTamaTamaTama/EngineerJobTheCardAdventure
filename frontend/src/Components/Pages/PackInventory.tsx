@@ -113,6 +113,7 @@ export function PackInventory() {
                                         <PackImage
                                             path={pack.imagePath ?? (pack as any).ImagePath ?? 'placeholder.jpg'}
                                             alt={pack.name}
+                                            fit="contain"
                                             className="abs-img"
                                         />
                                     </div>

@@ -1,4 +1,6 @@
+import React from "react";
 import { Card } from "../Types/card.types";
+import ImagePathBuilder from "./ImagePathBuilder";
 
 type CardProps = {
     card: Card;
@@ -6,17 +8,14 @@ type CardProps = {
     quantity?: number;
     className?: string;
     isLarge?: boolean;
+    customImage?: React.ReactNode;
 };
 
-const getImagePath = ({ imagePath }: { imagePath: string }) => {
-    const fallback = "http://localhost:5000/Images/CardsSplashArt/placeholder.jpg";
-    if (!imagePath || imagePath.trim() === "") return fallback;
-    return `http://localhost:5000/Images/CardsSplashArt/${imagePath}`;
-};
 
 const getRarityGradient = (rarityId: number, quantity?: number): string => {
     if (quantity === 0) return "from-gray-700 to-gray-900";
     switch (rarityId) {
+        case 0: return "from-black to-black";
         case 1: return "from-gray-700 to-gray-900";
         case 2: return "from-green-700 to-gray-900";
         case 3: return "from-purple-700 to-gray-900";
@@ -30,6 +29,8 @@ export const CardVisual = (props: CardProps) => {
     const handleClick = (event: React.MouseEvent<HTMLDivElement>) => {
         if (props.handleClick) props.handleClick(event);
     };
+
+
 
     const isOwned = props.quantity !== undefined && props.quantity > 0;
 
@@ -51,18 +52,21 @@ export const CardVisual = (props: CardProps) => {
                 </div>
             </div>
 
-            <div className="w-full rounded-md overflow-hidden z-20 mt-10" style={{ aspectRatio: '1024/572' }}>
-                <img
-                    src={getImagePath({ imagePath: props.card.imagePath })}
-                    alt={props.card.name}
-                    className={`w-full h-full ${props.isLarge ? 'object-contain' : 'object-cover'} object-center`}
-                    onError={(e) => {
-                        e.currentTarget.src = "http://localhost:5000/Images/CardsSplashArt/placeholder.jpg";
-                    }}
-                />
+            <div className="w-full rounded-md overflow-hidden z-20 mt-10" style={{ aspectRatio: '1024/572', position: 'relative' }}>
+                {props.customImage ? (
+                    props.customImage
+                ) : (
+                    <ImagePathBuilder
+                        path={props.card.imagePath}
+                        alt={props.card.name}
+                        fit={props.isLarge ? 'fill' : 'cover'}
+                        className={`w-full h-full object-center`}
+                    />
+                )}
             </div>
 
             <div className={`mt-2 text-white font-semibold ${props.isLarge ? 'text-base' : 'text-sm'} z-20`}>
+                {props.card.rarityId === 0 && <span className="text-gray-200">No rarity</span>}
                 {props.card.rarityId === 1 && <span className="text-gray-200">Common</span>}
                 {props.card.rarityId === 2 && <span className="text-green-200">Rare</span>}
                 {props.card.rarityId === 3 && <span className="text-purple-200">Epic</span>}

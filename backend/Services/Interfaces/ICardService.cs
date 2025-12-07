@@ -6,6 +6,10 @@ namespace backend.Services.Interfaces
     public interface ICardService
     {
         Task<List<Card>> GetAllCardsAsync();
+        Task<Card?> GetCardByIdAsync(int id);
+        Task<Card> CreateCardAsync(CardCreateDto dto);
+        Task<Card?> UpdateCardAsync(int id, CardUpdateDto dto);
+        Task<bool> DeleteCardAsync(int id);
         Task<PagedResult<Card>> GetCardsAsync(CardQueryParameters queryParameters);
         Task<List<OwnedCardDTO>> GetAllCardsOwned(string userId);
         Task<List<Card>> GetCardsByTribeAsync(int tribeId);

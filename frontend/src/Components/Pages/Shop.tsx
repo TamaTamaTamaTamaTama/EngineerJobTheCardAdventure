@@ -181,7 +181,7 @@ export default function Shop() {
                         <div key={pack.id} className="pack-card">
                             <div className="mb-2">
                                 <a href={pack.imagePath ?? (pack as any).ImagePath ?? '/Images/CardPackCovers/placeholder.jpg'} target="_blank" rel="noopener noreferrer">
-                                    <PackImage path={pack.imagePath ?? (pack as any).ImagePath ?? 'placeholder.jpg'} alt={pack.name} className={imgClass} />
+                                    <PackImage path={pack.imagePath ?? (pack as any).ImagePath ?? 'placeholder.jpg'} alt={pack.name} fit="contain" className={imgClass} />
                                 </a>
                             </div>
                             <div>
