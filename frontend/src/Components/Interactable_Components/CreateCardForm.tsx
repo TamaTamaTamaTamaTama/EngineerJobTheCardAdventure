@@ -2,8 +2,8 @@ import React, { useState, useEffect, useRef } from 'react';
 import { cardServiceInstance } from '../../Services/cardService';
 import { cardPackServiceInstance } from '../../Services/cardPackService';
 import { Rarity, Tribe, Card } from '../Types/card.types';
-import { My_button } from '../Interactable_Components/Button';
-import { CardVisual } from '../Interactable_Components/Card';
+import { My_button } from './Button';
+import { CardVisual } from './Card';
 
 export type CreateCardFormProps = {
     onCreated?: (created: any) => void;

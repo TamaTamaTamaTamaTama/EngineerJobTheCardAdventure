@@ -119,6 +119,25 @@ namespace backend.Services
             };
         }
 
+        public async Task<StatTotalsDto?> GrantAdminCurrencyAsync(string userId, long goldAmount, long premiumAmount)
+        {
+            try
+            {
+                await _context.Users
+                    .Where(u => u.Id == userId)
+                    .ExecuteUpdateAsync(u => u
+                        .SetProperty(x => x.TotalCoins, x => x.TotalCoins + goldAmount)
+                        .SetProperty(x => x.PremiumCurrency, x => x.PremiumCurrency + premiumAmount)
+                    );
+
+                return await GetStatTotalsAsync(userId);
+            }
+            catch (Exception)
+            {
+                return null;
+            }
+        }
+
         public async Task<OverlayCommitResponseDto?> CommitOverlayAsync(string userId, OverlayCommitDto dto)
         {
             if (dto == null)

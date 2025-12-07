@@ -38,6 +38,9 @@ namespace backend.Data
                entity.Property(e => e.ImagePath)
                    .HasDefaultValue("placeholderCard.jpg");
            });
+            modelBuilder.Entity<Card>()
+                .HasIndex(c => c.ImagePath)
+                .IsUnique();
             
             modelBuilder.Entity<CardPack>(entity =>
            {

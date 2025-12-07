@@ -6,6 +6,9 @@ namespace backend.Services.Interfaces
     {
         Task<List<CardPack>> GetAllCardPacksAsync();
         Task<CardPack?> GetCardPackByIdAsync(int id);
+        Task<bool> AddCardToPackAsync(int packId, int cardId);
+        Task<bool> RemoveCardFromPackAsync(int packId, int cardId);
+        Task<PackRarityProbabilities?> UpsertPackProbabilitiesAsync(int packId, PackRarityProbabilities probs);
         Task<CardPack> CreateCardPackAsync(CardPack cardPack);
         Task<bool> DeleteCardPackAsync(int id);
         Task<CardPack?> UpdateCardPackAsync(int id, CardPack cardPack);

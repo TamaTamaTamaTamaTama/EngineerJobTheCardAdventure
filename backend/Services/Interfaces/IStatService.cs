@@ -8,5 +8,6 @@ namespace backend.Services.Interfaces
         Task<StatProgressResponse> GetRandomProgressAsync(string userId);
         Task<OverlayCommitResponseDto?> CommitOverlayAsync(string userId, OverlayCommitDto dto);
         Task<StatTotalsDto?> GetStatTotalsAsync(string userId);
+        Task<StatTotalsDto?> GrantAdminCurrencyAsync(string userId, long goldAmount, long premiumAmount);
     }
 }

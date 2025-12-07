@@ -71,6 +71,56 @@ class UpgradeService {
         };
     }
 
+    async createUpgrade(payload: { name: string; description?: string; update: "Gold" | "Progress"; impact: number; cost: number; }) {
+        const url = `${this.baseUrl}`;
+        const xsrf = getCookie('XSRF-TOKEN');
+        const res = await fetch(url, {
+            method: 'POST',
+            credentials: 'include',
+            headers: { 'Content-Type': 'application/json', ...(xsrf ? { 'X-XSRF-TOKEN': xsrf } : {}) },
+            body: JSON.stringify(payload)
+        });
+
+        if (!res.ok) {
+            const text = await res.text().catch(() => '');
+            throw new Error(text || 'Create upgrade failed');
+        }
+
+        return await res.json();
+    }
+
+    async updateUpgrade(id: number, payload: { name: string; description?: string; update: "Gold" | "Progress"; impact: number; cost: number; }) {
+        const url = `${this.baseUrl}/${id}`;
+        const xsrf = getCookie('XSRF-TOKEN');
+        const res = await fetch(url, {
+            method: 'PUT',
+            credentials: 'include',
+            headers: { 'Content-Type': 'application/json', ...(xsrf ? { 'X-XSRF-TOKEN': xsrf } : {}) },
+            body: JSON.stringify(payload)
+        });
+
+        if (!res.ok) {
+            const text = await res.text().catch(() => '');
+            throw new Error(text || 'Update upgrade failed');
+        }
+
+        return await res.json();
+    }
+
+    async deleteUpgrade(id: number) {
+        const url = `${this.baseUrl}/${id}`;
+        const xsrf = getCookie('XSRF-TOKEN');
+        const res = await fetch(url, {
+            method: 'DELETE',
+            credentials: 'include',
+            headers: { ...(xsrf ? { 'X-XSRF-TOKEN': xsrf } : {}) }
+        });
+
+        if (res.status === 204) return true;
+        const text = await res.text().catch(() => '');
+        throw new Error(text || 'Delete failed');
+    }
+
         
     }
 

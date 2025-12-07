@@ -20,6 +20,8 @@ import Clicker from './Components/Pages/Clicker';
 import AdminPanel from './Components/Pages/AdminPanel';
 import AdminCards from './Components/Pages/AdminCards';
 import AdminCreateCards from './Components/Pages/AdminCreateCards';
+import AdminPacks from './Components/Pages/AdminPacks';
+import AdminUpgrades from './Components/Pages/AdminUpgrades';
 
 
 const router = createBrowserRouter([
@@ -96,6 +98,24 @@ const router = createBrowserRouter([
         element: (
           <AdminRoute>
             <AdminCards />
+          </AdminRoute>
+        )
+      }
+      ,
+      {
+        path: '/admin/packs',
+        element: (
+          <AdminRoute>
+            <AdminPacks />
+          </AdminRoute>
+        )
+      }
+      ,
+      {
+        path: '/admin/upgrades',
+        element: (
+          <AdminRoute>
+            <AdminUpgrades />
           </AdminRoute>
         )
       }

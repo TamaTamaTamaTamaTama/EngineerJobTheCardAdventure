@@ -34,7 +34,6 @@ namespace backend.Models
     public enum UpgradeType
     {
         Gold,
-        Progress,
-        Unlock
+        Progress
     }
 }

@@ -1,4 +1,5 @@
 using System;
+using System.Data;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -112,24 +113,98 @@ namespace backend.Services
             existingCardPack.IsAvailable = cardPack.IsAvailable;
 
             existingCardPack.ImagePath = cardPack.ImagePath;
+            existingCardPack.PityTimerThresholdCommon = cardPack.PityTimerThresholdCommon;
+            existingCardPack.PityTimerThresholdRare = cardPack.PityTimerThresholdRare;
+            existingCardPack.PityTimerThresholdEpic = cardPack.PityTimerThresholdEpic;
+            existingCardPack.PityTimerThresholdLegendary = cardPack.PityTimerThresholdLegendary;
+            existingCardPack.PityTimerThresholdExalted = cardPack.PityTimerThresholdExalted;
 
             await _context.SaveChangesAsync();
             return existingCardPack;
+        }
+
+        public async Task<bool> AddCardToPackAsync(int packId, int cardId)
+        {
+            var card = await _context.Cards.FindAsync(cardId);
+            var pack = await _context.CardPacks.FindAsync(packId);
+            if (card == null || pack == null) return false;
+
+            card.CardPackId = packId;
+            _context.Cards.Update(card);
+            await _context.SaveChangesAsync();
+            return true;
+        }
+
+        public async Task<bool> RemoveCardFromPackAsync(int packId, int cardId)
+        {
+            var card = await _context.Cards.FindAsync(cardId);
+            if (card == null) return false;
+            if (card.CardPackId != packId) return false;
+
+            try
+            {
+                card.CardPackId = 0;
+                _context.Cards.Update(card);
+                await _context.SaveChangesAsync();
+                return true;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        public async Task<PackRarityProbabilities?> UpsertPackProbabilitiesAsync(int packId, PackRarityProbabilities probs)
+        {
+            var pack = await _context.CardPacks.FindAsync(packId);
+            if (pack == null) return null;
+
+            var existing = await _context.PackRarityProbabilities.FirstOrDefaultAsync(p => p.CardPackId == packId);
+            if (existing == null)
+            {
+                probs.CardPackId = packId;
+                _context.PackRarityProbabilities.Add(probs);
+                await _context.SaveChangesAsync();
+                return probs;
+            }
+
+            existing.CommonPercentage = probs.CommonPercentage;
+            existing.RarePercentage = probs.RarePercentage;
+            existing.EpicPercentage = probs.EpicPercentage;
+            existing.LegendaryPercentage = probs.LegendaryPercentage;
+            existing.ExaltedPercentage = probs.ExaltedPercentage;
+
+            await _context.SaveChangesAsync();
+            return existing;
         }
         
         public async Task<OpenedCardPackDTO> OpenPackAsync(string userId, int packId)
         {
      
-            await using var transaction = await _context.Database.BeginTransactionAsync();
+            await using var transaction = await _context.Database.BeginTransactionAsync(IsolationLevel.Serializable);
             try
             {
                 var pack = await _context.CardPacks.FindAsync(packId);
                 if (pack == null) throw new Exception("Pack not found");
 
+              
                 var inventory = await _context.UserInventories
                     .FirstOrDefaultAsync(i => i.UserId == userId && i.CardPackId == packId);
                 if (inventory == null || inventory.Quantity <= 0)
                     throw new Exception("Not enough packs to open");
+
+                    var rows = await _context.UserInventories
+                        .Where(i => i.UserId == userId && i.CardPackId == packId && i.Quantity > 0)
+                        .ExecuteUpdateAsync(s => s.SetProperty(ui => ui.Quantity, ui => ui.Quantity - 1));
+
+                    if (rows == 0)
+                    {
+                        throw new Exception("Not enough packs to open");
+                    }
+
+       
+                inventory = await _context.UserInventories
+                    .FirstOrDefaultAsync(i => i.UserId == userId && i.CardPackId == packId);
 
                 var probs = await _context.PackRarityProbabilities
                     .Where(p => p.CardPackId == packId)

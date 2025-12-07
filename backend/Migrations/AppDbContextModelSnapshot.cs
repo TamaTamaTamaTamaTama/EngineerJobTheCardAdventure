@@ -205,6 +205,9 @@ namespace backend.Migrations
 
                     b.HasIndex("CardPackId");
 
+                    b.HasIndex("ImagePath")
+                        .IsUnique();
+
                     b.HasIndex("RarityId");
 
                     b.HasIndex("TribeId");

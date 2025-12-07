@@ -48,6 +48,25 @@ export class StatService {
             throw e;
         }
     }
+
+    async grantAdminCurrency() {
+        try {
+            const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+            const xsrf = getCookie('XSRF-TOKEN');
+            if (xsrf) headers['X-XSRF-TOKEN'] = xsrf;
+
+            const res = await fetch(`${this.baseUrl}/admin/grant-self`, {
+                method: 'POST',
+                credentials: 'include',
+                headers,
+            });
+
+            if (!res.ok) throw new Error(`Grant failed: ${res.status}`);
+            return await res.json();
+        } catch (e) {
+            throw e;
+        }
+    }
 }
 
 export const statServiceInstance = new StatService();

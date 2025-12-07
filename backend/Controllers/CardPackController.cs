@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using backend.Models;
 using backend.Services.Interfaces;
 
@@ -145,6 +146,7 @@ namespace backend.Controllers
         }
 
         [HttpPost]
+        [Authorize(Roles = "Admin")]
         public async Task<ActionResult<CardPack>> CreateCardPack(CardPack cardPack)
         {
             var created = await _cardPackService.CreateCardPackAsync(cardPack);
@@ -155,6 +157,7 @@ namespace backend.Controllers
 
 
         [HttpDelete("{id:int}")]
+        [Authorize(Roles = "Admin")]
         public async Task<ActionResult> DeleteCardPack(int id)
         {
             var result = await _cardPackService.DeleteCardPackAsync(id);
@@ -163,6 +166,7 @@ namespace backend.Controllers
         }
 
         [HttpPut("{id:int}")]
+        [Authorize(Roles = "Admin")]
         public async Task<ActionResult<CardPack>> UpdateCardPack(int id, CardPack cardPack)
         {
             var updated = await _cardPackService.UpdateCardPackAsync(id, cardPack);
@@ -172,6 +176,33 @@ namespace backend.Controllers
             }
             updated.ImagePath = NormalizeImagePath(updated.ImagePath);
             return Ok(updated);
+        }
+
+        [HttpPost("{packId:int}/cards/{cardId:int}")]
+        [Authorize(Roles = "Admin")]
+        public async Task<ActionResult> AddCardToPack(int packId, int cardId)
+        {
+            var ok = await _cardPackService.AddCardToPackAsync(packId, cardId);
+            if (!ok) return NotFound();
+            return NoContent();
+        }
+
+        [HttpDelete("{packId:int}/cards/{cardId:int}")]
+        [Authorize(Roles = "Admin")]
+        public async Task<ActionResult> RemoveCardFromPack(int packId, int cardId)
+        {
+            var ok = await _cardPackService.RemoveCardFromPackAsync(packId, cardId);
+            if (!ok) return NotFound();
+            return NoContent();
+        }
+
+        [HttpPut("{packId:int}/probabilities")]
+        [Authorize(Roles = "Admin")]
+        public async Task<ActionResult<PackRarityProbabilities>> UpsertProbabilities(int packId, PackRarityProbabilities probs)
+        {
+            var res = await _cardPackService.UpsertPackProbabilitiesAsync(packId, probs);
+            if (res == null) return NotFound();
+            return Ok(res);
         }
 
 

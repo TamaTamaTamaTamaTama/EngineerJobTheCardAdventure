@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "../Context/AuthContext";
+import { useNavigate } from 'react-router-dom';
 import { useStats } from "../Context/StatContext";
 import { upgradeServiceInstance } from "../../Services/upgradeService";
 import { AllUpgrades } from "../Types/upgrade.types";
@@ -23,9 +24,11 @@ export function UpgradeShop() {
         fetchUpgrades();
     }, []);
 
+    const navigate = useNavigate();
+
     const handleUpgradeBuy = async (upgradeId: number) => {
         if (!auth.isAuthenticated) {
-            alert('Please log in to purchase upgrades');
+            navigate('/auth/register');
             return;
         }
 
@@ -77,8 +80,8 @@ export function UpgradeShop() {
                     <p className="mb-2">Total coins: <strong>{statState.totalCoins.toLocaleString()}</strong>{overlay.pendingCoins > 0 && (<span> + {overlay.pendingCoins.toLocaleString()} (pending)</span>)}</p>
                 </div>
 
-                <div className="grid-3">
-                    {["Gold", "Progress", "Unlock"].map((type) => (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {["Gold", "Progress"].map((type) => (
                         <div key={type} className="panel">
                             <h2 className="panel-title">{type} Upgrades</h2>
                             {upgradeList?.upgrades?.filter(u => (u.upgrade as any).update === type).length === 0 && (
@@ -98,7 +101,6 @@ export function UpgradeShop() {
                                                 <div>
                                                     <div className="font-medium">{up.name} {owned && <span className="text-sm text-green-400">(Owned)</span>}</div>
                                                     <div className="muted-desc">{up.description}</div>
-                                                    <div className="impact">Impact: {up.impact}</div>
                                                 </div>
                                                 <div className="text-right">
                                                     <div className="cost">{(up.cost ?? 0).toLocaleString()} gold</div>

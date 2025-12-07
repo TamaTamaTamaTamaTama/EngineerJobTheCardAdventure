@@ -216,27 +216,8 @@ namespace backend.Services
                 {
                     var baseName = (pack.NormalizedName ?? "card").Trim();
 
-                    var existing = await _context.Cards
-                        .Where(c => c.CardPackId == pack.Id && !string.IsNullOrEmpty(c.ImagePath) && (c.ImagePath.StartsWith(baseName + "-") || c.ImagePath.StartsWith(baseName)))
-                        .Select(c => c.ImagePath)
-                        .ToListAsync();
-
-                    int maxIndex = 0;
-                    foreach (var ip in existing)
-                    {
-                        var nameOnly = Path.GetFileNameWithoutExtension(ip ?? string.Empty) ?? string.Empty;
-                        if (nameOnly.StartsWith(baseName + "-"))
-                        {
-                            var suffix = nameOnly.Substring((baseName + "-").Length);
-                            if (int.TryParse(suffix, out var n))
-                            {
-                                if (n > maxIndex) maxIndex = n;
-                            }
-                        }
-                    }
-
-                    var next = maxIndex + 1;
-                    var imageFileName = $"{baseName}-{next}";
+                 
+                    var imageFileName = $"{baseName}-{card.Id}";
                     card.ImagePath = imageFileName;
                     _context.Cards.Update(card);
                     await _context.SaveChangesAsync();

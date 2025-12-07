@@ -65,5 +65,29 @@ namespace backend.Controllers
 
             return Ok(result);
         }
+
+        [HttpPost("admin/grant-self")]
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> GrantAdminSelf()
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrEmpty(userId))
+            {
+                _logger.LogWarning("GrantAdminSelf: UserId claim missing");
+                return Unauthorized(new { error = "User not found" });
+            }
+
+            const long goldAmount = 100_000;
+            const long premiumAmount = 100_000;
+
+            var totals = await _statService.GrantAdminCurrencyAsync(userId, goldAmount, premiumAmount);
+            if (totals == null)
+            {
+                _logger.LogError("GrantAdminSelf: grant failed for user {UserId}", userId);
+                return StatusCode(500, new { error = "Grant failed" });
+            }
+
+            return Ok(totals);
+        }
     }
 }

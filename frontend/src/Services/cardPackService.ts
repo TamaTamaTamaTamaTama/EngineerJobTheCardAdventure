@@ -19,6 +19,18 @@ export class CardPackService {
         return await response.json();
     }
 
+    async getAllPacks(): Promise<CardPack[]> {
+        const response = await fetch(`${this.baseUrl}`, {
+            method: "GET",
+            credentials: "include",
+        });
+        if (!response.ok) {
+            const errorText = await response.text();
+            throw new Error(errorText || "Failed to fetch card packs");
+        }
+        return await response.json();
+    }
+
     async getPackWithPool(packId: number): Promise<CardPackWithPool> {
         const response = await fetch(`${this.baseUrl}/with-pool/${packId}`, {
             method: "GET",
@@ -87,6 +99,87 @@ export class CardPackService {
         }
 
         return await response.json();
+    }
+
+    async createPack(payload: Partial<CardPack>): Promise<CardPack> {
+        const xsrf = getCookie('XSRF-TOKEN');
+        const resp = await fetch(`${this.baseUrl}`, {
+            method: 'POST',
+            credentials: 'include',
+            headers: {
+                'Content-Type': 'application/json',
+                ...(xsrf ? { 'X-XSRF-TOKEN': xsrf } : {})
+            },
+            body: JSON.stringify(payload)
+        });
+        if (!resp.ok) throw new Error('Failed to create pack');
+        return await resp.json();
+    }
+
+    async updatePack(id: number, payload: Partial<CardPack>): Promise<CardPack> {
+        const xsrf = getCookie('XSRF-TOKEN');
+        const resp = await fetch(`${this.baseUrl}/${id}`, {
+            method: 'PUT',
+            credentials: 'include',
+            headers: {
+                'Content-Type': 'application/json',
+                ...(xsrf ? { 'X-XSRF-TOKEN': xsrf } : {})
+            },
+            body: JSON.stringify(payload)
+        });
+        if (!resp.ok) throw new Error('Failed to update pack');
+        return await resp.json();
+    }
+
+    async deletePack(id: number): Promise<void> {
+        const xsrf = getCookie('XSRF-TOKEN');
+        const resp = await fetch(`${this.baseUrl}/${id}`, {
+            method: 'DELETE',
+            credentials: 'include',
+            headers: {
+                ...(xsrf ? { 'X-XSRF-TOKEN': xsrf } : {})
+            }
+        });
+        if (!resp.ok) throw new Error('Failed to delete pack');
+    }
+
+    async addCardToPack(packId: number, cardId: number): Promise<void> {
+        const xsrf = getCookie('XSRF-TOKEN');
+        const resp = await fetch(`${this.baseUrl}/${packId}/cards/${cardId}`, {
+            method: 'POST',
+            credentials: 'include',
+            headers: {
+                ...(xsrf ? { 'X-XSRF-TOKEN': xsrf } : {})
+            }
+        });
+        if (!resp.ok) throw new Error('Failed to add card to pack');
+    }
+
+    async removeCardFromPack(packId: number, cardId: number): Promise<void> {
+        const xsrf = getCookie('XSRF-TOKEN');
+        const resp = await fetch(`${this.baseUrl}/${packId}/cards/${cardId}`, {
+            method: 'DELETE',
+            credentials: 'include',
+            headers: {
+                ...(xsrf ? { 'X-XSRF-TOKEN': xsrf } : {})
+            }
+        });
+        if (!resp.ok) throw new Error('Failed to remove card from pack');
+    }
+
+    async upsertProbabilities(packId: number, probs: any): Promise<any> {
+        const xsrf = getCookie('XSRF-TOKEN');
+        const resp = await fetch(`${this.baseUrl}/${packId}/probabilities`, {
+            method: 'PUT',
+            credentials: 'include',
+            headers: {
+                'Content-Type': 'application/json',
+                ...(xsrf ? { 'X-XSRF-TOKEN': xsrf } : {})
+            },
+            body: JSON.stringify(probs)
+        });
+        if (!resp.ok) throw new Error('Failed to upsert probabilities');
+        return await resp.json();
     }
 
 

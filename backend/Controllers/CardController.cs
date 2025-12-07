@@ -15,11 +15,13 @@ namespace backend.Controllers
     {
         private readonly ICardService _cardService;
         private readonly IWebHostEnvironment _env;
+        private readonly ILogger<CardController> _logger;
 
-        public CardController(ICardService cardService, IWebHostEnvironment env)
+        public CardController(ICardService cardService, IWebHostEnvironment env, ILogger<CardController> logger)
         {
             _cardService = cardService;
             _env = env;
+            _logger = logger;
         }
 
         private string NormalizeImagePath(string? p)
@@ -155,6 +157,12 @@ namespace backend.Controllers
                 }
                 var onDiskFileName = storedKey.EndsWith('.' + "jpg", StringComparison.OrdinalIgnoreCase) ? storedKey : storedKey + ".jpg";
                 var filePath = Path.Combine(imagesRoot, onDiskFileName);
+
+                if (System.IO.File.Exists(filePath))
+                {
+                    _logger?.LogWarning("Upload rejected: file already exists for card {CardId} -> {File}", id, filePath);
+                    return Conflict(new { message = "Image file already exists and will not be overwritten" });
+                }
 
                 using (var img = await Image.LoadAsync(file.OpenReadStream()))
                 {

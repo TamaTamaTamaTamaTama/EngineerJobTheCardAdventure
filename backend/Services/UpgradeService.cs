@@ -88,8 +88,6 @@ namespace backend.Services
                 case UpgradeType.Progress:
                     user.ProgressPerClick += upgrade.Impact;
                     break;
-                case UpgradeType.Unlock:
-                    break;
                 default:
                     break;
             }
@@ -104,6 +102,57 @@ namespace backend.Services
                 NewProgressPerClick = user.ProgressPerClick,
                 Message = "Upgrade purchased"
             };
+        }
+
+        public async Task<Upgrades> CreateUpgradeAsync(Upgrades upgrade)
+        {
+            upgrade.Description = GenerateDescription(upgrade);
+            _context.Upgrades.Add(upgrade);
+            await _context.SaveChangesAsync();
+            return upgrade;
+        }
+
+        public async Task<Upgrades?> UpdateUpgradeAsync(int id, Upgrades upgrade)
+        {
+            var existing = await _context.Upgrades.FindAsync(id);
+            if (existing == null) return null;
+
+            existing.Name = upgrade.Name;
+            existing.Cost = upgrade.Cost;
+            existing.Impact = upgrade.Impact;
+            existing.Update = upgrade.Update;
+            existing.Description = GenerateDescription(upgrade);
+
+            _context.Upgrades.Update(existing);
+            await _context.SaveChangesAsync();
+            return existing;
+        }
+
+        public async Task<bool> DeleteUpgradeAsync(int id)
+        {
+            var existing = await _context.Upgrades.FindAsync(id);
+            if (existing == null) return false;
+            _context.Upgrades.Remove(existing);
+            await _context.SaveChangesAsync();
+            return true;
+        }
+
+        public async Task<Upgrades?> GetUpgradeByIdAsync(int id)
+        {
+            return await _context.Upgrades.FindAsync(id);
+        }
+
+        private string GenerateDescription(Upgrades upgrade)
+        {
+            switch (upgrade.Update)
+            {
+                case UpgradeType.Gold:
+                    return $"You will gain +{upgrade.Impact} Gold per click.";
+                case UpgradeType.Progress:
+                    return $"You will gain +{upgrade.Impact}% Progress per click.";
+                default:
+                    return upgrade.Description ?? string.Empty;
+            }
         }
     }
 }
