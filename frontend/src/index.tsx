@@ -11,7 +11,7 @@ import AuthPage from './Components/Pages/Auth';
 import LoginPage from './Components/Pages/Login';
 import RegisterPage from './Components/Pages/Register';
 import { AuthProvider } from './Components/Context/AuthContext';
-import { AdminRoute, LoginRelatedRoute, ProtectedRoute } from './Components/Interactable_Components/SecurityRoutes';
+import { AdminRoute, ProtectedRoute } from './Components/Interactable_Components/SecurityRoutes';
 import Shop from './Components/Pages/Shop';
 import { PackInventory } from './Components/Pages/PackInventory';
 import CardCollection from './Components/Pages/CardCollection';
@@ -37,17 +37,17 @@ const router = createBrowserRouter([
           {
             path: '/auth/login',
             element: (
-              <LoginRelatedRoute>
-                <LoginPage />
-              </LoginRelatedRoute>
+
+              <LoginPage />
+
             ),
           },
           {
             path: '/auth/register',
             element: (
-              <LoginRelatedRoute>
-                <RegisterPage />
-              </LoginRelatedRoute>
+
+              <RegisterPage />
+
             ),
           }
         ],
