@@ -1,7 +1,7 @@
 using backend.Data;
 using backend.DTOs;
 using backend.Models;
-using backend.Services.Interfaces;
+using backend.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
 namespace backend.Services

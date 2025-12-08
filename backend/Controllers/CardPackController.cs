@@ -1,7 +1,8 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using backend.Models;
-using backend.Services.Interfaces;
+using backend.Interfaces;
+using backend.Helpers;
 
 namespace backend.Controllers
 {
@@ -16,49 +17,6 @@ namespace backend.Controllers
             _cardPackService = cardPackService;
         }
 
-        private string NormalizeImagePath(string? p)
-        {
-
-            const string fallback = "/Images/CardPackCovers/placeholder.jpg";
-            if (string.IsNullOrWhiteSpace(p)) return fallback;
-
-            var s = p.Replace('\\', '/').Trim();
-
-
-            while (s.StartsWith("../") || s.StartsWith("..\\"))
-            {
-                s = s.Substring(3);
-            }
-
-
-            s = s.TrimStart('/');
-
-
-            if (s.Contains("..")) return fallback;
-
-
-            var lower = s.ToLowerInvariant();
-            if (!s.Contains('/') && (lower.EndsWith(".jpg") || lower.EndsWith(".jpeg") || lower.EndsWith(".png") || lower.EndsWith(".webp") || lower.EndsWith(".gif") || lower.EndsWith(".svg")))
-            {
-                return $"/Images/CardPackCovers/{s}";
-            }
-
-
-            if (s.StartsWith("Images/", StringComparison.OrdinalIgnoreCase))
-            {
-                return "/" + s;
-            }
-
-
-            if (s.StartsWith("CardPackCovers/", StringComparison.OrdinalIgnoreCase))
-            {
-                return "/Images/" + s;
-            }
-
-
-            return fallback;
-        }
-
         [HttpGet]
         public async Task<ActionResult<List<CardPack>>> GetAllCardPacks()
         {
@@ -66,7 +24,7 @@ namespace backend.Controllers
 
             foreach (var cp in cardPacks)
             {
-                cp.ImagePath = NormalizeImagePath(cp.ImagePath);
+                cp.ImagePath = ImagePathHelper.Normalize(cp.ImagePath, "CardPackCovers", "/Images/CardPackCovers/placeholder.jpg");
             }
             return Ok(cardPacks);
         }
@@ -96,7 +54,7 @@ namespace backend.Controllers
             var cardPacks = await _cardPackService.GetAvailableCardPacks();
             foreach (var cp in cardPacks)
             {
-                cp.ImagePath = NormalizeImagePath(cp.ImagePath);
+                cp.ImagePath = ImagePathHelper.Normalize(cp.ImagePath, "CardPackCovers", "/Images/CardPackCovers/placeholder.jpg");
             }
             return Ok(cardPacks);
         }
@@ -109,7 +67,7 @@ namespace backend.Controllers
             {
                 return NotFound();
             }
-            cardPack.ImagePath = NormalizeImagePath(cardPack.ImagePath);
+            cardPack.ImagePath = ImagePathHelper.Normalize(cardPack.ImagePath, "CardPackCovers", "/Images/CardPackCovers/placeholder.jpg");
             return Ok(cardPack);
         }
 
@@ -125,21 +83,22 @@ namespace backend.Controllers
 
             if (cardPack == null) return NotFound();
 
-            cardPack.ImagePath = NormalizeImagePath(cardPack.ImagePath);
+            cardPack.ImagePath = ImagePathHelper.Normalize(cardPack.ImagePath, "CardPackCovers", "/Images/CardPackCovers/placeholder.jpg");
             return Ok(cardPack);
         }
 
         [HttpGet("details/{packId:int}")]
         public async Task<ActionResult<CardPackDetailsDTO>> GetCardPackDetails(int packId)
         {
-            var userId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+            var userId = User.GetUserId();
+            if (userId == null) return Unauthorized();  
 
             var details = await _cardPackService.GetCardPackDetailsAsync(userId, packId);
             if (details == null) return NotFound();
 
             if (details.Pack != null)
             {
-                details.Pack.ImagePath = NormalizeImagePath(details.Pack.ImagePath);
+                details.Pack.ImagePath = ImagePathHelper.Normalize(details.Pack.ImagePath, "CardPackCovers", "/Images/CardPackCovers/placeholder.jpg");
             }
 
             return Ok(details);
@@ -151,7 +110,7 @@ namespace backend.Controllers
         {
             var created = await _cardPackService.CreateCardPackAsync(cardPack);
 
-            created.ImagePath = NormalizeImagePath(created.ImagePath);
+            created.ImagePath = ImagePathHelper.Normalize(created.ImagePath, "CardPackCovers", "/Images/CardPackCovers/placeholder.jpg");
             return CreatedAtAction(nameof(GetCardPack), new { id = created.Id }, created);
         }
 
@@ -174,7 +133,7 @@ namespace backend.Controllers
             {
                 return NotFound();
             }
-            updated.ImagePath = NormalizeImagePath(updated.ImagePath);
+            updated.ImagePath = ImagePathHelper.Normalize(updated.ImagePath, "CardPackCovers", "/Images/CardPackCovers/placeholder.jpg");
             return Ok(updated);
         }
 
@@ -209,7 +168,8 @@ namespace backend.Controllers
         [HttpPost("open/{packId:int}")]
         public async Task<ActionResult<OpenedCardPackDTO>> OpenCardPack(int packId)
         {
-            var userId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+            var userId = User.GetUserId();
+            if (userId == null) return Unauthorized();
             if (string.IsNullOrEmpty(userId))
             {
                 return Unauthorized();

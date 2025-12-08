@@ -1,6 +1,6 @@
 using backend.DTOs;
 
-namespace backend.Services.Interfaces
+namespace backend.Interfaces
 {
     public interface IStatService
     {

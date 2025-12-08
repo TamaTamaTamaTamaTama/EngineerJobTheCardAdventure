@@ -2,7 +2,9 @@ using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using backend.DTOs;
-using backend.Services.Interfaces;
+using backend.Interfaces;
+using backend.Helpers;
+using backend.Interfaces;
 
 namespace backend.Controllers
 {
@@ -23,13 +25,8 @@ namespace backend.Controllers
         [Authorize]
         public async Task<ActionResult<StatTotalsDto>> GetStats()
         {
-            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            if (string.IsNullOrEmpty(userId))
-            {
-                _logger.LogWarning("GetStats: UserId claim missing");
-                return Unauthorized(new { error = "User not found" });
-            }
-
+            var userId = User.GetUserId();
+            if (userId == null) return Unauthorized();
             var totals = await _statService.GetStatTotalsAsync(userId);
             if (totals == null)
             {
@@ -49,11 +46,6 @@ namespace backend.Controllers
             {
                 _logger.LogWarning("CommitOverlay: UserId claim missing");
                 return Unauthorized(new { error = "User not found" });
-            }
-
-            if (dto == null)
-            {
-                return BadRequest(new { error = "Invalid payload" });
             }
 
             var result = await _statService.CommitOverlayAsync(userId, dto);

@@ -1,12 +1,7 @@
-using System;
 using System.Data;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
 using backend.Data;
 using backend.Models;
-using backend.DTOs;
-using backend.Services.Interfaces;
+using backend.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
 namespace backend.Services

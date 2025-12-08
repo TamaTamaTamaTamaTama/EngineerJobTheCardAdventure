@@ -2,7 +2,7 @@ using backend.Models;
 using backend.DTOs;
 
 
-namespace backend.Services.Interfaces
+namespace backend.Interfaces
 {
     public interface IUpgradeService
     {
@@ -10,9 +10,9 @@ namespace backend.Services.Interfaces
 
         Task<UpgradePurchaseResultDTO?> PurchaseUpgradeAsync(string userId, int upgradeId);
         
-        Task<Upgrades> CreateUpgradeAsync(Upgrades upgrade);
+        Task<Upgrades> CreateUpgradeAsync(AdminUpgradeRequest request);
 
-        Task<Upgrades?> UpdateUpgradeAsync(int id, Upgrades upgrade);
+        Task<Upgrades?> UpdateUpgradeAsync(int id, AdminUpgradeRequest request);
 
         Task<bool> DeleteUpgradeAsync(int id);
 

@@ -1,7 +1,7 @@
 using backend.Data;
 using backend.DTOs;
 using backend.Models;
-using backend.Services.Interfaces;
+using backend.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
 namespace backend.Services
@@ -104,24 +104,32 @@ namespace backend.Services
             };
         }
 
-        public async Task<Upgrades> CreateUpgradeAsync(Upgrades upgrade)
+        public async Task<Upgrades> CreateUpgradeAsync(AdminUpgradeRequest request)
         {
+            var upgrade = new Upgrades
+            {
+                Name = request.Name,
+                Cost = request.Cost,
+                Impact = request.Impact,
+                Update = Enum.TryParse<UpgradeType>(request.Update, out var t) ? t : UpgradeType.Gold,
+            };
+
             upgrade.Description = GenerateDescription(upgrade);
             _context.Upgrades.Add(upgrade);
             await _context.SaveChangesAsync();
             return upgrade;
         }
 
-        public async Task<Upgrades?> UpdateUpgradeAsync(int id, Upgrades upgrade)
+        public async Task<Upgrades?> UpdateUpgradeAsync(int id, AdminUpgradeRequest request)
         {
             var existing = await _context.Upgrades.FindAsync(id);
             if (existing == null) return null;
 
-            existing.Name = upgrade.Name;
-            existing.Cost = upgrade.Cost;
-            existing.Impact = upgrade.Impact;
-            existing.Update = upgrade.Update;
-            existing.Description = GenerateDescription(upgrade);
+            existing.Name = request.Name;
+            existing.Cost = request.Cost;
+            existing.Impact = request.Impact;
+            existing.Update = Enum.TryParse<UpgradeType>(request.Update, out var t) ? t : UpgradeType.Gold;
+            existing.Description = GenerateDescription(existing);
 
             _context.Upgrades.Update(existing);
             await _context.SaveChangesAsync();

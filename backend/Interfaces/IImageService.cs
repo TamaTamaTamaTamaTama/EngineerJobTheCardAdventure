@@ -1,0 +1,15 @@
+namespace backend.Interfaces
+{
+    public interface IImageService
+    {
+        Task<ImageProcessResult> ProcessAndSaveCardImageAsync(int cardId, IFormFile file, string contentRootPath, string? storedKey = null);
+    }
+
+    public class ImageProcessResult
+    {
+        public bool Success { get; set; }
+        public string? Message { get; set; }
+        public string? StoredKey { get; set; }
+        public string? NormalizedPath { get; set; }
+    }
+}

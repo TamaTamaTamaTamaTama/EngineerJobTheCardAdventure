@@ -1,7 +1,8 @@
-using backend.Services.Interfaces;
+using backend.Interfaces;
+using backend.DTOs;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
-using System.Security.Claims;
+using backend.Helpers;
 
 namespace backend.Controllers
 {
@@ -23,9 +24,7 @@ namespace backend.Controllers
         [AllowAnonymous]
         public async Task<IActionResult> GetAllUpgrades()
         {
-            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier) ?? User.FindFirst("id");
-            string? authenticatedUserId = userIdClaim?.Value;
-
+            var authenticatedUserId = User.GetUserId();
             var upgrades = await _upgradeService.GetAllUpgradesAsync(authenticatedUserId);
             return Ok(upgrades);
         }
@@ -39,28 +38,11 @@ namespace backend.Controllers
             return Ok(upgrade);
         }
 
-        public class AdminUpgradeRequest
-        {
-            public string Name { get; set; } = string.Empty;
-            public long Cost { get; set; }
-            public int Impact { get; set; }
-            public string Update { get; set; } = "Gold";
-        }
-
         [HttpPost]
         [Authorize(Roles = "Admin")]
         public async Task<IActionResult> CreateUpgrade([FromBody] AdminUpgradeRequest req)
         {
-            var upgrade = new backend.Models.Upgrades
-            {
-                Name = req.Name,
-                Cost = req.Cost,
-                Impact = req.Impact,
-                Update = Enum.TryParse<backend.Models.UpgradeType>(req.Update, out var t) ? t : backend.Models.UpgradeType.Gold,
-                Description = string.Empty
-            };
-
-            var created = await _upgradeService.CreateUpgradeAsync(upgrade);
+            var created = await _upgradeService.CreateUpgradeAsync(req);
             return CreatedAtAction(nameof(GetUpgrade), new { id = created.Id }, created);
         }
 
@@ -68,16 +50,7 @@ namespace backend.Controllers
         [Authorize(Roles = "Admin")]
         public async Task<IActionResult> UpdateUpgrade(int id, [FromBody] AdminUpgradeRequest req)
         {
-            var upgrade = new backend.Models.Upgrades
-            {
-                Name = req.Name,
-                Cost = req.Cost,
-                Impact = req.Impact,
-                Update = Enum.TryParse<backend.Models.UpgradeType>(req.Update, out var t) ? t : backend.Models.UpgradeType.Gold,
-                Description = string.Empty
-            };
-
-            var updated = await _upgradeService.UpdateUpgradeAsync(id, upgrade);
+            var updated = await _upgradeService.UpdateUpgradeAsync(id, req);
             if (updated == null) return NotFound();
             return Ok(updated);
         }
@@ -91,30 +64,15 @@ namespace backend.Controllers
             return NoContent();
         }
 
-        public class PurchaseRequest
-        {
-            public int UpgradeId { get; set; }
-        }
-
-        public class PurchaseResponse
-        {
-            public bool Success { get; set; }
-            public string? Message { get; set; }
-            public long? NewCoinBalance { get; set; }
-            public long? NewGoldPerClick { get; set; }
-            public int? NewProgressPerClick { get; set; }
-        }
 
         [HttpPost("purchase")]
         public async Task<ActionResult<PurchaseResponse>> Purchase([FromBody] PurchaseRequest request)
         {
-            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier) ?? User.FindFirst("id");
-            if (userIdClaim == null)
+            var authenticatedUserId = User.GetUserId();
+            if (string.IsNullOrEmpty(authenticatedUserId))
             {
                 return Unauthorized(new PurchaseResponse { Success = false, Message = "User not authenticated" });
             }
-
-            var authenticatedUserId = userIdClaim.Value;
 
             var result = await _upgradeService.PurchaseUpgradeAsync(authenticatedUserId, request.UpgradeId);
             if (result == null) return BadRequest(new PurchaseResponse { Success = false, Message = "Purchase failed or insufficient funds" });

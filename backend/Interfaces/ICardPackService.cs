@@ -1,6 +1,6 @@
 using backend.Models;
 
-namespace backend.Services.Interfaces
+namespace backend.Interfaces
 {
     public interface ICardPackService
     {

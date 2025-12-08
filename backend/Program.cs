@@ -1,7 +1,7 @@
 using backend.Data;
 using backend.Models;
 using backend.Services;
-using backend.Services.Interfaces;
+using backend.Interfaces;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
@@ -98,6 +98,7 @@ builder.Services.AddScoped<IInventoryService, InventoryService>();
 builder.Services.AddScoped<ICardService, CardService>();
 builder.Services.AddScoped<IUpgradeService, UpgradeService>();
 builder.Services.AddScoped<IStatService, StatService>();
+builder.Services.AddScoped<IImageService, ImageService>();
 
 var app = builder.Build();
 app.UseRouting();

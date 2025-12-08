@@ -1,8 +1,9 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System.Security.Claims;
+using backend.Helpers;
 using backend.Models;
-using backend.Services.Interfaces;
+using backend.Interfaces;
 using backend.DTOs;
 namespace backend.Controllers
 {
@@ -28,13 +29,11 @@ namespace backend.Controllers
         [HttpGet("me")]
         public async Task<ActionResult<List<UserInventoryDTO>>> GetMyInventory()
         {
-            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier) ?? User.FindFirst("id");
-            if (userIdClaim == null)
+            var authenticatedUserId = User.GetUserId();
+            if (string.IsNullOrEmpty(authenticatedUserId))
             {
                 return Unauthorized();
             }
-
-            var authenticatedUserId = userIdClaim.Value;
             var inventory = await _inventoryService.GetUserInventoryAsync(authenticatedUserId);
             return Ok(inventory);
         }
@@ -42,13 +41,11 @@ namespace backend.Controllers
         [HttpPost("{userId}/add/{cardPackId}")]
         public async Task<ActionResult<UserInventory>> AddCardPack(string userId, int cardPackId, [FromQuery] int quantity = 1)
         {
-            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier) ?? User.FindFirst("id");
-            if (userIdClaim == null)
+            var authenticatedUserId = User.GetUserId();
+            if (string.IsNullOrEmpty(authenticatedUserId))
             {
                 return Unauthorized();
             }
-
-            var authenticatedUserId = userIdClaim.Value;
             var result = await _inventoryService.AddCardPackToUserAsync(authenticatedUserId, cardPackId, quantity);
             if (result == null) return BadRequest("Failed to add card pack");
             return Ok(result);
@@ -57,48 +54,32 @@ namespace backend.Controllers
         [HttpPost("{userId}/remove/{cardPackId}")]
         public async Task<ActionResult> RemoveCardPack(string userId, int cardPackId, [FromQuery] int quantity = 1)
         {
-            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier) ?? User.FindFirst("id");
-            if (userIdClaim == null)
+            var authenticatedUserId = User.GetUserId();
+            if (string.IsNullOrEmpty(authenticatedUserId))
             {
                 return Unauthorized();
             }
-
-            var authenticatedUserId = userIdClaim.Value;
             var result = await _inventoryService.RemoveCardPackFromUserAsync(authenticatedUserId, cardPackId, quantity);
             if (!result) return BadRequest("Failed to remove card pack");
             return Ok("Card pack removed successfully");
         }
 
-        public class PurchaseRequest
-        {
-            public int PackId { get; set; }
-            public int Quantity { get; set; } = 1;
-        }
-
-        public class PurchaseResponse
-        {
-            public bool Success { get; set; }
-            public string? Message { get; set; }
-            public long? NewCoinBalance { get; set; }
-            public UserInventory? Inventory { get; set; }
-        }
-
        
         [HttpPost("purchase")]
-        public async Task<ActionResult<PurchaseResponse>> Purchase([FromBody] PurchaseRequest request)
+        public async Task<ActionResult<PurchaseCardPackResponse>> Purchase([FromBody] PurchaseCardPackRequest request)
         {
             var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier) ?? User.FindFirst("id");
             if (userIdClaim == null)
             {
-                return Unauthorized(new PurchaseResponse { Success = false, Message = "User not authenticated" });
+                return Unauthorized(new PurchaseCardPackResponse { Success = false, Message = "User not authenticated" });
             }
 
             var authenticatedUserId = userIdClaim.Value;
 
             var result = await _inventoryService.PurchaseCardPackAsync(authenticatedUserId, request.PackId, request.Quantity);
-            if (result == null) return BadRequest(new PurchaseResponse { Success = false, Message = "Purchase failed" });
+            if (result == null) return BadRequest(new PurchaseCardPackResponse { Success = false, Message = "Purchase failed" });
 
-            return Ok(new PurchaseResponse
+            return Ok(new PurchaseCardPackResponse
             {
                 Success = true,
                 Inventory = result.Inventory,
@@ -111,33 +92,29 @@ namespace backend.Controllers
         [HttpPost("{userId}/purchase/{cardPackId}")]
         public async Task<ActionResult<UserInventory>> PurchaseCardPack(string userId, int cardPackId, [FromQuery] int quantity = 1)
         {
-      
-            var purchaseReq = new PurchaseRequest { PackId = cardPackId, Quantity = quantity };
-            var resp = await Purchase(purchaseReq);
-            if (resp.Result is ObjectResult obj && obj.Value is PurchaseResponse pr && pr.Success && pr.Inventory != null)
+            var authenticatedUserId = User.GetUserId();
+            if (string.IsNullOrEmpty(authenticatedUserId))
             {
-                return Ok(pr.Inventory);
+                return Unauthorized();
             }
 
-         
-            if (resp.Result is ObjectResult failureObj && failureObj.Value is PurchaseResponse failure)
+            var result = await _inventoryService.PurchaseCardPackAsync(authenticatedUserId, cardPackId, quantity);
+            if (result == null)
             {
-                return BadRequest(failure.Message ?? "Purchase failed");
+                return BadRequest("Purchase failed");
             }
 
-            return BadRequest("Purchase failed");
+            return Ok(result.Inventory);
         }
 
         [HttpGet("{userId}/quantity/{cardPackId}")]
         public async Task<ActionResult<int>> GetCardPackQuantity(string userId, int cardPackId)
         {
-            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier) ?? User.FindFirst("id");
-            if (userIdClaim == null)
+            var authenticatedUserId = User.GetUserId();
+            if (string.IsNullOrEmpty(authenticatedUserId))
             {
                 return Unauthorized();
             }
-
-            var authenticatedUserId = userIdClaim.Value;
             var quantity = await _inventoryService.GetCardPackQuantityAsync(authenticatedUserId, cardPackId);
             return Ok(quantity);
         }

@@ -1,8 +1,8 @@
 using backend.DTOs;
-using backend.Services.Interfaces;
+using backend.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using System.Security.Claims;
+using backend.Helpers;
 
 namespace backend.Controllers
 {
@@ -89,7 +89,7 @@ namespace backend.Controllers
         [Authorize]
         public async Task<IActionResult> ValidateToken()
         {
-            var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            var userId = User.GetUserId();
 
             if (string.IsNullOrEmpty(userId))
                 return Unauthorized();
