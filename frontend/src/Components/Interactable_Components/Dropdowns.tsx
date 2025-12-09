@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { cardPackServiceInstance } from '../../Services/cardPackService';
 import { CardPack } from '../Types/cardpack.types';
 
-export function AdminNavDropdown({ navigate }: { navigate: (path: string) => void }) {
+export function AdminNavDropdown({ navigate, disabled }: { navigate: (path: string) => void, disabled?: boolean }) {
     const [open, setOpen] = useState(false);
     const ref = useRef<HTMLDivElement | null>(null);
 
@@ -22,7 +22,7 @@ export function AdminNavDropdown({ navigate }: { navigate: (path: string) => voi
 
     return (
         <div className="relative" ref={ref}>
-            <button className="px-3 py-1 rounded bg-secondary hover:bg-secondary/80" onClick={() => setOpen((v) => !v)}>
+            <button className={`px-3 py-1 rounded bg-secondary ${disabled ? 'opacity-50 pointer-events-none' : 'hover:bg-secondary/80'}`} onClick={() => { if (disabled) return; setOpen((v) => !v) }}>
                 Admin only Navigation ▾
             </button>
             {open && (
@@ -37,7 +37,7 @@ export function AdminNavDropdown({ navigate }: { navigate: (path: string) => voi
     );
 }
 
-export function ExpansionDropdown({ navigate }: { navigate: (path: string) => void }) {
+export function ExpansionDropdown({ navigate, disabled }: { navigate: (path: string) => void, disabled?: boolean }) {
     const [open, setOpen] = useState(false);
     const ref = useRef<HTMLDivElement | null>(null);
     const [packs, setPacks] = useState<CardPack[] | null>(null);
@@ -72,7 +72,7 @@ export function ExpansionDropdown({ navigate }: { navigate: (path: string) => vo
 
     return (
         <div className="relative" ref={ref}>
-            <button className="px-3 py-1 rounded bg-secondary hover:bg-secondary/80" onClick={() => setOpen((v) => !v)}>
+            <button className={`px-3 py-1 rounded bg-secondary ${disabled ? 'opacity-50 pointer-events-none' : 'hover:bg-secondary/80'}`} onClick={() => { if (disabled) return; setOpen((v) => !v) }}>
                 Expansions ▾
             </button>
             {open && (
@@ -92,7 +92,7 @@ export function ExpansionDropdown({ navigate }: { navigate: (path: string) => vo
     );
 }
 
-export function UserNavDropdown({ navigate }: { navigate: (path: string) => void }) {
+export function UserNavDropdown({ navigate, disabled }: { navigate: (path: string) => void, disabled?: boolean }) {
     const [open, setOpen] = useState(false);
     const ref = useRef<HTMLDivElement | null>(null);
 
@@ -112,7 +112,7 @@ export function UserNavDropdown({ navigate }: { navigate: (path: string) => void
 
     return (
         <div className="relative" ref={ref}>
-            <button className="px-3 py-1 rounded bg-secondary hover:bg-secondary/80" onClick={() => setOpen((v) => !v)}>
+            <button className={`px-3 py-1 rounded bg-secondary ${disabled ? 'opacity-50 pointer-events-none' : 'hover:bg-secondary/80'}`} onClick={() => { if (disabled) return; setOpen((v) => !v) }}>
                 User Navigation ▾
             </button>
             {open && (

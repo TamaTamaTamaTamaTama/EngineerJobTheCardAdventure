@@ -21,6 +21,11 @@ type StatContextValue = {
     incrementCoins: (amount?: number) => void;
     incrementProgress: (amount?: number) => void;
     resetLocalOverlay: () => void;
+    discardPendingCoins: () => void;
+    resetProgressToZero: () => void;
+    isLockoutActive: boolean;
+    lockoutSeconds: number;
+    startLockout: (seconds: number) => void;
     flushLocalOverlay: (force?: boolean) => Promise<void>;
     isProgressLocked: boolean;
     resetToDefaults: () => void;
@@ -48,6 +53,11 @@ const StatContext = createContext<StatContextValue>({
     incrementCoins: () => { },
     incrementProgress: () => { },
     resetLocalOverlay: () => { },
+    discardPendingCoins: () => { },
+    resetProgressToZero: () => { },
+    isLockoutActive: false,
+    lockoutSeconds: 0,
+    startLockout: () => { },
     flushLocalOverlay: async () => { },
     isProgressLocked: false,
     resetToDefaults: () => { },
@@ -71,6 +81,9 @@ export const StatProvider: React.FC<React.PropsWithChildren<{}>> = ({ children }
     const flushDeadlineRef = useRef<number | null>(null);
     const countdownIntervalRef = useRef<number | null>(null);
     const [secondsLeft, setSecondsLeft] = useState<number>(0);
+    const [isLockoutActive, setIsLockoutActive] = useState<boolean>(false);
+    const [lockoutSeconds, setLockoutSeconds] = useState<number>(0);
+    const lockoutIntervalRef = useRef<number | null>(null);
 
     const saveOverlayToStorage = (o: OverlayState) => {
         try {
@@ -187,6 +200,49 @@ export const StatProvider: React.FC<React.PropsWithChildren<{}>> = ({ children }
         clearFlushTimer();
         flushDeadlineRef.current = null;
         setSecondsLeft(0);
+    }, []);
+
+    const discardPendingCoins = useCallback(() => {
+        setOverlay((prev) => ({ ...prev, pendingCoins: 0, updatedAt: Date.now() }));
+    }, []);
+
+    const resetProgressToZero = useCallback(() => {
+        setStatState((prev) => ({ ...prev, currentProgress: 0 }));
+        setOverlay((prev) => ({ ...prev, pendingProgress: 0, updatedAt: Date.now() }));
+        clearFlushTimer();
+        flushDeadlineRef.current = null;
+        setSecondsLeft(0);
+    }, []);
+
+    const startLockout = useCallback((seconds: number) => {
+        if (lockoutIntervalRef.current) {
+            window.clearInterval(lockoutIntervalRef.current as number);
+            lockoutIntervalRef.current = null;
+        }
+        setIsLockoutActive(true);
+        setLockoutSeconds(seconds);
+        lockoutIntervalRef.current = window.setInterval(() => {
+            setLockoutSeconds(prev => {
+                if (prev <= 1) {
+                    if (lockoutIntervalRef.current) {
+                        window.clearInterval(lockoutIntervalRef.current as number);
+                        lockoutIntervalRef.current = null;
+                    }
+                    setIsLockoutActive(false);
+                    return 0;
+                }
+                return prev - 1;
+            });
+        }, 1000);
+    }, []);
+
+    useEffect(() => {
+        return () => {
+            if (lockoutIntervalRef.current) {
+                window.clearInterval(lockoutIntervalRef.current as number);
+                lockoutIntervalRef.current = null;
+            }
+        };
     }, []);
 
     const resetToDefaults = useCallback(() => {
@@ -330,7 +386,7 @@ export const StatProvider: React.FC<React.PropsWithChildren<{}>> = ({ children }
     }, [statState.currentProgress, commitProgressImmediately, isProgressLocked]);
 
     return (
-        <StatContext.Provider value={{ statState, statDisplay, overlay, secondsLeft, isLoading, reload: load, incrementCoins, incrementProgress, resetLocalOverlay, flushLocalOverlay, isProgressLocked, resetToDefaults }}>
+        <StatContext.Provider value={{ statState, statDisplay, overlay, secondsLeft, isLoading, reload: load, incrementCoins, incrementProgress, resetLocalOverlay, discardPendingCoins, resetProgressToZero, isLockoutActive, lockoutSeconds, startLockout, flushLocalOverlay, isProgressLocked, resetToDefaults }}>
             {children}
             {awardedPack && <AwardModal pack={awardedPack} onClose={closeAwardModal} />}
         </StatContext.Provider>

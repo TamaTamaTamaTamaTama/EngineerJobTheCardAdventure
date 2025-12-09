@@ -7,7 +7,6 @@ import { useAuth } from "./Components/Context/AuthContext";
 import { useFlushOnNavigate } from './Components/Context/useFlushOnNavigate';
 import { useStats } from './Components/Context/StatContext';
 import React from "react";
-import { useRef, useState, useEffect } from 'react';
 import { AdminNavDropdown, UserNavDropdown, ExpansionDropdown } from "./Components/Interactable_Components/Dropdowns";
 import Clicker from './Components/Pages/Clicker';
 
@@ -16,7 +15,7 @@ export default function App() {
   const navigate = useNavigate();
   const { user, isAuthenticated, isAdmin, logout } = useAuth();
   const location = useLocation();
-  const { flushLocalOverlay, statDisplay, reload: reloadStats, overlay } = useStats();
+  const { flushLocalOverlay, statDisplay, reload: reloadStats, isLockoutActive, lockoutSeconds } = useStats();
 
   React.useEffect(() => {
     const handler = () => {
@@ -50,9 +49,9 @@ export default function App() {
   function UserBasicButtons() {
     return (
       <div className="flex items-center gap-4">
-        <My_button label='Shop' handleClick={() => navigate('/shop')} />
-        <My_button label='Pack Inventory' handleClick={() => navigate('/pack-inventory')} />
-        <My_button label='Card Collection' handleClick={() => navigate('/card-collection')} />
+        <My_button label='Shop' handleClick={() => navigate('/shop')} disabled={isLockoutActive} />
+        <My_button label='Pack Inventory' handleClick={() => navigate('/pack-inventory')} disabled={isLockoutActive} />
+        <My_button label='Card Collection' handleClick={() => navigate('/card-collection')} disabled={isLockoutActive} />
       </div>
 
     )
@@ -75,6 +74,9 @@ export default function App() {
                 </div>
               )}
               <My_button label='Logout' handleClick={handleLogout} />
+              {isLockoutActive && (
+                <div className="ml-4 text-sm text-foreground">Lockout: <strong>{lockoutSeconds}s</strong></div>
+              )}
             </>
           ) : (
             <>
@@ -85,24 +87,24 @@ export default function App() {
         </div>
 
         <div className="flex items-center gap-6">
-          <My_button label="Home" handleClick={() => navigate('/')} />
+          <My_button label="Home" handleClick={() => navigate('/')} disabled={isLockoutActive} />
           {isAuthenticated ? (
             isAdmin ? (
               <>
-                <AdminNavDropdown navigate={navigate} />
-                <UserNavDropdown navigate={navigate} />
-                <ExpansionDropdown navigate={navigate} />
+                <AdminNavDropdown navigate={navigate} disabled={isLockoutActive} />
+                <UserNavDropdown navigate={navigate} disabled={isLockoutActive} />
+                <ExpansionDropdown navigate={navigate} disabled={isLockoutActive} />
               </>
             ) : (
               <> <UserBasicButtons />
-                <ExpansionDropdown navigate={navigate} />
+                <ExpansionDropdown navigate={navigate} disabled={isLockoutActive} />
               </>
 
             )
           ) : (
             null
           )}
-          <ThemeToggle />
+          <ThemeToggle disabled={isLockoutActive} />
         </div>
 
       </div>
