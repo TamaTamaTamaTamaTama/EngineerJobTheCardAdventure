@@ -86,7 +86,9 @@ export default function Clicker() {
                         )}
                     </h1>
                     <My_button label={isLockoutActive ? `Cooldown (${lockoutSeconds}s)` : 'Click me!'} handleClick={clickGold} disabled={isLockoutActive} />
-                    <button className="ml-3 btn-secondary" onClick={() => void flushLocalOverlay(true)}>Save pending</button>
+                    {overlay.pendingCoins > 0 && (
+                        <button className="ml-3 btn-secondary" onMouseDown={() => void flushLocalOverlay(true)}>Save pending</button>
+                    )}
                 </div>
                 <div>
                     <div className="mb-4">

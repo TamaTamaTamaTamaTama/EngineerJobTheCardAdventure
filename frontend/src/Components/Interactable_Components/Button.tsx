@@ -10,10 +10,21 @@ type ButtonProps = {
 }
 
 export const My_button = (props: ButtonProps) => {
+    const onMouseOnly = (e: React.MouseEvent<HTMLButtonElement>) => {
+        const native = e.nativeEvent as any;
+        const isMouse = (typeof MouseEvent !== 'undefined' && native instanceof MouseEvent) || native.pointerType === 'mouse';
+        if (!isMouse) {
+            e.preventDefault();
+            e.stopPropagation();
+            return;
+        }
+        props.handleClick && props.handleClick(e);
+    };
+
     return (
         <button
             type={props.type || "button"}
-            onClick={props.handleClick}
+            onMouseDown={onMouseOnly}
             className={`btn-primary inline-btn ${props.className ?? 'small-btn'} ${props.disabled ? 'opacity-50 pointer-events-none' : ''}`}
             disabled={props.disabled}
         >

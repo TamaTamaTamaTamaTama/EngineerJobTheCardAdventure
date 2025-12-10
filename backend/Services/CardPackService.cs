@@ -2,6 +2,8 @@ using System.Data;
 using backend.Data;
 using backend.Models;
 using backend.Interfaces;
+using backend.Helpers;
+using backend.DTOs;
 using Microsoft.EntityFrameworkCore;
 
 namespace backend.Services
@@ -329,10 +331,26 @@ namespace backend.Services
                 await _context.SaveChangesAsync();
                 await transaction.CommitAsync();
 
+                var obtained = openedCards.Select(c => new OpenedCardDTO
+                {
+                    Id = c.Id,
+                    Name = c.Name,
+                    Description = c.Description,
+                    FlavorText = c.FlavorText,
+                    Attack = c.Attack,
+                    Health = c.Health,
+                    ManaCost = c.ManaCost,
+                    RarityId = c.RarityId,
+                    Rarity = c.Rarity,
+                    TribeId = c.TribeId,
+                    Tribe = c.Tribe,
+                    ImagePath = ImagePathHelper.Normalize(c.ImagePath, "CardsSplashArt", "placeholderCard.jpg")
+                }).ToList();
+
                 return new OpenedCardPackDTO
                 {
                     PackId = packId,
-                    ObtainedCards = openedCards,
+                    ObtainedCards = obtained,
                     RemainingPacks = inventory.Quantity,
                     UpdatedPityTimers = new Dictionary<string, int>
                     {

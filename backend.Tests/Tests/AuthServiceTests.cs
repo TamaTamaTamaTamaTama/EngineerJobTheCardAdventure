@@ -24,7 +24,7 @@ namespace Backend.Tests
         {
             var claimsFactory = new Mock<IUserClaimsPrincipalFactory<User>>();
             var contextAccessor = new Mock<Microsoft.AspNetCore.Http.IHttpContextAccessor>();
-            var options = Microsoft.Extensions.Options.Options.Create(new Microsoft.AspNetCore.Identity.IdentityOptions());
+            var options = Microsoft.Extensions.Options.Options.Create(new IdentityOptions());
             var logger = new Mock<ILogger<SignInManager<User>>>();
             var schemes = new Mock<IAuthenticationSchemeProvider>();
             var confirmation = new Mock<IUserConfirmation<User>>();

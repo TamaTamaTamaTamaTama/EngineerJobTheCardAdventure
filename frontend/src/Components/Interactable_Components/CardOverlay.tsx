@@ -112,7 +112,7 @@ export const Overlay = (props: OverlayProps) => {
 
                     <div className="flex flex-col gap-4 text-white">
                         <div className="flex items-center gap-3">
-                            <div className="text-2xl font-semibold underline">
+                            <div className="text-4xl font-semibold underline">
                                 {rarity ? rarity.name : "Loading..."}
                             </div>
 
@@ -125,7 +125,7 @@ export const Overlay = (props: OverlayProps) => {
 
                         {rarity && (
                             <div className="flex flex-col gap-2">
-                                <div className="flex items-center gap-2">
+                                <div className="flex items-center justify-center gap-3 w-full">
                                     <My_button
                                         label={`-`}
                                         handleClick={() => setCraftAmount(Math.max(1, craftAmount - 1))}
@@ -181,8 +181,8 @@ export const Overlay = (props: OverlayProps) => {
                                 )}
                             </div>
                         )}
-                        <div className="mt-4">
-                            <div className="bg-gray-800/60 text-gray-200 italic rounded-md p-4 max-w-[40rem] text-lg">
+                        <div className="mt-4 flex justify-center">
+                            <div className="bg-gray-800/60 text-gray-200 italic rounded-md p-4 max-w-[40rem] text-xl min-h-[5rem] text-center">
                                 {props.card.flavorText ?? props.card.description ?? ""}
                             </div>
                         </div>

@@ -19,6 +19,7 @@ export default function AdminCards() {
     const [minMana, setMinMana] = useState<string>('');
     const [maxMana, setMaxMana] = useState<string>('');
     const [tribeId, setTribeId] = useState<string>('');
+    const [rarityId, setRarityId] = useState<string>('');
     const [cardPackId, setCardPackId] = useState<string>('');
     const [tribes, setTribes] = useState<Tribe[]>([]);
     const [rarities, setRarities] = useState<{ id: number; name: string }[]>([]);
@@ -61,7 +62,7 @@ export default function AdminCards() {
                 maxMana: maxMana !== '' ? Number(maxMana) : undefined,
                 tribeId: tribeId !== '' ? Number(tribeId) : undefined,
                 cardPackId: cardPackId !== '' ? Number(cardPackId) : undefined,
-                rarityId: undefined,
+                rarityId: rarityId !== '' ? Number(rarityId) : undefined,
                 sort: sortBy,
                 order: order,
                 page: pageToFetch,
@@ -73,7 +74,7 @@ export default function AdminCards() {
         } catch (e) {
             console.error(e);
         }
-    }, [searchName, minAttack, maxAttack, minHealth, maxHealth, minMana, maxMana, tribeId, cardPackId, sortBy, order]);
+    }, [searchName, minAttack, maxAttack, minHealth, maxHealth, minMana, maxMana, tribeId, cardPackId, rarityId, sortBy, order]);
 
     const applyFilters = () => {
         void fetchPaged(1);
@@ -169,6 +170,10 @@ export default function AdminCards() {
                     <select className="w-32 input-small" value={tribeId} onChange={e => setTribeId(e.target.value)}>
                         <option value="">Any Tribe</option>
                         {tribes.map(t => <option key={t.id} value={String(t.id)}>{t.name}</option>)}
+                    </select>
+                    <select className="w-32 input-small" value={rarityId} onChange={e => setRarityId(e.target.value)}>
+                        <option value="">Any Rarity</option>
+                        {rarities.map(r => <option key={r.id} value={String(r.id)}>{r.name}</option>)}
                     </select>
                     <select className="w-48 input-small" value={cardPackId} onChange={e => setCardPackId(e.target.value)}>
                         <option value="">Any Pack</option>

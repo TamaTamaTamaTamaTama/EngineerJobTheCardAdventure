@@ -107,7 +107,7 @@ export default function CardCollection() {
         } catch (err) {
             console.error('Error fetching paged cards:', err);
         }
-    }, [searchName, minAttack, maxAttack, minHealth, maxHealth, minMana, maxMana, tribeId, cardPackId, sortBy, order]);
+    }, [searchName, minAttack, maxAttack, minHealth, maxHealth, minMana, maxMana, tribeId, cardPackId, rarityId, sortBy, order]);
 
     useEffect(() => {
         if (!isOwnedView) {
