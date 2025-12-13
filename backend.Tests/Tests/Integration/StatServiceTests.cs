@@ -8,9 +8,9 @@ using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Moq;
 using Xunit;
-using backend.Tests.Factories;
+using Backend.Tests.Factories;
 
-namespace Backend.Tests
+namespace Backend.Tests.Integration
 {
     public class StatServiceEdgeTests
     {

@@ -9,7 +9,7 @@ using Microsoft.Extensions.Logging;
 using Moq;
 using Xunit;
 
-namespace Backend.Tests
+namespace Backend.Tests.Unit
 {
     public class AuthServiceTests
     {

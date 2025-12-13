@@ -1,13 +1,14 @@
 using backend.Data;
 using backend.Models;
 using backend.Services;
-using backend.Tests.Factories; 
+using Backend.Tests.Factories;
 using FluentAssertions;
 using Microsoft.Data.Sqlite; 
 using Microsoft.EntityFrameworkCore;
 using Xunit;
 
-namespace Backend.Tests;
+namespace Backend.Tests.Integration
+{
 
 public class PityTimerTest
 {
@@ -68,4 +69,5 @@ public class PityTimerTest
         var dbPity = await ctx.PityTimers.FirstAsync(p => p.UserId == user.Id && p.CardPackId == pack.Id);
         dbPity.LegendaryCounter.Should().Be(0, "because the database record should be updated");
     }
+}
 }

@@ -1,7 +1,7 @@
 using backend.Models;
 using Bogus;
 
-namespace backend.Tests.Factories
+namespace Backend.Tests.Factories
 {
     public static class ObjectFactory
     {

@@ -1,13 +1,13 @@
 using backend.Data;
 using backend.Models;
 using backend.Services;
-using backend.Tests.Factories;
+using Backend.Tests.Factories;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Xunit;
 using FluentAssertions;
 
-namespace Backend.Tests
+namespace Backend.Tests.Integration
 {
     public class CardPackServiceTests
     {

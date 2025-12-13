@@ -6,7 +6,7 @@ using SixLabors.ImageSharp.PixelFormats;
 using SixLabors.ImageSharp.Formats.Jpeg;
 using Xunit;
 
-namespace Backend.Tests
+namespace Backend.Tests.Unit
 {
     public class ImageServiceTests : IDisposable
     {

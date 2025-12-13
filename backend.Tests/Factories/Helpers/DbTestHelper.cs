@@ -2,7 +2,7 @@ using backend.Data;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 
-namespace backend.Tests.Factories
+namespace Backend.Tests.Factories
 {
     public static class DbTestHelper
     {

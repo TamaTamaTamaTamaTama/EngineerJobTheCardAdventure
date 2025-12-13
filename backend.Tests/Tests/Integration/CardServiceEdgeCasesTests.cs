@@ -5,9 +5,9 @@ using FluentAssertions;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Xunit;
-using backend.Tests.Factories;
+using Backend.Tests.Factories;
 
-namespace Backend.Tests
+namespace Backend.Tests.Integration
 {
     public class CardServiceEdgeCasesTests
     {

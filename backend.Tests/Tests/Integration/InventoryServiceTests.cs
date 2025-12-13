@@ -1,12 +1,12 @@
 using backend.Data;
 using backend.Services;
-using backend.Tests.Factories;
+using Backend.Tests.Factories;
 using FluentAssertions;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Xunit;
 
-namespace Backend.Tests
+namespace Backend.Tests.Integration
 {
     public class InventoryServiceTests
     {
