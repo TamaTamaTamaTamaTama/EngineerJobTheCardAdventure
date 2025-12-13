@@ -5,27 +5,16 @@ using FluentAssertions;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Xunit;
+using backend.Tests.Factories;
 
 namespace Backend.Tests
 {
     public class CardServiceEdgeCasesTests
     {
-        private static async Task<AppDbContext> CreateSqliteContextAsync()
-        {
-            var connection = new SqliteConnection("DataSource=:memory:");
-            await connection.OpenAsync();
-            var options = new DbContextOptionsBuilder<AppDbContext>()
-                .UseSqlite(connection)
-                .Options;
-            var ctx = new AppDbContext(options);
-            await ctx.Database.EnsureCreatedAsync();
-            return ctx;
-        }
-
         [Fact]
         public async Task DisenchantGold_ReturnsNotEnoughCopies_WhenUserHasZeroCopies()
         {
-            await using var ctx = await CreateSqliteContextAsync();
+            await using var ctx = await DbTestHelper.CreateSqliteContextAsync();
 
             var rarity = new Rarity { Id = 1, Name = "Common", DisenchantGold = 5, CraftingCost = 10, DisenchantDust = 1 };
             ctx.Rarities.Add(rarity);
@@ -50,7 +39,7 @@ namespace Backend.Tests
         [Fact]
         public async Task DisenchantGold_DeletesCollection_WhenQuantityBecomesZero_AndCreditsUser()
         {
-            await using var ctx = await CreateSqliteContextAsync();
+            await using var ctx = await DbTestHelper.CreateSqliteContextAsync();
 
             var rarity = new Rarity { Id = 2, Name = "Rare", DisenchantGold = 7, CraftingCost = 20, DisenchantDust = 3 };
             ctx.Rarities.Add(rarity);
@@ -85,7 +74,7 @@ namespace Backend.Tests
         [Fact]
         public async Task CraftCardAsync_ReturnsInsufficientPremium_WhenUserHasNotEnough()
         {
-            await using var ctx = await CreateSqliteContextAsync();
+            await using var ctx = await DbTestHelper.CreateSqliteContextAsync();
 
             var rarity = new Rarity { Id = 3, Name = "Epic", DisenchantGold = 15, CraftingCost = 100, DisenchantDust = 50 };
             ctx.Rarities.Add(rarity);
@@ -110,7 +99,7 @@ namespace Backend.Tests
         [Fact]
         public async Task CraftCardAsync_AddsToCollection_AndDeductsPremium_WhenEnough()
         {
-            await using var ctx = await CreateSqliteContextAsync();
+            await using var ctx = await DbTestHelper.CreateSqliteContextAsync();
 
             var rarity = new Rarity { Id = 4, Name = "Legendary", DisenchantGold = 100, CraftingCost = 50, DisenchantDust = 200 };
             ctx.Rarities.Add(rarity);

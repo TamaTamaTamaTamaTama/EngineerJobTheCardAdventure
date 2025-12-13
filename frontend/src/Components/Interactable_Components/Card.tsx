@@ -113,7 +113,7 @@ export const CardVisual = (props: CardProps): JSX.Element => {
                                     title={props.card.description}
                                     style={{ height: props.compact ? (props.isLarge ? '5rem' : '5rem') : (props.isLarge ? '8rem' : '8rem'), overflow: 'hidden', fontSize: descFontSize + 'px' }}
                                 >
-                                    <DescriptionParser text={(props.quantity === 0 && !props.isLarge) ? '???' : props.card.description} isLarge={props.isLarge} />
+                                    <DescriptionParser text={(props.quantity === 0 && !props.isLarge) ? props.card.description : props.card.description} isLarge={props.isLarge} />
                                 </div>
                             </div>
 

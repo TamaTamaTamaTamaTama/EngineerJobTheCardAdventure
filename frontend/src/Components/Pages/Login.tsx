@@ -80,9 +80,7 @@ export default function LoginPage() {
 
                 <My_button label="I don't have an account yet" handleClick={() => navigate('/auth/register')} />
                 <div className="flex flex-col mt-4 text-lg">
-                    <span className="text-foreground">VERY OBVIOUS DEBUG STUFF DELETE LATER</span>
-                    <span className="text-foreground">test@example.com Test123! </span>
-                    <span className="text-foreground">admin@local mCCh@N1c0de! </span>
+
 
                 </div>
 

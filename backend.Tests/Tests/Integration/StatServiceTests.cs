@@ -8,6 +8,7 @@ using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Moq;
 using Xunit;
+using backend.Tests.Factories;
 
 namespace Backend.Tests
 {
@@ -20,23 +21,10 @@ namespace Backend.Tests
             _mockInventory = new Mock<IInventoryService>();
         }
 
-        private async Task<AppDbContext> CreateContext()
-        {
-            var connection = new SqliteConnection("DataSource=:memory:");
-            await connection.OpenAsync();
-            var options = new DbContextOptionsBuilder<AppDbContext>()
-                .UseSqlite(connection)
-                .Options;
-
-            var context = new AppDbContext(options);
-            await context.Database.EnsureCreatedAsync();
-            return context;
-        }
-
         [Fact]
         public async Task CommitOverlay_RollsBackEverything_WhenInventoryServiceFails()
         {
-            await using var context = await CreateContext();
+            await using var context = await DbTestHelper.CreateSqliteContextAsync();
             var userId = "rollback-user";
             
             context.Users.Add(new User { Id = userId, TotalCoins = 0, CurrentProgressOnRandomPack = 99 });
@@ -66,7 +54,7 @@ namespace Backend.Tests
         [Fact]
         public async Task CommitOverlay_ResetsToZero_NotOverflow_WhenProgressExceeds100()
         {
-            await using var context = await CreateContext();
+            await using var context = await DbTestHelper.CreateSqliteContextAsync();
             var userId = "overflow-user";
             context.Users.Add(new User { Id = userId, CurrentProgressOnRandomPack = 90 });
             await context.SaveChangesAsync();

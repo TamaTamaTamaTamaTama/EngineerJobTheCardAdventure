@@ -87,7 +87,7 @@ export default function AdminCards() {
 
     const openEditor = (card: Card) => {
         setEditingCard(card);
-        setLocalEdit({ ...card });
+        setLocalEdit({ ...card, tribeId: (card as any).tribeId ?? (card.tribe ? card.tribe.id : undefined) });
     };
 
     const handleConfirmSave = async () => {

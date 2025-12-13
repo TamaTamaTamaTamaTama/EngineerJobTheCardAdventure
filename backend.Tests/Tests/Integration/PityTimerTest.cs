@@ -14,26 +14,12 @@ public class PityTimerTest
     [Fact]
     public async Task ShouldDropLegendary()
     {
-      
-        using var connection = new SqliteConnection("DataSource=:memory:");
-        connection.Open();
-
-        var options = new DbContextOptionsBuilder<AppDbContext>()
-            .UseSqlite(connection)
-            .Options;
-
-  
-        await using var ctx = new AppDbContext(options);
-        await ctx.Database.EnsureCreatedAsync();
-
-    
-
+        await using var ctx = await DbTestHelper.CreateSqliteContextAsync();
 
         var commonRarity = ObjectFactory.GetRarity("Common");
         var legendaryRarity = ObjectFactory.GetRarity("Legendary");
         var vampireTribe = ObjectFactory.GetTribe("Vampire");
 
-   
         ctx.Rarities.AddRange(commonRarity, legendaryRarity);
         ctx.Tribes.Add(vampireTribe);
 
@@ -48,10 +34,8 @@ public class PityTimerTest
         var commonCard = ObjectFactory.CreateCard(c => c.Name = "Common One", pack, commonRarity, vampireTribe);
         var legendaryCard = ObjectFactory.CreateCard(c => c.Name = "Legendary One", pack, legendaryRarity, vampireTribe);
 
- 
         var probs = ObjectFactory.CreatePackRarityProbabilities(pack, commonPercentage: 100, legendaryPercentage: 0);
 
-   
         var user = ObjectFactory.CreateUser();
 
 

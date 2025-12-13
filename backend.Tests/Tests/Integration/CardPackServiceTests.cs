@@ -11,22 +11,10 @@ namespace Backend.Tests
 {
     public class CardPackServiceTests
     {
-        private static async Task<AppDbContext> CreateSqliteContextAsync()
-        {
-            var connection = new SqliteConnection("DataSource=:memory:");
-            await connection.OpenAsync();
-            var options = new DbContextOptionsBuilder<AppDbContext>()
-                .UseSqlite(connection)
-                .Options;
-            var ctx = new AppDbContext(options);
-            await ctx.Database.EnsureCreatedAsync();
-            return ctx;
-        }
-
         [Fact]
         public async Task OpenPack_ReturnsCommon_WhenProbabilitiesAreZero()
         {
-            await using var ctx = await CreateSqliteContextAsync();
+            await using var ctx = await DbTestHelper.CreateSqliteContextAsync();
 
             var common = ObjectFactory.GetRarity("Common");
             var legendary = ObjectFactory.GetRarity("Legendary");
@@ -64,7 +52,7 @@ namespace Backend.Tests
         [Fact]
         public async Task UpsertPackProbabilities_CreatesAndUpdates()
         {
-            await using var ctx = await CreateSqliteContextAsync();
+            await using var ctx = await DbTestHelper.CreateSqliteContextAsync();
 
             var pack = ObjectFactory.CreateCardPack();
             ctx.CardPacks.Add(pack);
@@ -84,8 +72,6 @@ namespace Backend.Tests
             var created = await service.UpsertPackProbabilitiesAsync(pack.Id, newProbs);
             created.Should().NotBeNull();
             created.CommonPercentage.Should().Be(30);
-
-            // Update
             newProbs.CommonPercentage = 50;
             var updated = await service.UpsertPackProbabilitiesAsync(pack.Id, newProbs);
             updated.Should().NotBeNull();
@@ -95,7 +81,7 @@ namespace Backend.Tests
         [Fact]
         public async Task GetCardPoolForPack_ReturnsSeededCards()
         {
-            await using var ctx = await CreateSqliteContextAsync();
+            await using var ctx = await DbTestHelper.CreateSqliteContextAsync();
 
             var common = ObjectFactory.GetRarity("Common");
             var tribe = ObjectFactory.GetTribe("Vampire");
@@ -119,7 +105,7 @@ namespace Backend.Tests
         [Fact]
         public async Task OpenPack_WithProbButNoCards_ForThatRarity_IncrementsPity()
         {
-            await using var ctx = await CreateSqliteContextAsync();
+            await using var ctx = await DbTestHelper.CreateSqliteContextAsync();
 
             var common = ObjectFactory.GetRarity("Common");
             var legendary = ObjectFactory.GetRarity("Legendary");
@@ -162,7 +148,7 @@ namespace Backend.Tests
         [Fact]
         public async Task OpenPack_PityPriority_ExaltedBeforeLegendary()
         {
-            await using var ctx = await CreateSqliteContextAsync();
+            await using var ctx = await DbTestHelper.CreateSqliteContextAsync();
 
             var exalted = ObjectFactory.GetRarity("Exalted");
             var legendary = ObjectFactory.GetRarity("Legendary");
@@ -208,7 +194,7 @@ namespace Backend.Tests
         [Fact]
         public async Task UpsertPackProbabilities_ReturnsNull_WhenPackMissing()
         {
-            await using var ctx = await CreateSqliteContextAsync();
+            await using var ctx = await DbTestHelper.CreateSqliteContextAsync();
             var service = new CardPackService(ctx);
 
             var probs = new PackRarityProbabilities { CommonPercentage = 10, RarePercentage = 10, EpicPercentage = 10, LegendaryPercentage = 10, ExaltedPercentage = 60 };
@@ -219,7 +205,7 @@ namespace Backend.Tests
         [Fact]
         public async Task OpenPack_DecrementsInventoryQuantity()
         {
-            await using var ctx = await CreateSqliteContextAsync();
+            await using var ctx = await DbTestHelper.CreateSqliteContextAsync();
 
             var common = ObjectFactory.GetRarity("Common");
             var tribe = ObjectFactory.GetTribe("Vampire");
@@ -263,7 +249,7 @@ namespace Backend.Tests
         [Fact]
         public async Task OpenPack_Throws_WhenNoInventory()
         {
-            await using var ctx = await CreateSqliteContextAsync();
+            await using var ctx = await DbTestHelper.CreateSqliteContextAsync();
 
             var common = ObjectFactory.GetRarity("Common");
             var tribe = ObjectFactory.GetTribe("Vampire");
@@ -293,7 +279,6 @@ namespace Backend.Tests
         }
 
     }
-
 
 
 }

@@ -10,22 +10,10 @@ namespace Backend.Tests
 {
     public class InventoryServiceTests
     {
-        private static async Task<AppDbContext> CreateSqliteContextAsync()
-        {
-            var connection = new SqliteConnection("DataSource=:memory:");
-            await connection.OpenAsync();
-            var options = new DbContextOptionsBuilder<AppDbContext>()
-                .UseSqlite(connection)
-                .Options;
-            var ctx = new AppDbContext(options);
-            await ctx.Database.EnsureCreatedAsync();
-            return ctx;
-        }
-
         [Fact]
         public async Task PurchaseCardPackAsync_ReturnsNull_WhenQuantityInvalidOrUserMissing()
         {
-            await using var ctx = await CreateSqliteContextAsync();
+            await using var ctx = await DbTestHelper.CreateSqliteContextAsync();
             var svc = new InventoryService(ctx);
 
             var res0 = await svc.PurchaseCardPackAsync("u-none", 1, 0);
@@ -43,7 +31,7 @@ namespace Backend.Tests
         [Fact]
         public async Task PurchaseCardPackAsync_ReturnsNull_WhenInsufficientFunds()
         {
-            await using var ctx = await CreateSqliteContextAsync();
+            await using var ctx = await DbTestHelper.CreateSqliteContextAsync();
             var user = ObjectFactory.CreateUser(u => { u.Id = "u1"; u.TotalCoins = 5; });
             var pack = ObjectFactory.CreateCardPack(p => { p.Id = 2; p.Price = 50; p.IsAvailable = true; });
             ctx.Users.Add(user);
@@ -58,7 +46,7 @@ namespace Backend.Tests
         [Fact]
         public async Task PurchaseCardPackAsync_Succeeds_UpdatesInventoryAndCoins()
         {
-            await using var ctx = await CreateSqliteContextAsync();
+            await using var ctx = await DbTestHelper.CreateSqliteContextAsync();
             var user = ObjectFactory.CreateUser(u => { u.Id = "u2"; u.TotalCoins = 200; });
             var pack = ObjectFactory.CreateCardPack(p => { p.Id = 3; p.Price = 50; p.IsAvailable = true; });
             ctx.Users.Add(user);

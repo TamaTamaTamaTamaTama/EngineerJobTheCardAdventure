@@ -5,6 +5,10 @@ namespace backend.Tests.Factories
 {
     public static class ObjectFactory
     {
+        static ObjectFactory()
+        {
+            Randomizer.Seed = new Random(12345);
+        }
     
         private static readonly List<Tribe> _tribes = new()
         {

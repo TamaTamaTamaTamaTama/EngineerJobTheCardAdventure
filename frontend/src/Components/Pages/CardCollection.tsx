@@ -138,7 +138,7 @@ export default function CardCollection() {
                         key={card.id}
                         card={card}
                         handleClick={() => handleOverlayOpen(card)}
-                        quantity={ownedCards.find(oc => oc.card.id === card.id)?.quantity}
+                        quantity={ownedCards.find(oc => oc.card.id === card.id)?.quantity ?? 0}
                     />
                 ))}
             </div>
