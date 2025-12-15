@@ -40,3 +40,21 @@ export interface Tribe {
     pageSize: number;
     totalPages: number;
   }
+
+  export interface CardQuery {
+    tribeId?: number | null;
+    rarityId?: number | null;
+    cardPackId?: number | null;
+    keywordId?: number | null;
+    minAttack?: number | null;
+    maxAttack?: number | null;
+    minHealth?: number | null;
+    maxHealth?: number | null;
+    minMana?: number | null;
+    maxMana?: number | null;
+    name?: string | null;
+    sort?: string | null;
+    order?: string | null;
+    page?: number;
+    pageSize?: number;
+  }

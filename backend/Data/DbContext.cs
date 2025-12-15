@@ -18,6 +18,7 @@ namespace backend.Data
         public DbSet<PityTimer> PityTimers { get; set; } = null!;
         public DbSet<Card> Cards { get; set; } = null!;
         public DbSet<UserUpgrades> UserUpgrades { get; set; } = null!;
+        public DbSet<Keyword> Keywords { get; set; } = null!;
 
         public DbSet<Upgrades> Upgrades { get; set; } = null!;
         protected override void OnModelCreating(ModelBuilder modelBuilder)

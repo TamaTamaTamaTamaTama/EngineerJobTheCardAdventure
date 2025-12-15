@@ -2,7 +2,6 @@ using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using backend.DTOs;
-using backend.Interfaces;
 using backend.Helpers;
 using backend.Interfaces;
 

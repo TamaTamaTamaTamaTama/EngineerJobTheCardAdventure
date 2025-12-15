@@ -5,6 +5,7 @@ namespace backend.DTOs
         public int? TribeId { get; set; }
         public int? CardPackId { get; set; }
         public int? RarityId { get; set; }
+        public int? KeywordId { get; set; }
 
         public int? MinAttack { get; set; }
         public int? MaxAttack { get; set; }
@@ -22,6 +23,6 @@ namespace backend.DTOs
         public string? Order { get; set; }
 
         public int Page { get; set; } = 1;
-        public int PageSize { get; set; } = 8;
+        public int PageSize { get; set; } = 9;
     }
 }

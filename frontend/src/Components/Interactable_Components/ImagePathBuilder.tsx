@@ -11,7 +11,7 @@ type Props = {
 export default function PackImage({ path, alt, className, fit }: Props) {
     const backendBase = (process.env.REACT_APP_API_BASE || "http://localhost:5000").replace(/\/$/, "");
     const raw = (path ?? "").trim();
-    const [src, setSrc] = React.useState<string>("");
+    const [src, setSrc] = React.useState<string | undefined>(undefined);
 
     React.useEffect(() => {
         let cancelled = false;

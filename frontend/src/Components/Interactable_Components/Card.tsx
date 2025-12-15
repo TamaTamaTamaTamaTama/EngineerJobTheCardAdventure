@@ -1,7 +1,7 @@
 import React, { JSX, useEffect, useRef, useState } from "react";
 import { Card } from "../Types/card.types";
 import ImagePathBuilder from "./ImagePathBuilder";
-import DescriptionParser from "./DescriptionParser";
+import { DescriptionParser } from "./DescriptionParser";
 
 type CardProps = {
     card: Card;

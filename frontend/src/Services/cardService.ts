@@ -1,8 +1,9 @@
-import { Card, OwnedCard, Rarity, Tribe, PagedResult } from "../Components/Types/card.types";
+import { Card, OwnedCard, Rarity, Tribe, PagedResult, CardQuery } from "../Components/Types/card.types";
 import { getCookie } from "./csrf";
+import {ICardService} from "../Interfaces/ICardService";
 
 
-export class CardService {
+export class CardService implements ICardService {
      private baseUrl = '/api/card';
 
      async fetchAllCards(): Promise<Card[]> {
@@ -86,22 +87,7 @@ export class CardService {
         if (!response.ok) throw new Error('Failed to delete card');
     }
 
-    async fetchCards(query: {
-        tribeId?: number | null;
-        rarityId?: number | null;
-        cardPackId?: number | null;
-        minAttack?: number | null;
-        maxAttack?: number | null;
-        minHealth?: number | null;
-        maxHealth?: number | null;
-        minMana?: number | null;
-        maxMana?: number | null;
-        name?: string | null;
-        sort?: string | null;
-        order?: string | null;
-        page?: number;
-        pageSize?: number;
-    }): Promise<PagedResult<Card>> {
+    async fetchCards(query: CardQuery): Promise<PagedResult<Card>> {
         const params = new URLSearchParams();
         if (query.tribeId != null) params.append('tribeId', String(query.tribeId));
         if (query.rarityId != null) params.append('rarityId', String(query.rarityId));
@@ -113,6 +99,7 @@ export class CardService {
         if (query.minMana != null) params.append('minMana', String(query.minMana));
         if (query.maxMana != null) params.append('maxMana', String(query.maxMana));
         if (query.name) params.append('name', String(query.name));
+        if (query.keywordId != null) params.append('keywordId', String(query.keywordId));
         if (query.sort) params.append('sort', query.sort);
         if (query.order) params.append('order', query.order);
         if (query.page != null) params.append('page', String(query.page));

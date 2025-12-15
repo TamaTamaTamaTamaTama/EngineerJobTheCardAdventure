@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { cardServiceInstance } from '../../Services/cardService';
 import { cardPackServiceInstance } from '../../Services/cardPackService';
+import { keywordServiceInstance } from '../../Services/keywordService';
 import { useAuth } from '../Context/AuthContext';
 import { useStats } from '../Context/StatContext';
 import { Card, OwnedCard, PagedResult } from '../Types/card.types';
@@ -32,6 +33,8 @@ export default function CardCollection() {
     const [tribeId, setTribeId] = useState<string>('');
     const [cardPackId, setCardPackId] = useState<string>('');
     const [cardPacks, setCardPacks] = useState<{ id: number; name: string }[]>([]);
+    const [keywords, setKeywords] = useState<{ id: number; name: string }[]>([]);
+    const [selectedKeywordId, setSelectedKeywordId] = useState<string>('');
     const [rarityId, setRarityId] = useState<string>('');
     const [tribes, setTribes] = useState<{ id: number; name: string }[]>([]);
     const [rarities, setRarities] = useState<{ id: number; name: string }[]>([]);
@@ -73,6 +76,12 @@ export default function CardCollection() {
                 } catch (e) {
                     console.error('Failed to load card packs', e);
                 }
+                try {
+                    const kws = await keywordServiceInstance.fetchKeywords();
+                    setKeywords(kws.map(k => ({ id: k.id, name: k.name })));
+                } catch (e) {
+                    console.error('Failed to load keywords', e);
+                }
             } catch (error) {
                 console.error('Error fetching initial data:', error);
             }
@@ -100,14 +109,17 @@ export default function CardCollection() {
                 pageSize: PAGE_SIZE
             });
 
-            setCards(res.items);
+
+            const selectedKeyword = selectedKeywordId ? (keywords.find(k => String(k.id) === selectedKeywordId)?.name ?? '') : '';
+            const filtered = selectedKeyword ? res.items.filter(c => (c.description ?? '').toLowerCase().includes(selectedKeyword.toLowerCase())) : res.items;
+            setCards(filtered);
             setTotalPages(res.totalPages);
             setTotalCount(res.totalCount);
             setPage(res.page);
         } catch (err) {
             console.error('Error fetching paged cards:', err);
         }
-    }, [searchName, minAttack, maxAttack, minHealth, maxHealth, minMana, maxMana, tribeId, cardPackId, rarityId, sortBy, order]);
+    }, [searchName, minAttack, maxAttack, minHealth, maxHealth, minMana, maxMana, tribeId, cardPackId, rarityId, sortBy, order, selectedKeywordId, keywords]);
 
     useEffect(() => {
         if (!isOwnedView) {
@@ -119,11 +131,13 @@ export default function CardCollection() {
 
 
     function paginateOwned(pageToFetch: number) {
-        const total = ownedCards.length;
+        const selectedKeyword = selectedKeywordId ? (keywords.find(k => String(k.id) === selectedKeywordId)?.name ?? '') : '';
+        const ownedFiltered = selectedKeyword ? ownedCards.filter(oc => (oc.card.description ?? '').toLowerCase().includes(selectedKeyword.toLowerCase())) : ownedCards;
+        const total = ownedFiltered.length;
         const pages = total === 0 ? 1 : Math.ceil(total / PAGE_SIZE);
         const current = Math.max(1, Math.min(pageToFetch, pages));
         const start = (current - 1) * PAGE_SIZE;
-        const items = ownedCards.slice(start, start + PAGE_SIZE).map(oc => oc.card);
+        const items = ownedFiltered.slice(start, start + PAGE_SIZE).map(oc => oc.card);
         setCards(items);
         setTotalCount(total);
         setTotalPages(pages);
@@ -237,6 +251,10 @@ export default function CardCollection() {
                             <select className="w-48 input-small" value={cardPackId} onChange={e => setCardPackId(e.target.value)}>
                                 <option value="">Any Pack</option>
                                 {cardPacks.map(p => <option key={p.id} value={String(p.id)}>{p.name}</option>)}
+                            </select>
+                            <select className="w-48 input-small" value={selectedKeywordId} onChange={e => setSelectedKeywordId(e.target.value)}>
+                                <option value="">Any Keyword</option>
+                                {keywords.map(k => <option key={k.id} value={String(k.id)}>{k.name}</option>)}
                             </select>
                             <select className="input-small" value={sortBy} onChange={e => setSortBy(e.target.value)}>
                                 <option value="rarity">Rarity</option>

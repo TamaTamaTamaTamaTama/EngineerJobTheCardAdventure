@@ -1,5 +1,6 @@
 import { AllUpgrades } from "../Components/Types/upgrade.types";
 import { getCookie } from "./csrf";
+import {IUpgradeService} from "../Interfaces/IUpgradeService";
 
 export interface PurchaseUpgradeResponse {
     success: boolean;
@@ -9,7 +10,7 @@ export interface PurchaseUpgradeResponse {
     newProgressPerClick?: number;
 }
 
-class UpgradeService {
+class UpgradeService implements IUpgradeService {
     private baseUrl = `/api/upgrades`;
 
       async getAllUpgrades(): Promise<AllUpgrades> {

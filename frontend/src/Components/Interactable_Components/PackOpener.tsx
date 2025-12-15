@@ -59,7 +59,6 @@ export default function PackOpener(props: PackOpenerProps) {
                 <div className="relative w-full max-w-6xl">
                     <button
                         onClick={() => {
-                            // Only notify parent that the pack was opened when user explicitly closes the modal.
                             if (packResponse && onOpened) onOpened(packResponse);
                             if (onClose) onClose();
                         }}

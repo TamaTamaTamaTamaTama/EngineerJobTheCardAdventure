@@ -1,8 +1,9 @@
 import { Card } from "../Components/Types/card.types";
 import { CardPack, CardPackOpenResponse, CardPackWithPool, CardPackDetails } from "../Components/Types/cardpack.types";
 import { getCookie } from "./csrf";
+import {ICardPackService} from "../Interfaces/ICardPackService";
 
-export class CardPackService {
+export class CardPackService implements ICardPackService {
     private baseUrl = `/api/CardPack`;
 
     async getAvailablePacks(): Promise<CardPack[]> {

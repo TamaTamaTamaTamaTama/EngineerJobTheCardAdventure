@@ -4,7 +4,7 @@ import { inventoryServiceInstance } from "../../Services/inventoryService";
 import PackImage from "../Interactable_Components/ImagePathBuilder";
 import { My_button } from "../Interactable_Components/Button";
 import { cardPackServiceInstance } from "../../Services/cardPackService";
-import PackOpener from "../Interactable_Components/PackOpener2";
+import PackOpener from "../Interactable_Components/PackOpener";
 
 export function PackInventory() {
     const [packs, setPacks] = useState<CardPack[]>([]);

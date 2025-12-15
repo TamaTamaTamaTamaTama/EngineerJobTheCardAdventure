@@ -99,6 +99,7 @@ builder.Services.AddScoped<ICardService, CardService>();
 builder.Services.AddScoped<IUpgradeService, UpgradeService>();
 builder.Services.AddScoped<IStatService, StatService>();
 builder.Services.AddScoped<IImageService, ImageService>();
+builder.Services.AddScoped<IKeywordService, KeywordService>();
 
 var app = builder.Build();
 app.UseRouting();

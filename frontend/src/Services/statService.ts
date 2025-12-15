@@ -1,6 +1,7 @@
 import { getCookie } from './csrf';
+import {IStatService} from "../Interfaces/IStatService";
 
-export class StatService {
+export class StatService implements IStatService {
     private baseUrl = '/api/stats';
 
 

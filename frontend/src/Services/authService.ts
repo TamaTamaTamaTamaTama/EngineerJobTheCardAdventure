@@ -1,7 +1,8 @@
 import { RegisterDto, LoginDto, AuthResponse, ApiError, User } from "../Components/Types/auth.types";
+import {IAuthService} from "../Interfaces/IAuthService";
 import { getCookie } from "./csrf";
 
-class AuthService {
+class AuthService implements IAuthService {
     private baseUrl = `/api/auth`;
 
     async register(userData: RegisterDto): Promise<{ message: string }> {

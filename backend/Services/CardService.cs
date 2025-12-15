@@ -128,6 +128,16 @@ namespace backend.Services
                 query = query.Where(c => EF.Functions.Like(c.Name.ToLower(), $"%{name}%"));
             }
 
+            if (queryParameters.KeywordId.HasValue)
+            {
+                var kw = await _context.Keywords.AsNoTracking().FirstOrDefaultAsync(k => k.Id == queryParameters.KeywordId.Value);
+                if (kw != null && !string.IsNullOrWhiteSpace(kw.Name))
+                {
+                    var key = kw.Name.Trim().ToLower();
+                    query = query.Where(c => EF.Functions.Like((c.Description ?? string.Empty).ToLower(), $"%{key}%"));
+                }
+            }
+
             var sort = queryParameters.Sort?.Trim().ToLower();
             var desc = string.Equals(queryParameters.Order, "desc", StringComparison.OrdinalIgnoreCase);
 

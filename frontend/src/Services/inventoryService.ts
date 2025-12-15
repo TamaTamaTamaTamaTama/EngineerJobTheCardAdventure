@@ -1,9 +1,10 @@
-import { CardPackBuyRequest, CardPackBuyResponse } from "../Components/Types/cardpack.types";
+import { CardPackBuyResponse } from "../Components/Types/cardpack.types";
 import { AddRandomPackResponse, InventoryResponse } from "../Components/Types/inventory.types";
 import { getCookie } from "./csrf";
+import {IInventoryService} from "../Interfaces/IInventoryService";
 
 
-export class InventoryService {
+export class InventoryService implements IInventoryService {
     private baseUrl = '/api/inventory';
 
     async fetchInventory(): Promise<InventoryResponse[]> {

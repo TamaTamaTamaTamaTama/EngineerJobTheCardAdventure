@@ -1,95 +1,105 @@
-import React, { useMemo, useState, useRef, useEffect } from 'react'
-import ReactDOM from 'react-dom'
+import React, { useState, useEffect, useMemo, useRef } from "react";
+import ReactDOM from "react-dom";
+import { keywordServiceInstance } from "../../Services/keywordService";
+import { Keyword } from "../Types/keyword.types";
 
-type Props = {
-    text?: string | null
-    className?: string
-    isLarge?: boolean
-}
+type TooltipItem = { text: string; rect: DOMRect } | null;
 
-const KEY_EXPLANATIONS: Record<string, string> = {
-    Battlecry: 'Battlecry is an effect that triggers when the minion enters play.',
-    Aura: 'Aura is an effect that continuously applies while the card is in play. Stops applying when the card leaves play.',
-    Consume: 'Consume is an effect that triggers when a friendly or an enemy minion dies',
-    'Start of Turn': 'Start of Turn is an effect that triggers at the start of your turn.',
-    'Start of turn': 'Start of Turn is an effect that triggers at the start of your turn.',
-    'End of turn': 'End of Turn is an effect that triggers at the end of your turn.',
-    'End of Turn': 'End of Turn is an effect that triggers at the end of your turn.',
-    Deathrattle: 'Deathrattle is an effect that triggers when the minion dies.',
-    Taunt: 'Taunt is an effect that forces enemy minions to attack this minion first.',
-    Strike: 'Strike is an effect that triggers when this minion attacks.',
-    Mark: 'Mark is an effect that marks a minion for a specified amount of turns',
-    Stalwart: 'Stalwart means this minion is resistant to any "instakill" effects. It only leaves play when its health reaches zero through damage.',
-    Call: 'Call is an effect that calls upon a random Calling minion in your hand a specified amount of times',
-    Calling: 'Calling is an effect that prevents this minion from being played or pulled until it has been called at least this many times, if not played can be called upon more times.',
-    Pull: 'Pull is an effect that summons one enemy minion out of your opponents\' hand onto the enemy board and deals a specified amount of damage.',
-    'Start of Game': 'Start of Game is an effect that triggers at the start of the game, before the first turn.'
-}
+type DescriptionParserProps = {
+    text?: string | null;
+    className?: string;
+    isLarge?: boolean;
+};
 
-const escapeForRegex = (s: string) => s.replace(/[.*+?^${}()|[\\]\\]/g, '\\$&')
+const escapeForRegex = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-export default function DescriptionParser({ text, className, isLarge }: Props) {
-    const t = text || ''
+export function DescriptionParser({ text, className, isLarge }: DescriptionParserProps) {
+    const t = text || '';
+
+    const [keywords, setKeywords] = useState<Keyword[] | null>(null);
+    const [tooltipItem, setTooltipItem] = useState<TooltipItem>(null);
+    const hoverRef = useRef<{ el: HTMLElement | null } | null>(null);
+
+    const keywordMap = useMemo(() => {
+        if (!keywords) return new Map<string, Keyword>();
+        return new Map(keywords.map(kw => [kw.name.toLowerCase(), kw]));
+    }, [keywords]);
+
+    useEffect(() => {
+        let mounted = true;
+        const load = async () => {
+            try {
+                const res = await keywordServiceInstance.fetchKeywords();
+                if (mounted) setKeywords(res);
+            } catch (err) {
+                console.error(err);
+            }
+        };
+        void load();
+        return () => { mounted = false; };
+    }, []);
 
     const segments = useMemo(() => {
-        if (!t) return [] as Array<string | { keyword: string, index: number }>
+        if (!t || !keywords) return [] as Array<string | { keyword: string, index: number }>;
 
-        const keys = Object.keys(KEY_EXPLANATIONS).sort((a, b) => b.length - a.length).map(k => escapeForRegex(k))
-        if (keys.length === 0) return [t]
+        const keys = keywords
+            .map(k => k.name)
+            .sort((a, b) => b.length - a.length)
+            .map(escapeForRegex);
 
-        const patternParts = keys.map(k => `${k}(?:\\(\\d+\\))?`)
-        const pattern = new RegExp(patternParts.join('|'), 'g')
+        if (keys.length === 0) return [t];
 
-        const out: Array<string | { keyword: string, index: number }> = []
-        let lastIndex = 0
-        let m: RegExpExecArray | null
+        const patternParts = keys.map(k => `${k}(?:\\(\\d+\\))?`);
+        const pattern = new RegExp(patternParts.join('|'), 'g');
+
+        const out: Array<string | { keyword: string, index: number }> = [];
+        let lastIndex = 0;
+        let m: RegExpExecArray | null;
+
         while ((m = pattern.exec(t)) !== null) {
-            const idx = m.index
-            if (idx > lastIndex) out.push(t.substring(lastIndex, idx))
-            out.push({ keyword: m[0], index: idx })
-            lastIndex = pattern.lastIndex
+            const idx = m.index;
+            if (idx > lastIndex) out.push(t.substring(lastIndex, idx));
+            out.push({ keyword: m[0], index: idx });
+            lastIndex = pattern.lastIndex;
         }
-        if (lastIndex < t.length) out.push(t.substring(lastIndex))
-        return out
-    }, [t])
+        if (lastIndex < t.length) out.push(t.substring(lastIndex));
+        return out;
 
+    }, [t, keywords]);
 
-    const [tooltipItem, setTooltipItem] = useState<{ text: string; rect: DOMRect } | null>(null)
-    const hoverRef = useRef<{ el: HTMLElement | null } | null>(null)
+    const showTooltip = (el: HTMLElement, content: string) => {
+        const rect = el.getBoundingClientRect();
+        hoverRef.current = { el };
+        setTooltipItem({ text: content, rect });
+    };
+
+    const hideTooltip = () => {
+        hoverRef.current = null;
+        setTooltipItem(null);
+    };
 
     useEffect(() => {
         const onScroll = () => {
-            if (!hoverRef.current || !tooltipItem) return
-            const el = hoverRef.current.el
-            if (!el) return
-            const rect = el.getBoundingClientRect()
-            setTooltipItem({ text: tooltipItem.text, rect })
-        }
-        window.addEventListener('scroll', onScroll, true)
-        window.addEventListener('resize', onScroll)
+            if (!hoverRef.current || !tooltipItem || !hoverRef.current.el) return;
+
+            const rect = hoverRef.current.el.getBoundingClientRect();
+            setTooltipItem({ text: tooltipItem.text, rect });
+        };
+
+        window.addEventListener('scroll', onScroll, true);
+        window.addEventListener('resize', onScroll);
         return () => {
-            window.removeEventListener('scroll', onScroll, true)
-            window.removeEventListener('resize', onScroll)
-        }
-    }, [tooltipItem])
+            window.removeEventListener('scroll', onScroll, true);
+            window.removeEventListener('resize', onScroll);
+        };
+    }, [tooltipItem]);
 
-    const NO_NEWLINE_KEYS = new Set(['Pull', 'Call', 'Mark'])
+    const TooltipPortal = ({ item }: { item: TooltipItem }) => {
+        if (!item) return null;
 
-    const showTooltip = (el: HTMLElement, content: string) => {
-        const rect = el.getBoundingClientRect()
-        hoverRef.current = { el }
-        setTooltipItem({ text: content, rect })
-    }
+        const left = item.rect.left + item.rect.width / 2;
+        const top = window.scrollY + item.rect.top;
 
-    const hideTooltip = () => {
-        hoverRef.current = null
-        setTooltipItem(null)
-    }
-
-    const TooltipPortal = ({ item }: { item: { text: string; rect: DOMRect } | null }) => {
-        if (!item) return null
-        const left = item.rect.left + item.rect.width / 2
-        const top = window.scrollY + item.rect.top
         const style: React.CSSProperties = {
             position: 'absolute',
             left: left,
@@ -97,56 +107,98 @@ export default function DescriptionParser({ text, className, isLarge }: Props) {
             transform: 'translate(-50%, -110%)',
             zIndex: 9999,
             maxWidth: 480
-        }
+        };
+
         const node = (
             <div style={style}>
                 <div className="w-full p-3 rounded shadow-2xl bg-gray-900 text-gray-100 text-sm md:text-base" style={{ maxWidth: 480 }}>
                     {item.text}
                 </div>
             </div>
-        )
-        return ReactDOM.createPortal(node, document.body)
-    }
+        );
+        return ReactDOM.createPortal(node, document.body);
+    };
 
-    if (!t) return null
+
+    const generateTooltipText = (keywordData: Keyword, valueMatch: RegExpMatchArray | null): string => {
+        let description = keywordData.description;
+
+        const value = valueMatch ? valueMatch[1] : null;
+
+        if (value) {
+            const nameLower = keywordData.name.toLowerCase();
+
+            const dynamicPlaceholder = /a specified amount of times/g;
+            const dynamicPlaceholder2 = /a specified amount of/g;
+            if (nameLower === 'calling' || nameLower === 'mark' || nameLower === 'call') {
+                if (value === '1') {
+                    return description.replace(dynamicPlaceholder, '1 time');
+                } else {
+                    return description.replace(dynamicPlaceholder, `${value} times`);
+                }
+            }
+            else {
+                if (nameLower === 'pull') {
+                    return description.replace(dynamicPlaceholder2, `${value}`);
+                }
+            }
+        }
+
+        return description;
+    };
+
+
+    if (!t || !keywords) return <div>{t}</div>;
 
     return (
         <div className={className}>
-            <span style={{ fontSize: 'inherit', lineHeight: 'inherit' }}>
+            <span style={{ fontSize: isLarge ? 18 : 'inherit', lineHeight: 'inherit' }}>
                 {segments.map((s, idx) => {
-                    if (typeof s === 'string') return <span key={idx}>{s}</span>
-                    const kw = s.keyword
-                    const kwIndex = s.index
-                    const numMatch = kw.match(/\((\d+)\)/)
-                    const baseKey = kw.replace(/\(\d+\)/, '').trim()
-                    let tooltipText = KEY_EXPLANATIONS[baseKey] || ''
-                    if (baseKey === 'Mark' && numMatch) {
-                        tooltipText = `An effect that marks a minion for ${numMatch[1]} turns.`
+                    if (typeof s === 'string') {
+                        return <span key={idx}>{s}</span>;
                     }
 
-                    const hasPriorNonWhitespace = t.slice(0, kwIndex).trim().length > 0
+                    const kwWithNum = s.keyword;
+                    const kwIndex = s.index;
+
+
+                    const valueMatch = kwWithNum.match(/\((\d+)\)/);
+                    const baseKey = kwWithNum.replace(/\(\d+\)/, '').trim();
+                    const lowerBaseKey = baseKey.toLowerCase();
+
+                    const keywordData = keywordMap.get(lowerBaseKey);
+
+                    if (!keywordData) return <span key={idx}>{kwWithNum}</span>;
+
+
+                    const tooltipText = generateTooltipText(keywordData, valueMatch);
+
+                    const needsNewline = keywordData.isNewline;
+
+                    const descTrimStart = t.trimStart();
+                    const isFirstWordLiteral = descTrimStart.toLowerCase().startsWith(baseKey.toLowerCase());
 
                     return (
                         <React.Fragment key={idx}>
+                            {needsNewline && !isFirstWordLiteral && <br />}
 
-                            {hasPriorNonWhitespace && !NO_NEWLINE_KEYS.has(baseKey) && <br />}
                             <span className="inline-block relative">
                                 <span
-                                    className="font-semibold cursor-help"
+                                    className={`font-semibold cursor-help ${isLarge ? 'text-lg' : ''}`}
                                     onMouseEnter={e => showTooltip(e.currentTarget as HTMLElement, tooltipText)}
-                                    onMouseLeave={() => hideTooltip()}
+                                    onMouseLeave={hideTooltip}
                                     onFocus={e => showTooltip(e.currentTarget as HTMLElement, tooltipText)}
-                                    onBlur={() => hideTooltip()}
+                                    onBlur={hideTooltip}
                                     tabIndex={0}
                                 >
-                                    {kw}
+                                    {kwWithNum}
                                 </span>
                             </span>
                         </React.Fragment>
-                    )
+                    );
                 })}
             </span>
             <TooltipPortal item={tooltipItem} />
         </div>
-    )
+    );
 }
