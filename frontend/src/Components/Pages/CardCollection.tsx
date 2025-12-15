@@ -103,16 +103,13 @@ export default function CardCollection() {
                 tribeId: tribeId !== '' ? Number(tribeId) : undefined,
                 rarityId: rarityId !== '' ? Number(rarityId) : undefined,
                 cardPackId: cardPackId !== '' ? Number(cardPackId) : undefined,
+                keywordId: selectedKeywordId !== '' ? Number(selectedKeywordId) : undefined,
                 sort: sortBy,
                 order: order,
                 page: pageToFetch,
                 pageSize: PAGE_SIZE
             });
-
-
-            const selectedKeyword = selectedKeywordId ? (keywords.find(k => String(k.id) === selectedKeywordId)?.name ?? '') : '';
-            const filtered = selectedKeyword ? res.items.filter(c => (c.description ?? '').toLowerCase().includes(selectedKeyword.toLowerCase())) : res.items;
-            setCards(filtered);
+            setCards(res.items);
             setTotalPages(res.totalPages);
             setTotalCount(res.totalCount);
             setPage(res.page);
