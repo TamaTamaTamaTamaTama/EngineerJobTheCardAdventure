@@ -78,7 +78,7 @@ export const CardVisual = (props: CardProps): JSX.Element => {
                                     <span className={`inline-block bg-gray-900/70 text-gray-100 italic ${props.isLarge ? 'text-lg px-4 py-1 rounded-md' : 'text-base px-3 py-1 rounded-md'}`}>{props.card.tribe?.name || "No Tribe"}</span>
                                 </div>
                                 <div className="flex justify-end">
-                                    <div className={`inline-flex items-center justify-center bg-black/75 text-white font-semibold ${props.isLarge ? 'text-lg px-4 py-1 rounded-md' : 'text-sm px-3 py-1 rounded-md'}`}>{`#${props.card.id - 249}`}</div>
+                                    <div className={`inline-flex items-center justify-center bg-black/75 text-white font-semibold ${props.isLarge ? 'text-lg px-4 py-1 rounded-md' : 'text-sm px-3 py-1 rounded-md'}`}>{`#${props.card.id}`}</div>
                                 </div>
                             </div>
                         </div>

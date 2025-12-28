@@ -567,7 +567,8 @@ namespace backend.Migrations
 
                     b.HasIndex("CardId");
 
-                    b.HasIndex("UserId");
+                    b.HasIndex("UserId", "CardId")
+                        .IsUnique();
 
                     b.ToTable("UserCollections");
                 });
@@ -594,7 +595,8 @@ namespace backend.Migrations
 
                     b.HasIndex("CardPackId");
 
-                    b.HasIndex("UserId");
+                    b.HasIndex("UserId", "CardPackId")
+                        .IsUnique();
 
                     b.ToTable("UserInventories");
                 });

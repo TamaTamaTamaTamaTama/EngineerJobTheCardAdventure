@@ -64,6 +64,14 @@ namespace backend.Data
                     .HasConversion<string>()
                     .HasMaxLength(20)
                     .HasDefaultValueSql($"'{UpgradeType.Gold}'"); 
+
+            modelBuilder.Entity<UserCollections>()
+                .HasIndex(uc => new { uc.UserId, uc.CardId })
+                .IsUnique();
+
+            modelBuilder.Entity<UserInventory>()
+                .HasIndex(uc => new { uc.UserId, uc.CardPackId})
+                .IsUnique();
         }
     }
 }
