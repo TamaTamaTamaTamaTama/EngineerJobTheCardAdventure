@@ -50,7 +50,9 @@ namespace backend.Data
            });
 
             modelBuilder.Entity<PityTimer>()
-                .HasIndex(p => new { p.UserId, p.CardPackId });
+                .HasIndex(p => new { p.UserId, p.CardPackId })
+                .IsUnique();
+
 
             modelBuilder.Entity<PackRarityProbabilities>()
                 .HasIndex(p => p.CardPackId);

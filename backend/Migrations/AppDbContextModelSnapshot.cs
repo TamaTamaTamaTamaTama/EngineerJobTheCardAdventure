@@ -368,7 +368,8 @@ namespace backend.Migrations
 
                     b.HasIndex("CardPackId");
 
-                    b.HasIndex("UserId", "CardPackId");
+                    b.HasIndex("UserId", "CardPackId")
+                        .IsUnique();
 
                     b.ToTable("PityTimers");
                 });

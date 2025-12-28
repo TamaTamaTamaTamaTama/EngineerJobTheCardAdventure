@@ -85,7 +85,20 @@ export default function Clicker() {
                             <div className="muted-progress-text">Auto-save in: {secondsLeft}s</div>
                         )}
                     </h1>
-                    <My_button label={isLockoutActive ? `Cooldown (${lockoutSeconds}s)` : 'Click me!'} handleClick={clickGold} disabled={isLockoutActive} />
+                    <div>
+                        <img
+                            src={overlay.pendingCoins > 0 ? "/Images/UI/Coin_pending.jpg" : "/Images/UI/Coin.jpg"}
+                            alt={isLockoutActive ? `Cooldown (${lockoutSeconds}s)` : 'Click to earn gold'}
+                            role="button"
+                            tabIndex={isLockoutActive ? -1 : 0}
+                            aria-disabled={isLockoutActive}
+                            onClick={() => { if (!isLockoutActive) clickGold(); }}
+                            onKeyDown={(e) => { if (!isLockoutActive && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); clickGold(); } }}
+                            title={isLockoutActive ? `Cooldown (${lockoutSeconds}s)` : 'Click me!'}
+                            style={{ width: '80%', height: '80%', objectFit: 'cover', cursor: isLockoutActive ? 'not-allowed' : 'pointer', opacity: isLockoutActive ? 0.5 : 1 }}
+                        />
+                    </div>
+
                     {overlay.pendingCoins > 0 && (
                         <button className="ml-3 btn-secondary" onMouseDown={() => void flushLocalOverlay(true)}>Save pending</button>
                     )}
@@ -93,13 +106,25 @@ export default function Clicker() {
                 <div>
                     <div className="mb-4">
                         <h1 className="text-4xl font-bold mb-4">When you reach 100% you will unlock a random CardPack!</h1>
-                        <div className="text-6xl font-bold mb-4">{Math.floor(statDisplay.currentProgress)}%</div>
                         <div className="muted-progress-text mb-2">Progress per click: {statDisplay.progressPerClick ?? statState.progressPerClick}%</div>
                         <div className="progress-container" style={{ backgroundColor: 'var(--muted)' }}>
                             <div className="progress-fill" style={{ width: `${statDisplay.currentProgress}%` }} />
                         </div>
                     </div>
-                    <My_button label={isProgressLocked ? 'Locked — awaiting award' : isLockoutActive ? `Cooldown (${lockoutSeconds}s)` : 'Click me!'} handleClick={clickProgress} disabled={isProgressLocked || isLockoutActive} />
+
+                    <img
+                        src="/Images/UI/Chest_closed.png"
+                        alt={isLockoutActive ? `Cooldown (${lockoutSeconds}s)` : 'Click to earn gold'}
+                        role="button"
+                        tabIndex={isLockoutActive ? -1 : 0}
+                        aria-disabled={isLockoutActive}
+                        onClick={() => { if (!isLockoutActive) clickProgress(); }}
+                        onKeyDown={(e) => { if (!isLockoutActive && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); clickProgress(); } }}
+                        title={isLockoutActive ? `Cooldown (${lockoutSeconds}s)` : 'Click me!'}
+                        style={{ width: '80%', height: '80%', objectFit: 'cover', cursor: isLockoutActive ? 'not-allowed' : 'pointer', opacity: isLockoutActive ? 0.5 : 1 }}
+                    />
+
+
                 </div>
             </div>
             <div className="w-full flex justify-center mt-4">
