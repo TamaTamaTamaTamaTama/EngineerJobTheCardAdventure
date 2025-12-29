@@ -40,7 +40,7 @@ namespace Backend.Tests.Integration
             ctx.Users.Add(user);
             await ctx.SaveChangesAsync();
 
-            ctx.UserInventories.Add(new UserInventory { UserId = user.Id, CardPackId = pack.Id, Quantity = 1 });
+            ctx.UserInventories.Add(ObjectFactory.CreateUserInventory(user, pack, 1));
             await ctx.SaveChangesAsync();
 
             var service = new CardPackService(ctx);
@@ -129,7 +129,7 @@ namespace Backend.Tests.Integration
             ctx.Users.Add(user);
             await ctx.SaveChangesAsync();
 
-            ctx.UserInventories.Add(new UserInventory { UserId = user.Id, CardPackId = pack.Id, Quantity = 1 });
+            ctx.UserInventories.Add(ObjectFactory.CreateUserInventory(user, pack, 1));
 
      
             var pity = ObjectFactory.CreatePityTimer(user, pack, legendaryCounter: 0);
@@ -171,7 +171,7 @@ namespace Backend.Tests.Integration
             ctx.Users.Add(user);
             await ctx.SaveChangesAsync();
 
-            ctx.UserInventories.Add(new UserInventory { UserId = user.Id, CardPackId = pack.Id, Quantity = 1 });
+            ctx.UserInventories.Add(ObjectFactory.CreateUserInventory(user, pack, 1));
 
   
             var pity = ObjectFactory.CreatePityTimer(user, pack, exaltedCounter: 1, legendaryCounter: 2);
@@ -227,7 +227,7 @@ namespace Backend.Tests.Integration
             await ctx.SaveChangesAsync();
 
   
-            var inventory = new UserInventory { UserId = user.Id, CardPackId = pack.Id, Quantity = 2 };
+            var inventory = ObjectFactory.CreateUserInventory(user, pack, 2);
             ctx.UserInventories.Add(inventory);
 
       

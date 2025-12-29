@@ -19,7 +19,7 @@ namespace Backend.Tests.Integration
             result1.Should().BeNull();
 
             
-            var user = new User { Id = "u1", Email = "u@x.com", UserName = "u1", TotalCoins = 100 };
+            var user = ObjectFactory.CreateUser(u => { u.Id = "u1"; u.Email = "u@x.com"; u.UserName = "u1"; u.TotalCoins = 100; });
             ctx.Users.Add(user);
             await ctx.SaveChangesAsync();
 
@@ -31,10 +31,10 @@ namespace Backend.Tests.Integration
         public async Task PurchaseUpgradeAsync_ReturnsNull_WhenInsufficientFunds()
         {
             await using var ctx = await DbTestHelper.CreateSqliteContextAsync();
-            var user = new User { Id = "u2", Email = "a@b.com", UserName = "u2", TotalCoins = 5 };
+            var user = ObjectFactory.CreateUser(u => { u.Id = "u2"; u.Email = "a@b.com"; u.UserName = "u2"; u.TotalCoins = 5; });
             ctx.Users.Add(user);
 
-            var upgrade = new Upgrades { Id = 1, Name = "Big", Cost = 100, Impact = 1, Description = "desc", Update = UpgradeType.Gold };
+            var upgrade = ObjectFactory.CreateUpgrade(upg => { upg.Id = 1; upg.Name = "Big"; upg.Cost = 100; upg.Impact = 1; upg.Description = "desc"; upg.Update = UpgradeType.Gold; });
             ctx.Upgrades.Add(upgrade);
             await ctx.SaveChangesAsync();
 
@@ -47,13 +47,13 @@ namespace Backend.Tests.Integration
         public async Task PurchaseUpgradeAsync_ReturnsAlreadyOwned_WhenOwned()
         {
             await using var ctx = await DbTestHelper.CreateSqliteContextAsync();
-            var user = new User { Id = "u3", Email = "a@b.com", UserName = "u3", TotalCoins = 1000 };
+            var user = ObjectFactory.CreateUser(u => { u.Id = "u3"; u.Email = "a@b.com"; u.UserName = "u3"; u.TotalCoins = 1000; });
             ctx.Users.Add(user);
 
-            var upgrade = new Upgrades { Id = 2, Name = "OwnedUpgrade", Cost = 10, Impact = 2, Description = "desc", Update = UpgradeType.Gold };
+            var upgrade = ObjectFactory.CreateUpgrade(upg => { upg.Id = 2; upg.Name = "OwnedUpgrade"; upg.Cost = 10; upg.Impact = 2; upg.Description = "desc"; upg.Update = UpgradeType.Gold; });
             ctx.Upgrades.Add(upgrade);
 
-            var owned = new UserUpgrades { UserId = user.Id, UpgradeId = upgrade.Id, IsOwned = true };
+            var owned = ObjectFactory.CreateUserUpgrade(user, upgrade, true);
             ctx.UserUpgrades.Add(owned);
 
             await ctx.SaveChangesAsync();
@@ -70,10 +70,10 @@ namespace Backend.Tests.Integration
         public async Task PurchaseUpgradeAsync_SucceedsAndAppliesGoldUpgrade()
         {
             await using var ctx = await DbTestHelper.CreateSqliteContextAsync();
-            var user = new User { Id = "u4", Email = "x@x.com", UserName = "u4", TotalCoins = 500, GoldPerClick = 1 };
+            var user = ObjectFactory.CreateUser(u => { u.Id = "u4"; u.Email = "x@x.com"; u.UserName = "u4"; u.TotalCoins = 500; u.GoldPerClick = 1; });
             ctx.Users.Add(user);
 
-            var upgrade = new Upgrades { Id = 3, Name = "GoldUp", Cost = 100, Impact = 5, Description = "desc", Update = UpgradeType.Gold };
+            var upgrade = ObjectFactory.CreateUpgrade(upg => { upg.Id = 3; upg.Name = "GoldUp"; upg.Cost = 100; upg.Impact = 5; upg.Description = "desc"; upg.Update = UpgradeType.Gold; });
             ctx.Upgrades.Add(upgrade);
 
             await ctx.SaveChangesAsync();

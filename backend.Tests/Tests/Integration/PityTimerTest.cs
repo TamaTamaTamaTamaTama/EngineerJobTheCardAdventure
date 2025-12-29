@@ -43,7 +43,7 @@ public class PityTimerTest
         var pityTimer = ObjectFactory.CreatePityTimer(user, pack, legendaryCounter: 2);
 
 
-        var inventory = new UserInventory { UserId = user.Id, CardPackId = pack.Id, Quantity = 1 };
+        var inventory = ObjectFactory.CreateUserInventory(user, pack, 1);
 
         ctx.CardPacks.Add(pack);
         ctx.Cards.AddRange(commonCard, legendaryCard);

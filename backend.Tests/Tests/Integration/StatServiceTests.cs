@@ -27,7 +27,8 @@ namespace Backend.Tests.Integration
             await using var context = await DbTestHelper.CreateSqliteContextAsync();
             var userId = "rollback-user";
             
-            context.Users.Add(new User { Id = userId, TotalCoins = 0, CurrentProgressOnRandomPack = 99 });
+            var user = ObjectFactory.CreateUser(u => { u.Id = userId; u.TotalCoins = 0; u.CurrentProgressOnRandomPack = 99; });
+            context.Users.Add(user);
             await context.SaveChangesAsync();
 
             _mockInventory.Setup(x => x.AddRandomCardPackAsync(userId))
@@ -56,7 +57,8 @@ namespace Backend.Tests.Integration
         {
             await using var context = await DbTestHelper.CreateSqliteContextAsync();
             var userId = "overflow-user";
-            context.Users.Add(new User { Id = userId, CurrentProgressOnRandomPack = 90 });
+            var user2 = ObjectFactory.CreateUser(u => { u.Id = userId; u.CurrentProgressOnRandomPack = 90; });
+            context.Users.Add(user2);
             await context.SaveChangesAsync();
 
             _mockInventory.Setup(x => x.AddRandomCardPackAsync(It.IsAny<string>()))

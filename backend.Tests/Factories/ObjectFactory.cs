@@ -197,5 +197,28 @@ namespace Backend.Tests.Factories
             customize?.Invoke(timer);
             return timer;
         }
+
+
+        public static UserInventory CreateUserInventory(User user, CardPack pack, int quantity = 1)
+        {
+            return new UserInventory { UserId = user.Id, CardPackId = pack.Id, Quantity = quantity };
+        }
+
+        public static UserCollections CreateUserCollections(User user, Card card, int quantity = 1)
+        {
+            return new UserCollections { UserId = user.Id, CardId = card.Id, Quantity = quantity };
+        }
+
+        public static Upgrades CreateUpgrade(Action<Upgrades>? customize = null)
+        {
+            var u = new Upgrades { Id = new Faker().Random.Int(1, 10000), Name = "Upgrade", Cost = 100, Impact = 1, Description = "desc", Update = UpgradeType.Gold };
+            customize?.Invoke(u);
+            return u;
+        }
+
+        public static UserUpgrades CreateUserUpgrade(User user, Upgrades upgrade, bool isOwned = true)
+        {
+            return new UserUpgrades { UserId = user.Id, UpgradeId = upgrade.Id, IsOwned = isOwned };
+        }
     }
 }
