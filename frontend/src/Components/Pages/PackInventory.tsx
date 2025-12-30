@@ -15,6 +15,25 @@ export function PackInventory() {
     const [activePackId, setActivePackId] = useState<number | null>(null);
     const [activePackCount, setActivePackCount] = useState<number>(1);
     const [packOpenResponse, setPackOpenResponse] = useState<any | null>(null);
+    const [dialogMessage, setDialogMessage] = useState<string | null>(null);
+
+    const extractShortMessage = (raw: any) => {
+        try {
+            let s = (raw?.message ?? String(raw ?? "") ?? "").toString();
+            if (!s) return "Whoops — something went wrong.";
+            s = s.split("\n")[0].trim();
+            const parts = s.split(":");
+            const last = parts[parts.length - 1].trim();
+            return last || s;
+        } catch (e) {
+            return "Whoops — something went wrong.";
+        }
+    };
+
+    const showError = (err: any) => {
+        const short = extractShortMessage(err);
+        setDialogMessage(short);
+    };
 
     useEffect(() => {
         let mounted = true;
@@ -66,6 +85,7 @@ export function PackInventory() {
             }
         }).catch(error => {
             console.error("Failed to open pack:", error);
+            showError(error);
         });
     }
 
@@ -92,6 +112,7 @@ export function PackInventory() {
             setActivePackCount(count);
         } catch (error) {
             console.error("Failed to open pack for beta:", error);
+            showError(error);
         }
     }
 
@@ -135,7 +156,7 @@ export function PackInventory() {
                                             disabled={count <= 0}
                                         />
                                         <My_button
-                                            label="Animation Open"
+                                            label="Open pack"
                                             handleClick={() => { handleAnimationOpening(pack.id, 1) }}
                                             disabled={count <= 0}
                                         />
@@ -158,6 +179,23 @@ export function PackInventory() {
                         setPackOpenResponse(null);
                     }}
                 />
+            )}
+
+            {dialogMessage && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
+                    <div className="bg-white rounded p-4 shadow max-w-md mx-4">
+                        <div className="text-lg font-semibold mb-2">Whoops</div>
+                        <div className="mb-4 break-words">{dialogMessage}</div>
+                        <div className="text-right">
+                            <button
+                                className="px-3 py-1 rounded bg-blue-600 text-white"
+                                onClick={() => setDialogMessage(null)}
+                            >
+                                Close
+                            </button>
+                        </div>
+                    </div>
+                </div>
             )}
         </div>
     );

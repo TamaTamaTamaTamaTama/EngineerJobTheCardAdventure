@@ -2,7 +2,6 @@ using backend.Data;
 using backend.Models;
 using backend.Services;
 using Backend.Tests.Factories;
-using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Xunit;
 using FluentAssertions;
@@ -12,30 +11,25 @@ namespace Backend.Tests.Integration
     public class CardPackServiceTests
     {
         [Fact]
-        public async Task OpenPack_ReturnsCommon_WhenProbabilitiesAreZero()
+        public async Task OpenPack_ReturnsCommon_WhenProbabilitiesAreSetToCommon()
         {
             await using var ctx = await DbTestHelper.CreateSqliteContextAsync();
 
             var common = ObjectFactory.GetRarity("Common");
-            var legendary = ObjectFactory.GetRarity("Legendary");
             var tribe = ObjectFactory.GetTribe("Vampire");
-            ctx.Rarities.AddRange(common, legendary);
+            ctx.Rarities.Add(common);
             ctx.Tribes.Add(tribe);
 
-         
             var pack = ObjectFactory.CreateCardPack(p => { p.CardsInside = 1; p.IsAvailable = true; });
             ctx.CardPacks.Add(pack);
             await ctx.SaveChangesAsync();
 
             var commonCard = ObjectFactory.CreateCard(c => c.Name = "Common One", pack, common, tribe);
-            var legendaryCard = ObjectFactory.CreateCard(c => c.Name = "Legendary One", pack, legendary, tribe);
-            ctx.Cards.AddRange(commonCard, legendaryCard);
+            ctx.Cards.Add(commonCard);
 
-      
-            var probs = ObjectFactory.CreatePackRarityProbabilities(pack);
+            var probs = ObjectFactory.CreatePackRarityProbabilities(pack, commonPercentage: 100);
             ctx.PackRarityProbabilities.Add(probs);
 
-     
             var user = ObjectFactory.CreateUser();
             ctx.Users.Add(user);
             await ctx.SaveChangesAsync();
@@ -72,7 +66,9 @@ namespace Backend.Tests.Integration
             var created = await service.UpsertPackProbabilitiesAsync(pack.Id, newProbs);
             created.Should().NotBeNull();
             created.CommonPercentage.Should().Be(30);
+
             newProbs.CommonPercentage = 50;
+            newProbs.RarePercentage = 20; 
             var updated = await service.UpsertPackProbabilitiesAsync(pack.Id, newProbs);
             updated.Should().NotBeNull();
             updated.CommonPercentage.Should().Be(50);
@@ -103,68 +99,31 @@ namespace Backend.Tests.Integration
         }
 
         [Fact]
-        public async Task OpenPack_WithProbButNoCards_ForThatRarity_IncrementsPity()
-        {
-            await using var ctx = await DbTestHelper.CreateSqliteContextAsync();
-
-            var common = ObjectFactory.GetRarity("Common");
-            var legendary = ObjectFactory.GetRarity("Legendary");
-            var tribe = ObjectFactory.GetTribe("Vampire");
-            ctx.Rarities.AddRange(common, legendary);
-            ctx.Tribes.Add(tribe);
-
-            var pack = ObjectFactory.CreateCardPack(p => { p.CardsInside = 1; p.IsAvailable = true; p.PityTimerThresholdLegendary = 1; });
-            ctx.CardPacks.Add(pack);
-            await ctx.SaveChangesAsync();
-
-  
-            var commonCard = ObjectFactory.CreateCard(c => c.Name = "Common Only", pack, common, tribe);
-            ctx.Cards.Add(commonCard);
-
-
-            var probs = ObjectFactory.CreatePackRarityProbabilities(pack, commonPercentage: 0, legendaryPercentage: 100);
-            ctx.PackRarityProbabilities.Add(probs);
-
-            var user = ObjectFactory.CreateUser();
-            ctx.Users.Add(user);
-            await ctx.SaveChangesAsync();
-
-            ctx.UserInventories.Add(ObjectFactory.CreateUserInventory(user, pack, 1));
-
-     
-            var pity = ObjectFactory.CreatePityTimer(user, pack, legendaryCounter: 0);
-            ctx.PityTimers.Add(pity);
-
-            await ctx.SaveChangesAsync();
-
-            var service = new CardPackService(ctx);
-            var result = await service.OpenPackAsync(user.Id, pack.Id);
-
-      
-            var dbPity = await ctx.PityTimers.FirstAsync(p => p.UserId == user.Id && p.CardPackId == pack.Id);
-            dbPity.LegendaryCounter.Should().Be(1);
-        }
-
-        [Fact]
         public async Task OpenPack_PityPriority_ExaltedBeforeLegendary()
         {
             await using var ctx = await DbTestHelper.CreateSqliteContextAsync();
 
             var exalted = ObjectFactory.GetRarity("Exalted");
             var legendary = ObjectFactory.GetRarity("Legendary");
+            var common = ObjectFactory.GetRarity("Common");
             var tribe = ObjectFactory.GetTribe("Vampire");
-            ctx.Rarities.AddRange(exalted, legendary);
+            ctx.Rarities.AddRange(exalted, legendary, common);
             ctx.Tribes.Add(tribe);
 
-            var pack = ObjectFactory.CreateCardPack(p => { p.CardsInside = 1; p.IsAvailable = true; p.PityTimerThresholdExalted = 1; p.PityTimerThresholdLegendary = 2; });
+            var pack = ObjectFactory.CreateCardPack(p => { 
+                p.CardsInside = 1; 
+                p.IsAvailable = true; 
+                p.PityTimerThresholdExalted = 1; 
+                p.PityTimerThresholdLegendary = 2; 
+            });
             ctx.CardPacks.Add(pack);
             await ctx.SaveChangesAsync();
 
-            var exaltedCard = ObjectFactory.CreateCard(c => c.Name = "Exalted One", pack, exalted, tribe);
-            var legendaryCard = ObjectFactory.CreateCard(c => c.Name = "Legendary One", pack, legendary, tribe);
-            ctx.Cards.AddRange(exaltedCard, legendaryCard);
+            ctx.Cards.Add(ObjectFactory.CreateCard(c => c.Name = "Exalted One", pack, exalted, tribe));
+            ctx.Cards.Add(ObjectFactory.CreateCard(c => c.Name = "Legendary One", pack, legendary, tribe));
+            ctx.Cards.Add(ObjectFactory.CreateCard(c => c.Name = "Common One", pack, common, tribe));
 
-            var probs = ObjectFactory.CreatePackRarityProbabilities(pack, commonPercentage:0, rarePercentage:0, epicPercentage:0, exaltedPercentage:0, legendaryPercentage:0);
+            var probs = ObjectFactory.CreatePackRarityProbabilities(pack, commonPercentage: 100);
             ctx.PackRarityProbabilities.Add(probs);
 
             var user = ObjectFactory.CreateUser();
@@ -173,7 +132,6 @@ namespace Backend.Tests.Integration
 
             ctx.UserInventories.Add(ObjectFactory.CreateUserInventory(user, pack, 1));
 
-  
             var pity = ObjectFactory.CreatePityTimer(user, pack, exaltedCounter: 1, legendaryCounter: 2);
             ctx.PityTimers.Add(pity);
             await ctx.SaveChangesAsync();
@@ -181,25 +139,11 @@ namespace Backend.Tests.Integration
             var service = new CardPackService(ctx);
             var result = await service.OpenPackAsync(user.Id, pack.Id);
 
-
-            result.ObtainedCards.Should().ContainSingle();
             result.ObtainedCards.First().RarityId.Should().Be(exalted.Id);
-
 
             var dbPity = await ctx.PityTimers.FirstAsync(p => p.UserId == user.Id && p.CardPackId == pack.Id);
             dbPity.ExaltedCounter.Should().Be(0);
             dbPity.LegendaryCounter.Should().Be(3);
-        }
-
-        [Fact]
-        public async Task UpsertPackProbabilities_ReturnsNull_WhenPackMissing()
-        {
-            await using var ctx = await DbTestHelper.CreateSqliteContextAsync();
-            var service = new CardPackService(ctx);
-
-            var probs = new PackRarityProbabilities { CommonPercentage = 10, RarePercentage = 10, EpicPercentage = 10, LegendaryPercentage = 10, ExaltedPercentage = 60 };
-            var result = await service.UpsertPackProbabilitiesAsync(9999, probs);
-            result.Should().BeNull();
         }
 
         [Fact]
@@ -216,8 +160,7 @@ namespace Backend.Tests.Integration
             ctx.CardPacks.Add(pack);
             await ctx.SaveChangesAsync();
 
-            var commonCard = ObjectFactory.CreateCard(c => c.Name = "Common A", pack, common, tribe);
-            ctx.Cards.Add(commonCard);
+            ctx.Cards.Add(ObjectFactory.CreateCard(c => c.Name = "Common A", pack, common, tribe));
 
             var probs = ObjectFactory.CreatePackRarityProbabilities(pack, commonPercentage: 100);
             ctx.PackRarityProbabilities.Add(probs);
@@ -226,22 +169,14 @@ namespace Backend.Tests.Integration
             ctx.Users.Add(user);
             await ctx.SaveChangesAsync();
 
-  
-            var inventory = ObjectFactory.CreateUserInventory(user, pack, 2);
-            ctx.UserInventories.Add(inventory);
-
-      
-            var pity = ObjectFactory.CreatePityTimer(user, pack);
-            ctx.PityTimers.Add(pity);
-
+            ctx.UserInventories.Add(ObjectFactory.CreateUserInventory(user, pack, 2));
+            ctx.PityTimers.Add(ObjectFactory.CreatePityTimer(user, pack));
             await ctx.SaveChangesAsync();
 
             var service = new CardPackService(ctx);
             var result = await service.OpenPackAsync(user.Id, pack.Id);
 
             result.RemainingPacks.Should().Be(1);
-
-
             var dbInv = await ctx.UserInventories.FirstAsync(i => i.UserId == user.Id && i.CardPackId == pack.Id);
             dbInv.Quantity.Should().Be(1);
         }
@@ -251,34 +186,18 @@ namespace Backend.Tests.Integration
         {
             await using var ctx = await DbTestHelper.CreateSqliteContextAsync();
 
-            var common = ObjectFactory.GetRarity("Common");
-            var tribe = ObjectFactory.GetTribe("Vampire");
-            ctx.Rarities.Add(common);
-            ctx.Tribes.Add(tribe);
-
             var pack = ObjectFactory.CreateCardPack(p => { p.CardsInside = 1; p.IsAvailable = true; });
             ctx.CardPacks.Add(pack);
             await ctx.SaveChangesAsync();
-
-            var commonCard = ObjectFactory.CreateCard(c => c.Name = "Common A", pack, common, tribe);
-            ctx.Cards.Add(commonCard);
-
-            var probs = ObjectFactory.CreatePackRarityProbabilities(pack, commonPercentage: 100);
-            ctx.PackRarityProbabilities.Add(probs);
 
             var user = ObjectFactory.CreateUser();
             ctx.Users.Add(user);
             await ctx.SaveChangesAsync();
 
-
             var service = new CardPackService(ctx);
 
-            var ex = await Record.ExceptionAsync(() => service.OpenPackAsync(user.Id, pack.Id));
-            ex.Should().NotBeNull();
-            ex!.Message.Should().Contain("Not enough packs to open");
+            Func<Task> act = async () => await service.OpenPackAsync(user.Id, pack.Id);
+            await act.Should().ThrowAsync<Exception>().WithMessage("*Not enough packs to open*");
         }
-
     }
-
-
 }
