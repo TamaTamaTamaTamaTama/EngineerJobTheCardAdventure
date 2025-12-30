@@ -199,9 +199,8 @@ namespace backend.Services
                         throw new Exception("Not enough packs to open");
                     }
 
-       
-                inventory = await _context.UserInventories
-                    .FirstOrDefaultAsync(i => i.UserId == userId && i.CardPackId == packId);
+                
+                await _context.Entry(inventory).ReloadAsync();
 
                 var probs = await _context.PackRarityProbabilities
                     .Where(p => p.CardPackId == packId)
@@ -303,7 +302,6 @@ namespace backend.Services
 
                 IncrementPity(pity, pack, isCommonInPack, isRareInPack, isEpicInPack, isLegendaryInPack, isExaltedInPack);
 
-                inventory.Quantity -= 1;
 
                 var grouped = openedCards.GroupBy(c => c.Id)
                     .Select(g => new { CardId = g.Key, Count = g.Count(), Card = g.First() });
