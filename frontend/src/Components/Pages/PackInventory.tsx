@@ -95,6 +95,20 @@ export function PackInventory() {
             if (remaining <= 0) {
                 setPacks(prev => (prev ?? []).filter(p => p.id !== pack_id));
             }
+
+            if (response.updatedPityTimers) {
+                setPackDetails(prev => {
+                    const existing = prev[pack_id];
+                    if (!existing) return prev;
+                    return {
+                        ...prev,
+                        [pack_id]: {
+                            ...existing,
+                            pityCounters: response.updatedPityTimers
+                        }
+                    };
+                });
+            }
         }).catch(error => {
             console.error("Failed to open pack:", error);
             showError(error);
@@ -117,6 +131,20 @@ export function PackInventory() {
 
             if (remaining <= 0) {
                 setPacks(prev => (prev ?? []).filter(p => p.id !== id));
+            }
+
+            if (response.updatedPityTimers) {
+                setPackDetails(prev => {
+                    const existing = prev[id];
+                    if (!existing) return prev;
+                    return {
+                        ...prev,
+                        [id]: {
+                            ...existing,
+                            pityCounters: response.updatedPityTimers
+                        }
+                    };
+                });
             }
 
             setPackOpenResponse(response);
