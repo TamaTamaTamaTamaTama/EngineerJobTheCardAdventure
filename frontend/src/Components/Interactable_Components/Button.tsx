@@ -7,6 +7,7 @@ type ButtonProps = {
     disabled?: boolean;
     loading?: boolean;
     className?: string;
+    style?: React.CSSProperties;
 }
 
 export const My_button = (props: ButtonProps) => {
@@ -27,6 +28,7 @@ export const My_button = (props: ButtonProps) => {
             onMouseDown={onMouseOnly}
             className={`btn-primary inline-btn ${props.className ?? 'small-btn'} ${props.disabled ? 'opacity-50 pointer-events-none' : ''}`}
             disabled={props.disabled}
+            style={props.style}
         >
             <span>{props.label}</span>
             {props.loading ? (

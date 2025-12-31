@@ -21,7 +21,7 @@ export default function AdminPanel() {
                 <My_button label="Create Card" handleClick={() => navigate('/admin/create-card')} />
                 <My_button label="Manage Packs" handleClick={() => navigate('/admin/packs')} />
                 <My_button label="Manage Upgrades" handleClick={() => navigate('/admin/upgrades')} />
-                <My_button label="Grant 100k Gold & 100k Premium to me" disabled={isGranting} handleClick={async () => {
+                <My_button label="Grant 100k Coins & 100k Premium to me" disabled={isGranting} handleClick={async () => {
                     try {
                         setIsGranting(true);
                         await statServiceInstance.grantAdminCurrency();

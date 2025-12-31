@@ -78,7 +78,7 @@ export function UpgradeShop() {
                 <h1 className="page-title">Upgrades</h1>
 
                 <div className="section-info">
-                    <p className="mb-2">You currently gain <strong>{statDisplay.goldPerClick}</strong> gold per click and <strong>{statDisplay.progressPerClick}%</strong> progress per click.</p>
+                    <p className="mb-2">You currently gain <strong>{statDisplay.goldPerClick}</strong> coins per click and <strong>{statDisplay.progressPerClick}%</strong> progress per click.</p>
                     <p className="mb-2">Total coins: <strong>{statState.totalCoins.toLocaleString()}</strong>{overlay.pendingCoins > 0 && (<span> + {overlay.pendingCoins.toLocaleString()} (pending)</span>)}</p>
                 </div>
 
@@ -105,7 +105,7 @@ export function UpgradeShop() {
                                                     <div className="muted-desc">{up.description}</div>
                                                 </div>
                                                 <div className="text-right">
-                                                    <div className="cost">{(up.cost ?? 0).toLocaleString()} gold</div>
+                                                    <div className="cost">{(up.cost ?? 0).toLocaleString()} coins</div>
                                                     <My_button
                                                         label={owned ? 'Owned' : (!affordable ? 'Too expensive' : 'Buy')}
                                                         handleClick={() => void handleUpgradeBuy(up.id)}

@@ -186,7 +186,7 @@ export default function Shop() {
                             </div>
                             <div>
                                 <h3 className="panel-title">{pack.name}</h3>
-                                <p className="muted">Price: {pack.price}</p>
+                                <p className="text-lg font-semibold" style={{ color: '#eab308' }}>{pack.price.toLocaleString()} coins</p>
                                 <p className="muted-desc">{pack.description}</p>
                             </div>
 
@@ -197,6 +197,14 @@ export default function Shop() {
                                     <button className="small-btn" onClick={inc} aria-label="increase">+</button>
                                     <button className="small-btn" onClick={reset} title="Reset to 0">Reset</button>
                                     <button className="small-btn" onClick={setMax} title={`Set to max (${maxAffordable})`}>Max</button>
+                                </div>
+
+                                <div style={{ minHeight: '2rem' }}>
+                                    {qty > 0 && (
+                                        <div className="text-lg font-semibold mb-2" style={{ color: 'var(--primary)' }}>
+                                            Buy {qty} for {(qty * pack.price).toLocaleString()} coins?
+                                        </div>
+                                    )}
                                 </div>
 
                                 <div className="gap-2 flex">

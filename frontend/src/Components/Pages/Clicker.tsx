@@ -78,7 +78,7 @@ export default function Clicker() {
             <div className="w-full flex gap-8 px-4" style={{ maxWidth: '1400px' }}>
                 <div className="flex-1 panel p-6 rounded-lg flex flex-col items-center" style={{ borderColor: 'var(--border)', borderWidth: '2px' }}>
                     <p className="text-center mb-4" style={{ color: 'var(--muted-foreground)' }}>
-                        Click to earn gold coins! Gold is temporary until saved.
+                        Click to earn coins! Coins are temporary until saved.
                     </p>
 
                     <div className="text-center mb-4">
@@ -101,13 +101,13 @@ export default function Clicker() {
                                 </div>
                             )}
                         </div>
-                        <div className="muted-progress-text mt-2">+{statDisplay.goldPerClick ?? 1} gold per click</div>
+                        <div className="muted-progress-text mt-2">+{statDisplay.goldPerClick ?? 1} coins per click</div>
                     </div>
 
                     <div className="flex justify-center">
                         <img
                             src={overlay.pendingCoins > 0 ? "/Images/UI/Coin_pending.jpg" : "/Images/UI/Coin.jpg"}
-                            alt={isLockoutActive ? `Cooldown (${lockoutSeconds}s)` : 'Click to earn gold'}
+                            alt={isLockoutActive ? `Cooldown (${lockoutSeconds}s)` : 'Click to earn coins'}
                             role="button"
                             tabIndex={isLockoutActive ? -1 : 0}
                             aria-disabled={isLockoutActive}

@@ -66,11 +66,11 @@ export default function App() {
           {isAuthenticated ? (
             <>
               <span className="text-foreground">Hello, {user?.userName}</span>
-              <div className="ml-4 text-sm text-foreground">Coins: <strong>{(statState.totalCoins ?? 0).toLocaleString()}</strong></div>
+              <div className="ml-4 text-sm px-3 py-1 rounded font-semibold" style={{ backgroundColor: '#eab308', color: '#000' }}>Coins: <strong>{(statState.totalCoins ?? 0).toLocaleString()}</strong></div>
               {overlay.pendingCoins > 0 && (
                 <My_button label="Save pending" handleClick={() => void flushLocalOverlay(true)} />
               )}
-              <div className="ml-4 text-sm text-foreground">Dust: <strong>{(statDisplay.premiumCurrency ?? 0).toLocaleString()}</strong></div>
+              <div className="ml-4 text-sm px-3 py-1 rounded font-semibold" style={{ backgroundColor: '#9333ea', color: '#fff' }}>Dust: <strong>{(statDisplay.premiumCurrency ?? 0).toLocaleString()}</strong></div>
               {isAdmin && (
                 <div>
                   You are now logged in as an Administrator.
