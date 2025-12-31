@@ -144,7 +144,6 @@ export default function IndividualPack() {
                 <h2 className="panel-title">Pack details</h2>
                 <ul className="list-disc ml-6">
                     <li>Cards inside: {pack.cardsInside}</li>
-                    <li>Available: {pack.isAvailable ? 'Yes' : 'No'}</li>
                 </ul>
             </section>
 
@@ -167,8 +166,8 @@ export default function IndividualPack() {
                             { id: 1, name: 'Common', pct: details.probabilities.commonPercentage, key: 'Common', threshold: pack.pityTimerThresholdCommon },
                         ].map(r => {
                             const colors: Record<number, string> = {
-                                1: 'bg-gray-800',
-                                2: 'bg-green-700',
+                                1: 'bg-green-700',
+                                2: 'bg-sky-600',
                                 3: 'bg-purple-700',
                                 4: 'bg-yellow-600',
                                 5: 'bg-pink-600'

@@ -2,7 +2,7 @@ import "./App.css";
 import { My_button } from "./Components/Interactable_Components/Button";
 import { Outlet, useNavigate, useLocation } from "react-router-dom";
 import './index.css';
-import { ThemeToggle } from "./Components/Interactable_Components/ThemeToggle";
+
 import { useAuth } from "./Components/Context/AuthContext";
 import { useFlushOnNavigate } from './Components/Context/useFlushOnNavigate';
 import { useStats } from './Components/Context/StatContext';
@@ -15,7 +15,7 @@ export default function App() {
   const navigate = useNavigate();
   const { user, isAuthenticated, isAdmin, logout } = useAuth();
   const location = useLocation();
-  const { flushLocalOverlay, statDisplay, reload: reloadStats, isLockoutActive, lockoutSeconds } = useStats();
+  const { flushLocalOverlay, statDisplay, statState, overlay, reload: reloadStats, isLockoutActive, lockoutSeconds } = useStats();
 
   React.useEffect(() => {
     const handler = () => {
@@ -61,12 +61,15 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <div className="flex items-center justify-between p-10">
+      <div className="flex items-center justify-between p-6 mb-4" style={{ backgroundColor: 'var(--card)', borderBottom: '2px solid var(--border)' }}>
         <div className="flex items-center gap-4">
           {isAuthenticated ? (
             <>
               <span className="text-foreground">Hello, {user?.userName}</span>
-              <div className="ml-4 text-sm text-foreground">Coins: <strong>{(statDisplay.totalCoins ?? 0).toLocaleString()}</strong></div>
+              <div className="ml-4 text-sm text-foreground">Coins: <strong>{(statState.totalCoins ?? 0).toLocaleString()}</strong></div>
+              {overlay.pendingCoins > 0 && (
+                <My_button label="Save pending" handleClick={() => void flushLocalOverlay(true)} />
+              )}
               <div className="ml-4 text-sm text-foreground">Dust: <strong>{(statDisplay.premiumCurrency ?? 0).toLocaleString()}</strong></div>
               {isAdmin && (
                 <div>
@@ -104,7 +107,7 @@ export default function App() {
           ) : (
             null
           )}
-          <ThemeToggle disabled={isLockoutActive} />
+
         </div>
 
       </div>

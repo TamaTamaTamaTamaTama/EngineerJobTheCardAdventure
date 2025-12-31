@@ -4,6 +4,7 @@ import { Card } from '../Types/card.types';
 import { cardPackServiceInstance } from '../../Services/cardPackService';
 import { cardServiceInstance } from '../../Services/cardService';
 import { My_button } from '../Interactable_Components/Button';
+import MessageModal from '../Interactable_Components/MessageModal';
 
 export default function AdminPacks() {
     const [packs, setPacks] = useState<CardPack[]>([]);
@@ -17,6 +18,7 @@ export default function AdminPacks() {
     const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null);
     const [probabilities, setProbabilities] = useState<PackRarityProbabilities>({ commonPercentage: 0, rarePercentage: 0, epicPercentage: 0, legendaryPercentage: 0, exaltedPercentage: 0 });
     const [allowAddToPool, setAllowAddToPool] = useState<boolean>(true);
+    const [modalInfo, setModalInfo] = useState<{ title: string; message: string; type: 'success' | 'error' } | null>(null);
 
     const computeNormalized = (s: string) => s.trim().replace(/\s+/g, '-').toLowerCase();
 
@@ -150,7 +152,7 @@ export default function AdminPacks() {
             }
 
             await cardPackServiceInstance.upsertProbabilities(editing.id, payload);
-            alert('Probabilities saved');
+            setModalInfo({ title: 'Success', message: 'Probabilities saved', type: 'success' });
         } catch (e: any) {
             setError(e?.message || 'Failed to save probabilities');
         }
@@ -416,6 +418,15 @@ export default function AdminPacks() {
 
                     </div>
                 </div>
+            )}
+
+            {modalInfo && (
+                <MessageModal
+                    title={modalInfo.title}
+                    message={modalInfo.message}
+                    type={modalInfo.type}
+                    onClose={() => setModalInfo(null)}
+                />
             )}
 
         </div>

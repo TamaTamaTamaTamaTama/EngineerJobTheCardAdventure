@@ -54,37 +54,35 @@ export default function LoginPage() {
     };
 
     return (
-        <div className="flex flex-col gap-4 max-w-md mx-auto mt-10">
-            <form onSubmit={handleLogin} className="flex flex-col gap-4">
-                <My_input
-                    label="Email"
-                    type="email"
-                    value={email}
-                    onChange={setEmail}
-                    placeholder="Your Email"
-                    required
-                />
+        <div className="flex items-center justify-center min-h-[60vh]">
+            <div className="panel w-full max-w-sm p-6 rounded-lg shadow-lg">
+                <h2 className="text-xl font-bold mb-6 text-center" style={{ color: 'var(--card-foreground)' }}>Login</h2>
+                <form onSubmit={handleLogin} className="flex flex-col gap-4">
+                    <My_input
+                        label="Email"
+                        type="email"
+                        value={email}
+                        onChange={setEmail}
+                        placeholder="Your Email"
+                        required
+                    />
 
-                <My_input
-                    label="Password"
-                    type="password"
-                    value={password}
-                    onChange={setPassword}
-                    placeholder="Your password"
-                    required
-                />
+                    <My_input
+                        label="Password"
+                        type="password"
+                        value={password}
+                        onChange={setPassword}
+                        placeholder="Your password"
+                        required
+                    />
 
-                {error && <div className="text-red-500 text-sm">{error}</div>}
+                    {error && <div className="text-red-400 text-sm">{error}</div>}
 
-                <My_button label={loading ? "Logging in..." : "Login"} type="submit" />
+                    <My_button label={loading ? "Logging in..." : "Login"} type="submit" />
 
-                <My_button label="I don't have an account yet" handleClick={() => navigate('/auth/register')} />
-                <div className="flex flex-col mt-4 text-lg">
-
-
-                </div>
-
-            </form>
+                    <My_button label="I don't have an account yet" handleClick={() => navigate('/auth/register')} className="w-full" />
+                </form>
+            </div>
         </div>
     );
 }

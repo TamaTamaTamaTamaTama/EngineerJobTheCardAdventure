@@ -388,7 +388,7 @@ export const StatProvider: React.FC<React.PropsWithChildren<{}>> = ({ children }
     return (
         <StatContext.Provider value={{ statState, statDisplay, overlay, secondsLeft, isLoading, reload: load, incrementCoins, incrementProgress, resetLocalOverlay, discardPendingCoins, resetProgressToZero, isLockoutActive, lockoutSeconds, startLockout, flushLocalOverlay, isProgressLocked, resetToDefaults }}>
             {children}
-            {awardedPack && <AwardModal pack={awardedPack} onClose={closeAwardModal} />}
+            {awardedPack && <AwardModal pack={awardedPack} onClose={closeAwardModal} onGoToInventory={() => { closeAwardModal(); window.location.href = '/pack-inventory'; }} />}
         </StatContext.Provider>
     );
 };

@@ -2,6 +2,7 @@ import React, { JSX, useEffect, useRef, useState } from "react";
 import { Card } from "../Types/card.types";
 import ImagePathBuilder from "./ImagePathBuilder";
 import { DescriptionParser } from "./DescriptionParser";
+import { Keyword } from "../Types/keyword.types";
 
 type CardProps = {
     card: Card;
@@ -13,14 +14,15 @@ type CardProps = {
     flippable?: boolean;
     initiallyFlipped?: boolean;
     customImage?: React.ReactNode;
+    keywords?: Keyword[];
 };
 
 const getRarityGradient = (rarityId: number, quantity?: number): string => {
     if (quantity === 0) return "from-gray-700 to-gray-900";
     switch (rarityId) {
         case 0: return "from-black to-black";
-        case 1: return "from-gray-700 to-gray-900";
-        case 2: return "from-green-700 to-gray-900";
+        case 1: return "from-green-600 to-green-900";
+        case 2: return "from-sky-500 to-sky-900";
         case 3: return "from-purple-700 to-gray-900";
         case 4: return "from-yellow-600 via-yellow-500 to-yellow-900";
         case 5: return "from-pink-400 via-red-400 to-red-700";
@@ -99,8 +101,8 @@ export const CardVisual = (props: CardProps): JSX.Element => {
                         <div className="mt-2 z-20 text-center w-full flex flex-col flex-1 min-h-0">
                             <div className={`inline-block bg-gray-900/70 ${props.isLarge ? 'text-lg px-4 py-2 rounded-md' : 'text-base px-3 py-1 rounded-md'} font-semibold text-gray-100`}>
                                 {props.card.rarityId === 0 && <span className="text-gray-200">No rarity</span>}
-                                {props.card.rarityId === 1 && <span className="text-gray-200">Common</span>}
-                                {props.card.rarityId === 2 && <span className="text-green-200">Rare</span>}
+                                {props.card.rarityId === 1 && <span className="text-green-300">Common</span>}
+                                {props.card.rarityId === 2 && <span className="text-sky-300">Rare</span>}
                                 {props.card.rarityId === 3 && <span className="text-purple-200">Epic</span>}
                                 {props.card.rarityId === 4 && <span className="text-yellow-200">Legendary</span>}
                                 {props.card.rarityId === 5 && <span className="text-pink-200">Exalted</span>}
@@ -113,7 +115,7 @@ export const CardVisual = (props: CardProps): JSX.Element => {
                                     title={props.card.description}
                                     style={{ height: props.compact ? (props.isLarge ? '5rem' : '5rem') : (props.isLarge ? '8rem' : '8rem'), overflow: 'hidden', fontSize: descFontSize + 'px' }}
                                 >
-                                    <DescriptionParser text={(props.quantity === 0 && !props.isLarge) ? props.card.description : props.card.description} isLarge={props.isLarge} />
+                                    <DescriptionParser text={(props.quantity === 0 && !props.isLarge) ? props.card.description : props.card.description} isLarge={props.isLarge} keywords={props.keywords} />
                                 </div>
                             </div>
 

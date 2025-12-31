@@ -8,6 +8,8 @@ import { Card, OwnedCard, PagedResult } from '../Types/card.types';
 import { CardVisual } from '../Interactable_Components/Card';
 import { My_button } from '../Interactable_Components/Button';
 import { Overlay } from '../Interactable_Components/CardOverlay';
+import MessageModal from '../Interactable_Components/MessageModal';
+import { Keyword } from '../Types/keyword.types';
 export default function CardCollection() {
 
     const [cards, setCards] = useState<Card[]>([])
@@ -33,13 +35,14 @@ export default function CardCollection() {
     const [tribeId, setTribeId] = useState<string>('');
     const [cardPackId, setCardPackId] = useState<string>('');
     const [cardPacks, setCardPacks] = useState<{ id: number; name: string }[]>([]);
-    const [keywords, setKeywords] = useState<{ id: number; name: string }[]>([]);
+    const [keywords, setKeywords] = useState<Keyword[]>([]);
     const [selectedKeywordId, setSelectedKeywordId] = useState<string>('');
     const [rarityId, setRarityId] = useState<string>('');
     const [tribes, setTribes] = useState<{ id: number; name: string }[]>([]);
     const [rarities, setRarities] = useState<{ id: number; name: string }[]>([]);
     const [sortBy, setSortBy] = useState<string>('rarity');
     const [order, setOrder] = useState<string>('desc');
+    const [modalInfo, setModalInfo] = useState<{ title: string; message: string; type: 'success' | 'error' } | null>(null);
     useEffect(() => {
         const fetchInitial = async () => {
             try {
@@ -78,7 +81,7 @@ export default function CardCollection() {
                 }
                 try {
                     const kws = await keywordServiceInstance.fetchKeywords();
-                    setKeywords(kws.map(k => ({ id: k.id, name: k.name })));
+                    setKeywords(kws);
                 } catch (e) {
                     console.error('Failed to load keywords', e);
                 }
@@ -116,7 +119,7 @@ export default function CardCollection() {
         } catch (err) {
             console.error('Error fetching paged cards:', err);
         }
-    }, [searchName, minAttack, maxAttack, minHealth, maxHealth, minMana, maxMana, tribeId, cardPackId, rarityId, sortBy, order, selectedKeywordId, keywords]);
+    }, [searchName, minAttack, maxAttack, minHealth, maxHealth, minMana, maxMana, tribeId, cardPackId, rarityId, sortBy, order, selectedKeywordId]);
 
     useEffect(() => {
         if (!isOwnedView) {
@@ -150,6 +153,7 @@ export default function CardCollection() {
                         card={card}
                         handleClick={() => handleOverlayOpen(card)}
                         quantity={ownedCards.find(oc => oc.card.id === card.id)?.quantity ?? 0}
+                        keywords={keywords}
                     />
                 ))}
             </div>
@@ -190,7 +194,7 @@ export default function CardCollection() {
         setCards([]);
         if (nextOwnedView) {
             if (!user) {
-                alert('You must be logged in to view owned cards.');
+                setModalInfo({ title: 'Login Required', message: 'You must be logged in to view owned cards.', type: 'error' });
                 return;
             }
             cardServiceInstance.fetchCardsOwned(user.id)
@@ -291,6 +295,15 @@ export default function CardCollection() {
 
 
             </div>
+
+            {modalInfo && (
+                <MessageModal
+                    title={modalInfo.title}
+                    message={modalInfo.message}
+                    type={modalInfo.type}
+                    onClose={() => setModalInfo(null)}
+                />
+            )}
         </div>
     )
 }

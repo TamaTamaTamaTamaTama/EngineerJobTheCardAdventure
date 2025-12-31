@@ -82,59 +82,66 @@ export default function RegisterPage() {
 
 
     return (
-        <form onSubmit={handleRegister} className="flex flex-col gap-4 max-w-md mx-auto mt-10">
-            <My_input
-                label="Username"
-                type="text"
-                value={username}
-                onChange={setUsername}
-                placeholder="Your username"
-                required
-                name="username"
-            />
+        <div className="flex items-center justify-center min-h-[60vh]">
+            <div className="panel w-full max-w-sm p-6 rounded-lg shadow-lg">
+                <h2 className="text-xl font-bold mb-6 text-center" style={{ color: 'var(--card-foreground)' }}>Register</h2>
+                <form onSubmit={handleRegister} className="flex flex-col gap-4">
+                    <My_input
+                        label="Username"
+                        type="text"
+                        value={username}
+                        onChange={setUsername}
+                        placeholder="Your username"
+                        required
+                        name="username"
+                    />
 
-            <My_input
-                label="Email"
-                type="email"
-                value={email}
-                onChange={setEmail}
-                placeholder="Your Email"
-                required
-                name="email"
-            />
+                    <My_input
+                        label="Email"
+                        type="email"
+                        value={email}
+                        onChange={setEmail}
+                        placeholder="Your Email"
+                        required
+                        name="email"
+                    />
 
-            <My_input
-                label="Password"
-                type="password"
-                value={password}
-                onChange={handlePasswordChange}
-                placeholder="Your password"
-                required
-                name="password"
-            />
+                    <My_input
+                        label="Password"
+                        type="password"
+                        value={password}
+                        onChange={handlePasswordChange}
+                        placeholder="Your password"
+                        required
+                        name="password"
+                    />
 
-            <My_input
-                label="Confirm password"
-                type="password"
-                value={repeatpassword}
-                onChange={ComparePasswords}
-                placeholder="Repeat your password"
-                required
-                name="confirmPassword"
-            />
+                    <My_input
+                        label="Confirm password"
+                        type="password"
+                        value={repeatpassword}
+                        onChange={ComparePasswords}
+                        placeholder="Repeat your password"
+                        required
+                        name="confirmPassword"
+                    />
 
-            {error && <div className="text-red-500 text-sm">{error}</div>}
-            {!passwords_match && <div className="text-red-500 text-sm">Passwords do not match</div>}
-            <My_button
-                type="submit"
-                label={loading ? "Registering..." : "Register"}
-            />
+                    {error && <div className="text-red-400 text-sm">{error}</div>}
+                    {!passwords_match && <div className="text-red-400 text-sm">Passwords do not match</div>}
 
-            <My_button
-                type="button"
-                label="I already have an account"
-                handleClick={() => navigate('/auth/login')}
-            />
-        </form>
+                    <My_button
+                        type="submit"
+                        label={loading ? "Registering..." : "Register"}
+                    />
+
+                    <My_button
+                        type="button"
+                        label="I already have an account"
+                        handleClick={() => navigate('/auth/login')}
+                        className="w-full"
+                    />
+                </form>
+            </div>
+        </div>
     )
 }

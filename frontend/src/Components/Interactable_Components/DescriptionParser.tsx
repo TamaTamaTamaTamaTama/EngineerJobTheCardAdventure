@@ -9,35 +9,39 @@ type DescriptionParserProps = {
     text?: string | null;
     className?: string;
     isLarge?: boolean;
+    keywords?: Keyword[];
 };
 
 const escapeForRegex = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-export function DescriptionParser({ text, className, isLarge }: DescriptionParserProps) {
+export function DescriptionParser({ text, className, isLarge, keywords: propKeywords }: DescriptionParserProps) {
     const t = text || '';
 
-    const [keywords, setKeywords] = useState<Keyword[] | null>(null);
+    const [fetchedKeywords, setFetchedKeywords] = useState<Keyword[] | null>(null);
     const [tooltipItem, setTooltipItem] = useState<TooltipItem>(null);
     const hoverRef = useRef<{ el: HTMLElement | null } | null>(null);
 
-    const keywordMap = useMemo(() => {
-        if (!keywords) return new Map<string, Keyword>();
-        return new Map(keywords.map(kw => [kw.name.toLowerCase(), kw]));
-    }, [keywords]);
+    const keywords = propKeywords ?? fetchedKeywords;
 
     useEffect(() => {
+        if (propKeywords) return;
         let mounted = true;
         const load = async () => {
             try {
                 const res = await keywordServiceInstance.fetchKeywords();
-                if (mounted) setKeywords(res);
+                if (mounted) setFetchedKeywords(res);
             } catch (err) {
                 console.error(err);
             }
         };
         void load();
         return () => { mounted = false; };
-    }, []);
+    }, [propKeywords]);
+
+    const keywordMap = useMemo(() => {
+        if (!keywords) return new Map<string, Keyword>();
+        return new Map(keywords.map(kw => [kw.name.toLowerCase(), kw]));
+    }, [keywords]);
 
     const segments = useMemo(() => {
         if (!t || !keywords) return [] as Array<string | { keyword: string, index: number }>;

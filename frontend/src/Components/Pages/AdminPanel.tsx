@@ -3,11 +3,13 @@ import { My_button } from '../Interactable_Components/Button';
 import { statServiceInstance } from '../../Services/statService';
 import { useStats } from '../Context/StatContext';
 import React, { useState } from 'react';
+import MessageModal from '../Interactable_Components/MessageModal';
 
 export default function AdminPanel() {
     const navigate = useNavigate();
     const { reload } = useStats();
     const [isGranting, setIsGranting] = useState(false);
+    const [modalInfo, setModalInfo] = useState<{ title: string; message: string; type: 'success' | 'error' } | null>(null);
 
     return (
         <div className="p-10">
@@ -24,15 +26,24 @@ export default function AdminPanel() {
                         setIsGranting(true);
                         await statServiceInstance.grantAdminCurrency();
                         await reload();
-                        alert('Grant successful — your balance has been updated.');
+                        setModalInfo({ title: 'Grant Successful', message: 'Your balance has been updated.', type: 'success' });
                     } catch (e) {
                         console.error('Grant failed', e);
-                        alert('Grant failed. See console for details.');
+                        setModalInfo({ title: 'Grant Failed', message: 'See console for details.', type: 'error' });
                     } finally {
                         setIsGranting(false);
                     }
                 }} />
             </div>
+
+            {modalInfo && (
+                <MessageModal
+                    title={modalInfo.title}
+                    message={modalInfo.message}
+                    type={modalInfo.type}
+                    onClose={() => setModalInfo(null)}
+                />
+            )}
         </div>
     );
 }

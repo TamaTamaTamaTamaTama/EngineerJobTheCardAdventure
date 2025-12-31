@@ -5,11 +5,13 @@ import { useStats } from "../Context/StatContext";
 import { upgradeServiceInstance } from "../../Services/upgradeService";
 import { AllUpgrades } from "../Types/upgrade.types";
 import { My_button } from "../Interactable_Components/Button";
+import MessageModal from "../Interactable_Components/MessageModal";
 
 export function UpgradeShop() {
     const [upgradeList, setUpgradeList] = useState<AllUpgrades>();
     const auth = useAuth();
     const { statState, statDisplay, overlay, incrementCoins, incrementProgress, reload: reloadStats } = useStats();
+    const [modalInfo, setModalInfo] = useState<{ title: string; message: string; type: 'success' | 'error' } | null>(null);
 
     useEffect(() => {
         const fetchUpgrades = async () => {
@@ -60,13 +62,13 @@ export function UpgradeShop() {
                     console.warn('Failed to reload stats after purchase', e);
                 }
 
-                alert(resp.message || 'Purchase successful');
+                setModalInfo({ title: 'Purchase Successful', message: resp.message || 'Upgrade purchased successfully!', type: 'success' });
             } else {
-                alert(resp.message || 'Purchase failed');
+                setModalInfo({ title: 'Purchase Failed', message: resp.message || 'Purchase failed', type: 'error' });
             }
         } catch (e: any) {
             console.error('Purchase error', e);
-            alert(e?.message || 'Purchase failed');
+            setModalInfo({ title: 'Error', message: e?.message || 'Purchase failed', type: 'error' });
         }
     };
 
@@ -119,6 +121,15 @@ export function UpgradeShop() {
                     ))}
                 </div>
             </div>
+
+            {modalInfo && (
+                <MessageModal
+                    title={modalInfo.title}
+                    message={modalInfo.message}
+                    type={modalInfo.type}
+                    onClose={() => setModalInfo(null)}
+                />
+            )}
         </div>
     )
 }

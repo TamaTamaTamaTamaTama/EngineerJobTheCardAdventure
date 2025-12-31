@@ -3,42 +3,26 @@
 @tailwind utilities;
 
 :root {
-  --background: white;
-  --foreground: black;
-  --card: #f9fafb;
-  --card-foreground: #111827;
-  --muted: #f3f4f6;
-  --muted-foreground: #6b7280;
-  --border: #e5e7eb;
+  --background: #1f2937;
+  --foreground: #f3f4f6;
+  --card: #374151;
+  --card-foreground: #f9fafb;
+  --muted: #4b5563;
+  --muted-foreground: #f3f4f6;
+  --border: #6b7280;
   --primary: #F9A476;
-  --primary-foreground: white;
+  --primary-foreground: #1f2937;
   --accent: #fef08a;
   --accent-foreground: #a16207;
   --destructive: #ef4444;
   --destructive-foreground: white;
 }
 
-.dark {
-  --background: #2a160f;
-  --foreground: #f8fafc;
-  --card: #1e293b;
-  --card-foreground: #f1f5f9;
-  --muted: #334155;
-  --muted-foreground: #94a3b8;
-  --border: #334155;
-  --primary: #f23933c3;
-  --primary-foreground: #0f172a;
-  --accent: #fde047;
-  --accent-foreground: #713f12;
-  --destructive: #f87171;
-  --destructive-foreground: #0f172a;
-}
-
 @layer components {
   .btn-primary {
     @apply px-4 py-2 rounded-md focus:outline-none;
     background-color: var(--primary);
-    color: var(--foreground);
+    color: #1f2937;
   }
 
   .btn-primary:hover {
@@ -57,60 +41,204 @@
     outline-offset: 2px;
   }
 
-  .theme-toggle {
-    @apply px-4 py-2 rounded transition-colors;
-    background-color: var(--muted);
+  .page-title {
+    @apply text-2xl font-bold mb-4;
+  }
+
+  .page-title-xl {
+    @apply text-3xl font-bold mb-4;
+  }
+
+  .section-info {
+    @apply p-2 mb-4;
+  }
+
+  .panel {
+    @apply p-4 border rounded;
+    background-color: var(--card);
+    color: var(--card-foreground);
+    border-color: var(--border);
+  }
+
+  .panel-title {
+    @apply font-semibold mb-2;
+  }
+
+  .muted {
+    @apply text-sm;
     color: var(--muted-foreground);
   }
 
-  .theme-toggle:hover {
+  .muted-desc {
+    @apply text-sm;
+    color: var(--muted-foreground);
+  }
+
+  .impact {
+    @apply text-xs;
+    color: var(--muted-foreground);
+  }
+
+  .upgrade-item {
+    @apply mb-3 p-2 rounded;
+    background-color: var(--muted);
+    border: 1px solid var(--border);
+  }
+
+  .flex-between {
+    @apply flex justify-between items-start;
+  }
+
+  .grid-3 {
+    @apply grid grid-cols-1 md:grid-cols-3 gap-4;
+  }
+
+  .grid-cards {
+    @apply grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4;
+  }
+
+  .centered-form {
+    @apply flex flex-col gap-4 max-w-md mx-auto mt-10;
+  }
+
+  .input {
+    @apply border p-1 rounded;
+    background-color: var(--card);
+    color: var(--card-foreground);
+    border-color: var(--border);
+  }
+
+  .small-btn {
+    @apply px-2 py-1 border rounded text-sm;
+    background-color: var(--muted);
+    color: var(--foreground);
+    border-color: var(--border);
+  }
+
+  .small-btn:hover {
     background-color: var(--border);
   }
 
-  .page-title { @apply text-2xl font-bold mb-4; }
-  .page-title-xl { @apply text-3xl font-bold mb-4; }
-  .section-info { @apply p-2 mb-4; }
-  .panel { @apply p-4 border rounded; background-color: var(--card); color: var(--card-foreground); border-color: var(--border); }
-  .panel-title { @apply font-semibold mb-2; }
-  .muted { @apply text-sm; color: var(--muted-foreground); }
-  .muted-desc { @apply text-sm; color: var(--muted-foreground); }
-  .impact { @apply text-xs; color: var(--muted-foreground); }
-  .upgrade-item { @apply mb-3 p-2 rounded bg-white/5; }
-  .flex-between { @apply flex justify-between items-start; }
-  .grid-3 { @apply grid grid-cols-1 md:grid-cols-3 gap-4; }
-  .grid-cards { @apply grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4; }
-  .centered-form { @apply flex flex-col gap-4 max-w-md mx-auto mt-10; }
-  .input { @apply border p-1; }
-  .small-btn { @apply px-2 py-1 border rounded text-sm; }
-  .inline-btn { @apply inline-flex items-center justify-center; }
-  .text-right { text-align: right; }
-  .cost { @apply font-semibold; }
-  .mt-2 { margin-top: 0.5rem; }
-  .panel-stack { @apply panel flex flex-col gap-4; }
-  .pack-card { @apply border rounded p-3 flex flex-col justify-between; }
-  .pack-img { @apply w-full h-48 md:h-56 lg:h-64 object-cover object-center rounded bg-gray-100; }
-  .controls-row { @apply mt-3 flex flex-col gap-2; }
-  .inline-controls { @apply flex items-center gap-2; }
-  .input-small { @apply w-20 p-1 border rounded text-center; }
-  .grid-inventory { @apply grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4; }
-  .inventory-card { @apply relative bg-white rounded shadow overflow-hidden; }
-  .abs-img { @apply absolute inset-0 w-full h-full object-cover; }
-  .badge { @apply inline-flex items-center px-2 py-1 bg-indigo-600 text-white text-xs font-semibold rounded-full shadow; }
-  .pack-cover { @apply w-64 h-64 object-cover mb-4; }
-  .rarity-header { @apply font-semibold; }
-  .rarity-count { @apply text-sm; color: var(--muted-foreground); }
-  .rarity-grid { @apply grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3; }
-  .card-grid { @apply flex flex-col gap-6; }
-  .clicker-root { @apply flex flex-col items-center p-8; }
-  .clicker-grid { @apply grid grid-cols-2 gap-16; }
-  .big-number { @apply text-6xl font-bold mb-8; }
-  .progress-container { @apply w-80 sm:w-96 rounded-full h-6 overflow-hidden bg-gray-200; }
-  .progress-fill { @apply h-full rounded-full transition-all duration-500 ease-linear; background-color: var(--primary); }
-  .muted-progress-text { @apply text-sm; color: var(--muted-foreground); }
-  .spinner { @apply ml-2 inline-block w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin; }
+  .inline-btn {
+    @apply inline-flex items-center justify-center;
+  }
+
+  .text-right {
+    text-align: right;
+  }
+
+  .cost {
+    @apply font-semibold;
+  }
+
+  .mt-2 {
+    margin-top: 0.5rem;
+  }
+
+  .panel-stack {
+    @apply panel flex flex-col gap-4;
+  }
+
+  .pack-card {
+    @apply border rounded p-3 flex flex-col justify-between;
+    background-color: var(--card);
+    border-color: var(--border);
+  }
+
+  .pack-img {
+    @apply w-full h-48 md:h-56 lg:h-64 object-cover object-center rounded;
+    background-color: var(--muted);
+  }
+
+  .controls-row {
+    @apply mt-3 flex flex-col gap-2;
+  }
+
+  .inline-controls {
+    @apply flex items-center gap-2;
+  }
+
+  .input-small {
+    @apply w-20 p-1 border rounded text-center;
+    background-color: var(--card);
+    color: var(--card-foreground);
+    border-color: var(--border);
+  }
+
+  .grid-inventory {
+    @apply grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4;
+  }
+
+  .inventory-card {
+    @apply relative rounded shadow overflow-hidden;
+    background-color: var(--card);
+    border: 1px solid var(--border);
+  }
+
+  .abs-img {
+    @apply absolute inset-0 w-full h-full object-cover;
+  }
+
+  .badge {
+    @apply inline-flex items-center px-2 py-1 bg-indigo-600 text-white text-xs font-semibold rounded-full shadow;
+  }
+
+  .pack-cover {
+    @apply w-64 h-64 object-cover mb-4;
+  }
+
+  .rarity-header {
+    @apply font-semibold;
+  }
+
+  .rarity-count {
+    @apply text-sm;
+    color: var(--muted-foreground);
+  }
+
+  .rarity-grid {
+    @apply grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3;
+  }
+
+  .card-grid {
+    @apply flex flex-col gap-6;
+  }
+
+  .clicker-root {
+    @apply flex flex-col items-center p-8;
+  }
+
+  .clicker-grid {
+    @apply grid grid-cols-2 gap-16;
+  }
+
+  .big-number {
+    @apply text-6xl font-bold mb-8;
+  }
+
+  .progress-container {
+    @apply w-80 sm:w-96 rounded-full h-6 overflow-hidden;
+    background-color: var(--muted);
+    border: 1px solid var(--border);
+  }
+
+  .progress-fill {
+    @apply h-full rounded-full transition-all duration-500 ease-linear;
+    background-color: var(--primary);
+  }
+
+  .muted-progress-text {
+    @apply text-sm;
+    color: var(--muted-foreground);
+  }
+
+  .spinner {
+    @apply ml-2 inline-block w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin;
+  }
 }
 
 @layer utilities {
-  .text-required { color: var(--destructive); }
+  .text-required {
+    color: var(--destructive);
+  }
 }
-

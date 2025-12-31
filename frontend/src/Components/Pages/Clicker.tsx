@@ -68,24 +68,43 @@ export default function Clicker() {
     }
 
     return (
-        <div className={`clicker-root`} style={{ backgroundColor: 'var(--background)', color: 'var(--foreground)', justifyContent: showShop ? 'flex-start' : 'center', minHeight: showShop ? 'auto' : '100vh' }}>
+        <div className={`clicker-root`} style={{ backgroundColor: 'var(--background)', color: 'var(--foreground)' }}>
             {isLockoutActive && (
-                <div className="cooldown-banner mb-4 p-3 rounded border" style={{ backgroundColor: 'var(--muted)', color: 'var(--foreground)' }}>
+                <div className="cooldown-banner mb-4 p-3 rounded border" style={{ backgroundColor: 'var(--destructive)', color: 'white', borderColor: 'var(--destructive)' }}>
                     <strong>Cooldown active:</strong> Too many clicks — inputs disabled for {lockoutSeconds}s
                 </div>
             )}
-            <div className={`clicker-grid`} style={{ marginBottom: showShop ? '1rem' : '2rem' }}>
-                <div>
-                    <h1 className="big-number">
-                        {statState.totalCoins.toLocaleString()}
-                        {overlay.pendingCoins > 0 && (
-                            <span className="text-2xl font-medium"> + {overlay.pendingCoins.toLocaleString()} (pending)</span>
-                        )}
-                        {overlay.pendingCoins > 0 && secondsLeft > 0 && (
-                            <div className="muted-progress-text">Auto-save in: {secondsLeft}s</div>
-                        )}
-                    </h1>
-                    <div>
+
+            <div className="w-full flex gap-8 px-4" style={{ maxWidth: '1400px' }}>
+                <div className="flex-1 panel p-6 rounded-lg flex flex-col items-center" style={{ borderColor: 'var(--border)', borderWidth: '2px' }}>
+                    <p className="text-center mb-4" style={{ color: 'var(--muted-foreground)' }}>
+                        Click to earn gold coins! Gold is temporary until saved.
+                    </p>
+
+                    <div className="text-center mb-4">
+                        <div className="text-5xl font-bold" style={{ color: 'var(--card-foreground)' }}>
+                            {statState.totalCoins.toLocaleString()}
+                        </div>
+                        <div style={{ minHeight: '60px' }}>
+                            {overlay.pendingCoins > 0 ? (
+                                <>
+                                    <div className="text-xl mt-2" style={{ color: 'var(--primary)' }}>
+                                        + {overlay.pendingCoins.toLocaleString()} (pending)
+                                    </div>
+                                    {secondsLeft > 0 && (
+                                        <div className="muted-progress-text mt-1">Auto-save in: {secondsLeft}s</div>
+                                    )}
+                                </>
+                            ) : (
+                                <div className="text-xl mt-2" style={{ color: 'var(--muted-foreground)', opacity: 0.5 }}>
+
+                                </div>
+                            )}
+                        </div>
+                        <div className="muted-progress-text mt-2">+{statDisplay.goldPerClick ?? 1} gold per click</div>
+                    </div>
+
+                    <div className="flex justify-center">
                         <img
                             src={overlay.pendingCoins > 0 ? "/Images/UI/Coin_pending.jpg" : "/Images/UI/Coin.jpg"}
                             alt={isLockoutActive ? `Cooldown (${lockoutSeconds}s)` : 'Click to earn gold'}
@@ -95,36 +114,39 @@ export default function Clicker() {
                             onClick={() => { if (!isLockoutActive) clickGold(); }}
                             onKeyDown={(e) => { if (!isLockoutActive && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); clickGold(); } }}
                             title={isLockoutActive ? `Cooldown (${lockoutSeconds}s)` : 'Click me!'}
-                            style={{ width: '80%', height: '80%', objectFit: 'cover', cursor: isLockoutActive ? 'not-allowed' : 'pointer', opacity: isLockoutActive ? 0.5 : 1 }}
+                            style={{ width: '400px', height: '400px', objectFit: 'cover', cursor: isLockoutActive ? 'not-allowed' : 'pointer', opacity: isLockoutActive ? 0.5 : 1, borderRadius: '12px' }}
                         />
                     </div>
-
-                    {overlay.pendingCoins > 0 && (
-                        <button className="ml-3 btn-secondary" onMouseDown={() => void flushLocalOverlay(true)}>Save pending</button>
-                    )}
                 </div>
-                <div>
-                    <div className="mb-4">
-                        <h1 className="text-4xl font-bold mb-4">When you reach 100% you will unlock a random CardPack!</h1>
-                        <div className="muted-progress-text mb-2">Progress per click: {statDisplay.progressPerClick ?? statState.progressPerClick}%</div>
-                        <div className="progress-container" style={{ backgroundColor: 'var(--muted)' }}>
+
+                <div className="flex-1 panel p-6 rounded-lg flex flex-col items-center" style={{ borderColor: 'var(--border)', borderWidth: '2px' }}>
+                    <p className="text-center mb-4" style={{ color: 'var(--muted-foreground)' }}>
+                        Fill the progress bar to 100% and unlock a random card pack!
+                    </p>
+
+                    <div className="text-center mb-4 w-full">
+                        <div className="text-4xl font-bold mb-2" style={{ color: 'var(--card-foreground)' }}>
+                            {Math.floor(statDisplay.currentProgress)}%
+                        </div>
+                        <div className="progress-container mx-auto" style={{ backgroundColor: 'var(--muted)' }}>
                             <div className="progress-fill" style={{ width: `${statDisplay.currentProgress}%` }} />
                         </div>
+                        <div className="muted-progress-text mt-2">+{statDisplay.progressPerClick ?? statState.progressPerClick}% per click</div>
                     </div>
 
-                    <img
-                        src="/Images/UI/Chest_closed.png"
-                        alt={isLockoutActive ? `Cooldown (${lockoutSeconds}s)` : 'Click to earn gold'}
-                        role="button"
-                        tabIndex={isLockoutActive ? -1 : 0}
-                        aria-disabled={isLockoutActive}
-                        onClick={() => { if (!isLockoutActive) clickProgress(); }}
-                        onKeyDown={(e) => { if (!isLockoutActive && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); clickProgress(); } }}
-                        title={isLockoutActive ? `Cooldown (${lockoutSeconds}s)` : 'Click me!'}
-                        style={{ width: '80%', height: '80%', objectFit: 'cover', cursor: isLockoutActive ? 'not-allowed' : 'pointer', opacity: isLockoutActive ? 0.5 : 1 }}
-                    />
-
-
+                    <div className="flex justify-center">
+                        <img
+                            src="/Images/UI/Chest_closed.png"
+                            alt={isLockoutActive ? `Cooldown (${lockoutSeconds}s)` : 'Click to progress'}
+                            role="button"
+                            tabIndex={isLockoutActive ? -1 : 0}
+                            aria-disabled={isLockoutActive}
+                            onClick={() => { if (!isLockoutActive) clickProgress(); }}
+                            onKeyDown={(e) => { if (!isLockoutActive && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); clickProgress(); } }}
+                            title={isLockoutActive ? `Cooldown (${lockoutSeconds}s)` : 'Click me!'}
+                            style={{ width: '400px', height: '400px', objectFit: 'contain', cursor: isLockoutActive ? 'not-allowed' : 'pointer', opacity: isLockoutActive ? 0.5 : 1 }}
+                        />
+                    </div>
                 </div>
             </div>
             <div className="w-full flex justify-center mt-4">

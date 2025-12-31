@@ -5,6 +5,7 @@ import { My_button } from "./Button";
 import { CardVisual } from "./Card";
 import { cardServiceInstance } from "../../Services/cardService";
 import { Rarity } from "../Types/card.types";
+import MessageModal from "./MessageModal";
 
 type OverlayProps = {
     onClose: () => void;
@@ -21,6 +22,7 @@ export const Overlay = (props: OverlayProps) => {
     const [dust, setDust] = useState<number>(statDisplay.premiumCurrency ?? 0);
     const [craftAmount, setCraftAmount] = useState<number>(1);
     const [disenchantAmount, setDisenchantAmount] = useState<number>(1);
+    const [modalInfo, setModalInfo] = useState<{ title: string; message: string; type: 'success' | 'error' } | null>(null);
 
     useEffect(() => {
         const fetchRarities = async () => {
@@ -51,7 +53,7 @@ export const Overlay = (props: OverlayProps) => {
             if (props.onActionComplete) props.onActionComplete();
             props.onClose();
         } catch (e) {
-            alert("Craft failed");
+            setModalInfo({ title: 'Error', message: 'Craft failed', type: 'error' });
         } finally {
             setLoading(false);
         }
@@ -70,7 +72,7 @@ export const Overlay = (props: OverlayProps) => {
             if (props.onActionComplete) props.onActionComplete();
             props.onClose();
         } catch (e) {
-            alert("Disenchant for gold failed");
+            setModalInfo({ title: 'Error', message: 'Disenchant for gold failed', type: 'error' });
         } finally {
             setLoading(false);
         }
@@ -90,7 +92,7 @@ export const Overlay = (props: OverlayProps) => {
             if (props.onActionComplete) props.onActionComplete();
             props.onClose();
         } catch (e) {
-            alert("Disenchant for dust failed");
+            setModalInfo({ title: 'Error', message: 'Disenchant for dust failed', type: 'error' });
         } finally {
             setLoading(false);
         }
@@ -189,6 +191,15 @@ export const Overlay = (props: OverlayProps) => {
                     </div>
                 </div>
             </div>
+
+            {modalInfo && (
+                <MessageModal
+                    title={modalInfo.title}
+                    message={modalInfo.message}
+                    type={modalInfo.type}
+                    onClose={() => setModalInfo(null)}
+                />
+            )}
         </div>
     );
 };

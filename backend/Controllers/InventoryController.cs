@@ -23,6 +23,13 @@ namespace backend.Controllers
        public async Task<ActionResult<List<UserInventoryDTO>>> GetUserInventory(string userId)
        {
            var inventory = await _inventoryService.GetUserInventoryAsync(userId);
+           foreach (var item in inventory)
+           {
+               if (item.CardPack != null)
+               {
+                   item.CardPack.ImagePath = ImagePathHelper.Normalize(item.CardPack.ImagePath, "CardPackCovers", "/Images/CardPackCovers/placeholder.jpg");
+               }
+           }
            return Ok(inventory);
        }
 
@@ -35,6 +42,13 @@ namespace backend.Controllers
                 return Unauthorized();
             }
             var inventory = await _inventoryService.GetUserInventoryAsync(authenticatedUserId);
+            foreach (var item in inventory)
+            {
+                if (item.CardPack != null)
+                {
+                    item.CardPack.ImagePath = ImagePathHelper.Normalize(item.CardPack.ImagePath, "CardPackCovers", "/Images/CardPackCovers/placeholder.jpg");
+                }
+            }
             return Ok(inventory);
         }
 

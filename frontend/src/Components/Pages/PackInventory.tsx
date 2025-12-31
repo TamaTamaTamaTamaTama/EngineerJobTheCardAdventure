@@ -1,4 +1,4 @@
-import { CardPack } from "../Types/cardpack.types";
+import { CardPack, CardPackDetails } from "../Types/cardpack.types";
 import { useEffect, useState } from "react";
 import { inventoryServiceInstance } from "../../Services/inventoryService";
 import PackImage from "../Interactable_Components/ImagePathBuilder";
@@ -9,6 +9,7 @@ import PackOpener from "../Interactable_Components/PackOpener";
 export function PackInventory() {
     const [packs, setPacks] = useState<CardPack[]>([]);
     const [inventoryCounts, setInventoryCounts] = useState<Record<number, number>>({});
+    const [packDetails, setPackDetails] = useState<Record<number, CardPackDetails>>({});
     const [loading, setLoading] = useState<boolean>(true);
     const [error, setError] = useState<string>("");
 
@@ -52,6 +53,17 @@ export function PackInventory() {
                     if (pid != null) counts[Number(pid)] = Number(qty);
                 }
                 setInventoryCounts(counts);
+
+                const details: Record<number, CardPackDetails> = {};
+                for (const pack of packsFromInventory) {
+                    try {
+                        const d = await cardPackServiceInstance.getPackDetails(pack.id);
+                        if (!mounted) return;
+                        details[pack.id] = d;
+                    } catch {
+                    }
+                }
+                setPackDetails(details);
             } catch (e) {
                 if (!mounted) return;
                 setError("Failed to load inventory");
@@ -116,50 +128,81 @@ export function PackInventory() {
         }
     }
 
+    const rarityColors: Record<string, string> = {
+        Common: '#22c55e',
+        Rare: '#38bdf8',
+        Epic: '#a855f7',
+        Legendary: '#eab308',
+        Exalted: '#ec4899'
+    };
+
     return (
         <div className="panel-stack">
+            <h1 className="page-title" style={{ color: 'var(--card-foreground)' }}>Pack Inventory</h1>
             {loading && <p>Loading...</p>}
 
             {!loading && !error && (
-                <div className="grid-inventory">
+                <div className="grid-cards">
                     {packs
                         .filter(pack => (inventoryCounts[pack.id] ?? 0) > 0)
                         .map(pack => {
                             const count = inventoryCounts[pack.id] ?? 0;
+                            const details = packDetails[pack.id];
+                            const probs = details?.probabilities;
+                            const pity = details?.pityCounters;
 
                             return (
-                                <div key={pack.id} className="inventory-card">
-
-                                    <div className="relative w-full" style={{ paddingBottom: '100%' }}>
+                                <div key={pack.id} className="pack-card" style={{ borderColor: 'var(--border)', borderWidth: '2px' }}>
+                                    <div className="mb-2 relative">
                                         <PackImage
                                             path={pack.imagePath ?? (pack as any).ImagePath ?? 'placeholder.jpg'}
                                             alt={pack.name}
                                             fit="contain"
-                                            className="abs-img"
+                                            className="pack-img"
                                         />
+                                        <div className="absolute top-2 right-2">
+                                            <span className="badge">{count}</span>
+                                        </div>
                                     </div>
 
-                                    <div className="absolute top-2 right-2">
-                                        <span className="badge">
-                                            {count}
-                                        </span>
+                                    <div>
+                                        <h3 className="panel-title">{pack.name}</h3>
                                     </div>
 
-                                    <div className="p-2 border-t">
-                                        <div className="text-sm font-medium text-gray-800 truncate">{pack.name}</div>
+                                    <div className="flex flex-col gap-1 text-xs mb-3" style={{ color: 'var(--card-foreground)' }}>
+                                        <div className="font-semibold mb-1" style={{ color: 'var(--muted-foreground)' }}>Drop Rates & Pity</div>
+                                        {[
+                                            { name: 'Exalted', pct: probs?.exaltedPercentage, threshold: pack.pityTimerThresholdExalted, counter: pity?.Exalted },
+                                            { name: 'Legendary', pct: probs?.legendaryPercentage, threshold: pack.pityTimerThresholdLegendary, counter: pity?.Legendary },
+                                            { name: 'Epic', pct: probs?.epicPercentage, threshold: pack.pityTimerThresholdEpic, counter: pity?.Epic },
+                                            { name: 'Rare', pct: probs?.rarePercentage, threshold: pack.pityTimerThresholdRare, counter: pity?.Rare },
+                                            { name: 'Common', pct: probs?.commonPercentage, threshold: pack.pityTimerThresholdCommon, counter: pity?.Common },
+                                        ].map(r => (
+                                            <div key={r.name} className="flex items-center justify-between py-1 px-2 rounded" style={{ backgroundColor: 'var(--muted)' }}>
+                                                <span style={{ color: rarityColors[r.name], fontWeight: 600 }}>{r.name}</span>
+                                                <span className="flex gap-2">
+                                                    <span>{r.pct != null ? `${Number(r.pct).toFixed(1)}%` : '—'}</span>
+                                                    <span style={{ color: 'var(--muted-foreground)' }}>
+                                                        {r.threshold != null ? `${r.counter ?? 0}/${r.threshold}` : '—'}
+                                                    </span>
+                                                </span>
+                                            </div>
+                                        ))}
                                     </div>
 
-                                    <div className="flex flex-col gap-1 p-2">
-                                        <My_button
-                                            label="Quick Open"
-                                            handleClick={() => { handlePackOpening(pack.id) }}
-                                            disabled={count <= 0}
-                                        />
-                                        <My_button
-                                            label="Open pack"
-                                            handleClick={() => { handleAnimationOpening(pack.id, 1) }}
-                                            disabled={count <= 0}
-                                        />
+                                    <div className="controls-row">
+                                        <div className="flex flex-col gap-2">
+                                            <My_button
+                                                label="Quick Open"
+                                                handleClick={() => { handlePackOpening(pack.id) }}
+                                                disabled={count <= 0}
+                                            />
+                                            <My_button
+                                                label="Open Pack"
+                                                handleClick={() => { handleAnimationOpening(pack.id, 1) }}
+                                                disabled={count <= 0}
+                                            />
+                                        </div>
                                     </div>
                                 </div>
                             );
@@ -167,7 +210,7 @@ export function PackInventory() {
                 </div>
             )}
 
-            {error && <p className="text-red-500">{error}</p>}
+            {error && <p className="text-red-400">{error}</p>}
             {activePackId !== null && (
                 <PackOpener
                     packId={activePackId}
@@ -183,16 +226,14 @@ export function PackInventory() {
 
             {dialogMessage && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
-                    <div className="bg-white rounded p-4 shadow max-w-md mx-4">
-                        <div className="text-lg font-semibold mb-2">Whoops</div>
-                        <div className="mb-4 break-words">{dialogMessage}</div>
+                    <div className="panel rounded p-4 shadow max-w-md mx-4">
+                        <div className="text-lg font-semibold mb-2" style={{ color: 'var(--card-foreground)' }}>Whoops</div>
+                        <div className="mb-4 break-words" style={{ color: 'var(--card-foreground)' }}>{dialogMessage}</div>
                         <div className="text-right">
-                            <button
-                                className="px-3 py-1 rounded bg-blue-600 text-white"
-                                onClick={() => setDialogMessage(null)}
-                            >
-                                Close
-                            </button>
+                            <My_button
+                                label="Close"
+                                handleClick={() => setDialogMessage(null)}
+                            />
                         </div>
                     </div>
                 </div>
