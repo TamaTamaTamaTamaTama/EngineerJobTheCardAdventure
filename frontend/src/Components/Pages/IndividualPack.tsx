@@ -130,7 +130,7 @@ export default function IndividualPack() {
 
     if (loading) return <div className="section-info">Loading pack…</div>;
     if (notFound) return <div className="section-info">404 — Pack not found</div>;
-    if (error) return <div className="section-info" style={{ color: 'var(--destructive)' }}>Error: {error}</div>;
+    if (error) return <div className="section-info text-destructive">Error: {error}</div>;
     if (!pack) return <div className="section-info">No data</div>;
 
     return (

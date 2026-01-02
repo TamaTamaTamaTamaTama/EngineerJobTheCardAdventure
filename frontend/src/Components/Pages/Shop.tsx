@@ -87,7 +87,7 @@ export default function Shop() {
 
     if (error) {
         return (
-            <div className="section-info" style={{ color: 'var(--destructive)' }}>Error: {error}</div>
+            <div className="section-info text-destructive">Error: {error}</div>
         );
     }
 
@@ -186,7 +186,7 @@ export default function Shop() {
                             </div>
                             <div>
                                 <h3 className="panel-title">{pack.name}</h3>
-                                <p className="text-lg font-semibold" style={{ color: '#eab308' }}>{pack.price.toLocaleString()} coins</p>
+                                <p className="text-lg font-semibold text-yellow-500">{pack.price.toLocaleString()} coins</p>
                                 <p className="muted-desc">{pack.description}</p>
                             </div>
 
@@ -199,9 +199,9 @@ export default function Shop() {
                                     <button className="small-btn" onClick={setMax} title={`Set to max (${maxAffordable})`}>Max</button>
                                 </div>
 
-                                <div style={{ minHeight: '2rem' }}>
+                                <div className="min-h-[2rem]">
                                     {qty > 0 && (
-                                        <div className="text-lg font-semibold mb-2" style={{ color: 'var(--primary)' }}>
+                                        <div className="text-lg font-semibold mb-2 text-primary">
                                             Buy {qty} for {(qty * pack.price).toLocaleString()} coins?
                                         </div>
                                     )}

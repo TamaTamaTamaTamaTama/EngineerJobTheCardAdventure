@@ -61,16 +61,16 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <div className="flex items-center justify-between p-6 mb-4" style={{ backgroundColor: 'var(--card)', borderBottom: '2px solid var(--border)' }}>
+      <div className="flex items-center justify-between p-6 mb-4 bg-card border-b-2 border-border">
         <div className="flex items-center gap-4">
           {isAuthenticated ? (
             <>
               <span className="text-foreground">Hello, {user?.userName}</span>
-              <div className="ml-4 text-sm px-3 py-1 rounded font-semibold" style={{ backgroundColor: '#eab308', color: '#000' }}>Coins: <strong>{(statState.totalCoins ?? 0).toLocaleString()}</strong></div>
+              <div className="ml-4 text-sm px-3 py-1 rounded font-semibold bg-yellow-500 text-black">Coins: <strong>{(statState.totalCoins ?? 0).toLocaleString()}</strong></div>
               {overlay.pendingCoins > 0 && (
                 <My_button label="Save pending" handleClick={() => void flushLocalOverlay(true)} />
               )}
-              <div className="ml-4 text-sm px-3 py-1 rounded font-semibold" style={{ backgroundColor: '#9333ea', color: '#fff' }}>Dust: <strong>{(statDisplay.premiumCurrency ?? 0).toLocaleString()}</strong></div>
+              <div className="ml-4 text-sm px-3 py-1 rounded font-semibold bg-purple-600 text-white">Dust: <strong>{(statDisplay.premiumCurrency ?? 0).toLocaleString()}</strong></div>
               {isAdmin && (
                 <div>
                   You are now logged in as an Administrator.

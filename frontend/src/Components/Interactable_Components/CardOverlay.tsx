@@ -134,7 +134,7 @@ export const Overlay = (props: OverlayProps) => {
                                         disabled={loading || craftAmount <= 1}
                                         className="px-4 py-3 text-lg"
                                     />
-                                    <div className="px-4 py-2 bg-gray-800 rounded text-lg" style={{ minWidth: '140px', textAlign: 'center' }}>Craft: {craftAmount}</div>
+                                    <div className="px-4 py-2 bg-gray-800 rounded text-lg min-w-[140px] text-center">Craft: {craftAmount}</div>
                                     <My_button
                                         label={`+`}
                                         handleClick={() => setCraftAmount(Math.min(Math.max(1, craftAmount + 1), Math.max(1, maxCraftable)))}
@@ -147,8 +147,7 @@ export const Overlay = (props: OverlayProps) => {
                                     label={`Craft ${craftAmount} for Dust (${rarity.craftingCost * craftAmount})`}
                                     handleClick={handleCraft}
                                     disabled={loading || maxCraftable <= 0 || craftAmount <= 0 || (rarity.craftingCost * craftAmount) > dust}
-                                    className="px-6 py-3 text-lg"
-                                    style={{ backgroundColor: '#9333ea', color: '#fff' }}
+                                    className="px-6 py-3 text-lg bg-purple-600 text-white"
                                 />
                                 {isOwned && (
                                     <>
@@ -159,7 +158,7 @@ export const Overlay = (props: OverlayProps) => {
                                                 disabled={loading || disenchantAmount <= 1}
                                                 className="px-4 py-3 text-lg"
                                             />
-                                            <div className="px-4 py-2 bg-gray-800 rounded text-lg" style={{ minWidth: '140px', textAlign: 'center' }}>Disenchant: {disenchantAmount}</div>
+                                            <div className="px-4 py-2 bg-gray-800 rounded text-lg min-w-[140px] text-center">Disenchant: {disenchantAmount}</div>
                                             <My_button
                                                 label={`+`}
                                                 handleClick={() => setDisenchantAmount(Math.min(maxDisenchant, disenchantAmount + 1))}
@@ -172,15 +171,13 @@ export const Overlay = (props: OverlayProps) => {
                                             label={`Destroy ${disenchantAmount} for Coins (${rarity.disenchantGold * disenchantAmount})`}
                                             handleClick={handleDisenchantGold}
                                             disabled={loading || disenchantAmount <= 0}
-                                            className="px-6 py-3 text-lg"
-                                            style={{ backgroundColor: '#eab308', color: '#000' }}
+                                            className="px-6 py-3 text-lg bg-yellow-500 text-black"
                                         />
                                         <My_button
                                             label={`Destroy ${disenchantAmount} for Dust (${rarity.disenchantDust * disenchantAmount})`}
                                             handleClick={handleDisenchantDust}
                                             disabled={loading || disenchantAmount <= 0}
-                                            className="px-6 py-3 text-lg"
-                                            style={{ backgroundColor: '#9333ea', color: '#fff' }}
+                                            className="px-6 py-3 text-lg bg-purple-600 text-white"
                                         />
                                     </>
                                 )}

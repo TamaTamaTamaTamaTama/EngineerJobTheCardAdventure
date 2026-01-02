@@ -84,7 +84,7 @@ export default function RegisterPage() {
     return (
         <div className="flex items-center justify-center min-h-[60vh]">
             <div className="panel w-full max-w-sm p-6 rounded-lg shadow-lg">
-                <h2 className="text-xl font-bold mb-6 text-center" style={{ color: 'var(--card-foreground)' }}>Register</h2>
+                <h2 className="text-xl font-bold mb-6 text-center text-cardForeground">Register</h2>
                 <form onSubmit={handleRegister} className="flex flex-col gap-4">
                     <My_input
                         label="Username"

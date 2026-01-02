@@ -68,27 +68,27 @@ export default function Clicker() {
     }
 
     return (
-        <div className={`clicker-root`} style={{ backgroundColor: 'var(--background)', color: 'var(--foreground)' }}>
+        <div className="clicker-root bg-background text-foreground">
             {isLockoutActive && (
-                <div className="cooldown-banner mb-4 p-3 rounded border" style={{ backgroundColor: 'var(--destructive)', color: 'white', borderColor: 'var(--destructive)' }}>
+                <div className="cooldown-banner mb-4 p-3 rounded border bg-destructive text-white border-destructive">
                     <strong>Cooldown active:</strong> Too many clicks — inputs disabled for {lockoutSeconds}s
                 </div>
             )}
 
-            <div className="w-full flex gap-8 px-4" style={{ maxWidth: '1400px' }}>
-                <div className="flex-1 panel p-6 rounded-lg flex flex-col items-center" style={{ borderColor: 'var(--border)', borderWidth: '2px' }}>
-                    <p className="text-center mb-4" style={{ color: 'var(--muted-foreground)' }}>
+            <div className="w-full flex gap-8 px-4 max-w-[1400px]">
+                <div className="flex-1 panel p-6 rounded-lg flex flex-col items-center border-2 border-border">
+                    <p className="text-center mb-4 text-mutedForeground">
                         Click to earn coins! Coins are temporary until saved.
                     </p>
 
                     <div className="text-center mb-4">
-                        <div className="text-5xl font-bold" style={{ color: 'var(--card-foreground)' }}>
+                        <div className="text-5xl font-bold text-cardForeground">
                             {statState.totalCoins.toLocaleString()}
                         </div>
-                        <div style={{ minHeight: '60px' }}>
+                        <div className="min-h-[60px]">
                             {overlay.pendingCoins > 0 ? (
                                 <>
-                                    <div className="text-xl mt-2" style={{ color: 'var(--primary)' }}>
+                                    <div className="text-xl mt-2 text-primary">
                                         + {overlay.pendingCoins.toLocaleString()} (pending)
                                     </div>
                                     {secondsLeft > 0 && (
@@ -96,7 +96,7 @@ export default function Clicker() {
                                     )}
                                 </>
                             ) : (
-                                <div className="text-xl mt-2" style={{ color: 'var(--muted-foreground)', opacity: 0.5 }}>
+                                <div className="text-xl mt-2 text-mutedForeground opacity-50">
 
                                 </div>
                             )}
@@ -119,16 +119,16 @@ export default function Clicker() {
                     </div>
                 </div>
 
-                <div className="flex-1 panel p-6 rounded-lg flex flex-col items-center" style={{ borderColor: 'var(--border)', borderWidth: '2px' }}>
-                    <p className="text-center mb-4" style={{ color: 'var(--muted-foreground)' }}>
+                <div className="flex-1 panel p-6 rounded-lg flex flex-col items-center border-2 border-border">
+                    <p className="text-center mb-4 text-mutedForeground">
                         Fill the progress bar to 100% and unlock a random card pack!
                     </p>
 
                     <div className="text-center mb-4 w-full">
-                        <div className="text-4xl font-bold mb-2" style={{ color: 'var(--card-foreground)' }}>
+                        <div className="text-4xl font-bold mb-2 text-cardForeground">
                             {Math.floor(statDisplay.currentProgress)}%
                         </div>
-                        <div className="progress-container mx-auto" style={{ backgroundColor: 'var(--muted)' }}>
+                        <div className="progress-container mx-auto bg-muted">
                             <div className="progress-fill" style={{ width: `${statDisplay.currentProgress}%` }} />
                         </div>
                         <div className="muted-progress-text mt-2">+{statDisplay.progressPerClick ?? statState.progressPerClick}% per click</div>

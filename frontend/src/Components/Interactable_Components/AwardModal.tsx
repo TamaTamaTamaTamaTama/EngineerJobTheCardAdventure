@@ -11,8 +11,8 @@ type Props = {
 export default function AwardModal({ pack, onClose, onGoToInventory }: Props) {
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-80">
-            <div className="panel rounded-lg shadow-lg p-8 w-11/12 max-w-lg" style={{ borderColor: 'var(--border)', borderWidth: '2px' }}>
-                <h2 className="text-3xl font-bold mb-6 text-center" style={{ color: 'var(--primary)' }}>You unlocked a {pack.name} pack!</h2>
+            <div className="panel rounded-lg shadow-lg p-8 w-11/12 max-w-lg border-2 border-border">
+                <h2 className="text-3xl font-bold mb-6 text-center text-primary">You unlocked a {pack.name} pack!</h2>
                 <div className="flex flex-col items-center">
                     <img
                         src={'http://localhost:5000/Images/CardPackCovers/' + (pack.imagePath ?? 'placeholder.jpg')}
@@ -20,7 +20,7 @@ export default function AwardModal({ pack, onClose, onGoToInventory }: Props) {
                         className="w-40 h-40 object-contain rounded mb-4"
                     />
                     <div className="text-center">
-                        {pack.description && <div className="text-sm" style={{ color: 'var(--muted-foreground)' }}>{pack.description}</div>}
+                        {pack.description && <div className="text-sm text-mutedForeground">{pack.description}</div>}
                     </div>
                 </div>
 

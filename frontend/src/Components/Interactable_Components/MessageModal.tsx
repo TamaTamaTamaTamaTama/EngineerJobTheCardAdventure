@@ -13,9 +13,9 @@ export default function MessageModal({ title, message, type = 'info', onClose }:
 
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-80">
-            <div className="panel rounded-lg shadow-lg p-8 w-11/12 max-w-md" style={{ borderColor: 'var(--border)', borderWidth: '2px' }}>
+            <div className="panel rounded-lg shadow-lg p-8 w-11/12 max-w-md border-2 border-border">
                 <h2 className="text-2xl font-bold mb-4 text-center" style={{ color: titleColor }}>{title}</h2>
-                <div className="text-center mb-6" style={{ color: 'var(--card-foreground)' }}>
+                <div className="text-center mb-6 text-cardForeground">
                     {message}
                 </div>
                 <div className="flex justify-center">

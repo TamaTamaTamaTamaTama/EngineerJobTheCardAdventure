@@ -166,7 +166,7 @@ export function PackInventory() {
 
     return (
         <div className="panel-stack">
-            <h1 className="page-title" style={{ color: 'var(--card-foreground)' }}>Pack Inventory</h1>
+            <h1 className="page-title text-cardForeground">Pack Inventory</h1>
             {loading && <p>Loading...</p>}
 
             {!loading && !error && (
@@ -180,7 +180,7 @@ export function PackInventory() {
                             const pity = details?.pityCounters;
 
                             return (
-                                <div key={pack.id} className="pack-card" style={{ borderColor: 'var(--border)', borderWidth: '2px' }}>
+                                <div key={pack.id} className="pack-card border-2 border-border">
                                     <div className="mb-2 relative">
                                         <PackImage
                                             path={pack.imagePath ?? (pack as any).ImagePath ?? 'placeholder.jpg'}
@@ -197,8 +197,8 @@ export function PackInventory() {
                                         <h3 className="panel-title">{pack.name}</h3>
                                     </div>
 
-                                    <div className="flex flex-col gap-1 text-xs mb-3" style={{ color: 'var(--card-foreground)' }}>
-                                        <div className="font-semibold mb-1" style={{ color: 'var(--muted-foreground)' }}>Drop Rates & Pity</div>
+                                    <div className="flex flex-col gap-1 text-xs mb-3 text-cardForeground">
+                                        <div className="font-semibold mb-1 text-mutedForeground">Drop Rates & Pity</div>
                                         {[
                                             { name: 'Exalted', pct: probs?.exaltedPercentage, threshold: pack.pityTimerThresholdExalted, counter: pity?.Exalted },
                                             { name: 'Legendary', pct: probs?.legendaryPercentage, threshold: pack.pityTimerThresholdLegendary, counter: pity?.Legendary },
@@ -206,11 +206,11 @@ export function PackInventory() {
                                             { name: 'Rare', pct: probs?.rarePercentage, threshold: pack.pityTimerThresholdRare, counter: pity?.Rare },
                                             { name: 'Common', pct: probs?.commonPercentage, threshold: pack.pityTimerThresholdCommon, counter: pity?.Common },
                                         ].map(r => (
-                                            <div key={r.name} className="flex items-center justify-between py-1 px-2 rounded" style={{ backgroundColor: 'var(--muted)' }}>
+                                            <div key={r.name} className="flex items-center justify-between py-1 px-2 rounded bg-muted">
                                                 <span style={{ color: rarityColors[r.name], fontWeight: 600 }}>{r.name}</span>
                                                 <span className="flex gap-2">
                                                     <span>{r.pct != null ? `${Number(r.pct).toFixed(1)}%` : '—'}</span>
-                                                    <span style={{ color: 'var(--muted-foreground)' }}>
+                                                    <span className="text-mutedForeground">
                                                         {r.threshold != null ? `${r.counter ?? 0}/${r.threshold}` : '—'}
                                                     </span>
                                                 </span>
@@ -255,8 +255,8 @@ export function PackInventory() {
             {dialogMessage && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
                     <div className="panel rounded p-4 shadow max-w-md mx-4">
-                        <div className="text-lg font-semibold mb-2" style={{ color: 'var(--card-foreground)' }}>Whoops</div>
-                        <div className="mb-4 break-words" style={{ color: 'var(--card-foreground)' }}>{dialogMessage}</div>
+                        <div className="text-lg font-semibold mb-2 text-cardForeground">Whoops</div>
+                        <div className="mb-4 break-words text-cardForeground">{dialogMessage}</div>
                         <div className="text-right">
                             <My_button
                                 label="Close"
