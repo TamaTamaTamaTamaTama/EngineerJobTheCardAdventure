@@ -43,6 +43,14 @@ export default function CardCollection() {
     const [sortBy, setSortBy] = useState<string>('rarity');
     const [order, setOrder] = useState<string>('desc');
     const [modalInfo, setModalInfo] = useState<{ title: string; message: string; type: 'success' | 'error' } | null>(null);
+
+    const clampedSetter = (setter: (v: string) => void, minVal: number) => (e: React.ChangeEvent<HTMLInputElement>) => {
+        const v = e.target.value;
+        if (v === '') { setter(''); return; }
+        const n = parseInt(v, 10);
+        if (isNaN(n)) return;
+        setter(String(Math.max(minVal, n)));
+    };
     useEffect(() => {
         const fetchInitial = async () => {
             try {
@@ -231,47 +239,77 @@ export default function CardCollection() {
 
                 {!isOwnedView && (
                     <div className="panel">
-                        <div className="inline-controls mb-2">
-                            <input className="input" placeholder="Search name" value={searchName} onChange={e => setSearchName(e.target.value)} />
-                            <input className="input-small" placeholder="minAtk" value={minAttack} onChange={e => setMinAttack(e.target.value)} />
-                            <input className="input-small" placeholder="maxAtk" value={maxAttack} onChange={e => setMaxAttack(e.target.value)} />
-                            <input className="input-small" placeholder="minHp" value={minHealth} onChange={e => setMinHealth(e.target.value)} />
-                            <input className="input-small" placeholder="maxHp" value={maxHealth} onChange={e => setMaxHealth(e.target.value)} />
-                            <input className="input-small" placeholder="minMana" value={minMana} onChange={e => setMinMana(e.target.value)} />
-                            <input className="input-small" placeholder="maxMana" value={maxMana} onChange={e => setMaxMana(e.target.value)} />
+                        <div className="flex flex-wrap gap-4 mb-2">
+                            <div className="flex flex-col">
+                                <label className="text-sm text-mutedForeground mb-1">Name</label>
+                                <input className="input" placeholder="Search name" value={searchName} onChange={e => setSearchName(e.target.value)} />
+                            </div>
+                            <div className="flex flex-col">
+                                <label className="text-sm text-mutedForeground mb-1">Attack</label>
+                                <div className="flex gap-1">
+                                    <input type="number" min="0" className="input-small" placeholder="min" value={minAttack} onChange={clampedSetter(setMinAttack, 0)} />
+                                    <input type="number" min="0" className="input-small" placeholder="max" value={maxAttack} onChange={clampedSetter(setMaxAttack, 0)} />
+                                </div>
+                            </div>
+                            <div className="flex flex-col">
+                                <label className="text-sm text-mutedForeground mb-1">Health</label>
+                                <div className="flex gap-1">
+                                    <input type="number" min="1" className="input-small" placeholder="min" value={minHealth} onChange={clampedSetter(setMinHealth, 1)} />
+                                    <input type="number" min="1" className="input-small" placeholder="max" value={maxHealth} onChange={clampedSetter(setMaxHealth, 1)} />
+                                </div>
+                            </div>
+                            <div className="flex flex-col">
+                                <label className="text-sm text-mutedForeground mb-1">Mana</label>
+                                <div className="flex gap-1">
+                                    <input type="number" min="0" className="input-small" placeholder="min" value={minMana} onChange={clampedSetter(setMinMana, 0)} />
+                                    <input type="number" min="0" className="input-small" placeholder="max" value={maxMana} onChange={clampedSetter(setMaxMana, 0)} />
+                                </div>
+                            </div>
                         </div>
-                        <div className="inline-controls mb-2">
-                            <select className="w-32 input-small" value={tribeId} onChange={e => setTribeId(e.target.value)}>
-                                <option value="">Any Tribe</option>
-                                {tribes.map(t => <option key={t.id} value={String(t.id)}>{t.name}</option>)}
-                            </select>
-                            <select className="w-32 input-small" value={rarityId} onChange={e => setRarityId(e.target.value)}>
-                                <option value="">Any Rarity</option>
-                                {rarities.map(r => <option key={r.id} value={String(r.id)}>{r.name}</option>)}
-                            </select>
-                            <select className="w-48 input-small" value={cardPackId} onChange={e => setCardPackId(e.target.value)}>
-                                <option value="">Any Pack</option>
-                                {cardPacks.map(p => <option key={p.id} value={String(p.id)}>{p.name}</option>)}
-                            </select>
-                            <select className="w-48 input-small" value={selectedKeywordId} onChange={e => setSelectedKeywordId(e.target.value)}>
-                                <option value="">Any Keyword</option>
-                                {keywords.map(k => <option key={k.id} value={String(k.id)}>{k.name}</option>)}
-                            </select>
-                            <select className="input-small" value={sortBy} onChange={e => setSortBy(e.target.value)}>
-                                <option value="rarity">Rarity</option>
-                                <option value="name">Name</option>
-                                <option value="attack">Attack</option>
-                                <option value="health">Health</option>
-                                <option value="mana">Mana</option>
-                                <option value="tribe">Tribe</option>
-                            </select>
-                            <select className="input-small" value={order} onChange={e => setOrder(e.target.value)}>
-                                <option value="desc">Desc</option>
-                                <option value="asc">Asc</option>
-                            </select>
+
+                        <div className="mb-4">
+                            <label className="text-sm text-mutedForeground mb-1 block">Filters</label>
+                            <div className="inline-controls">
+                                <select className="w-32 input-small" value={tribeId} onChange={e => setTribeId(e.target.value)}>
+                                    <option value="">Any Tribe</option>
+                                    {tribes.map(t => <option key={t.id} value={String(t.id)}>{t.name}</option>)}
+                                </select>
+                                <select className="w-32 input-small" value={rarityId} onChange={e => setRarityId(e.target.value)}>
+                                    <option value="">Any Rarity</option>
+                                    {rarities.map(r => <option key={r.id} value={String(r.id)}>{r.name}</option>)}
+                                </select>
+                                <select className="w-48 input-small" value={cardPackId} onChange={e => setCardPackId(e.target.value)}>
+                                    <option value="">Any Pack</option>
+                                    {cardPacks.map(p => <option key={p.id} value={String(p.id)}>{p.name}</option>)}
+                                </select>
+                                <select className="w-48 input-small" value={selectedKeywordId} onChange={e => setSelectedKeywordId(e.target.value)}>
+                                    <option value="">Any Keyword</option>
+                                    {keywords.map(k => <option key={k.id} value={String(k.id)}>{k.name}</option>)}
+                                </select>
+                            </div>
+                        </div>
+
+                        <div className="flex items-end gap-4 mb-2">
+                            <div className="flex flex-col">
+                                <label className="text-sm text-mutedForeground mb-1">Sort by</label>
+                                <select className="input-small" value={sortBy} onChange={e => setSortBy(e.target.value)}>
+                                    <option value="rarity">Rarity</option>
+                                    <option value="name">Name</option>
+                                    <option value="attack">Attack</option>
+                                    <option value="health">Health</option>
+                                    <option value="mana">Mana</option>
+                                    <option value="tribe">Tribe</option>
+                                </select>
+                            </div>
+                            <div className="flex flex-col">
+                                <label className="text-sm text-mutedForeground mb-1">Order</label>
+                                <select className="input-small" value={order} onChange={e => setOrder(e.target.value)}>
+                                    <option value="desc">Desc</option>
+                                    <option value="asc">Asc</option>
+                                </select>
+                            </div>
                             <My_button label="Apply" handleClick={applyFilters} />
                         </div>
-                        <div className="muted">Total: {totalCount} — Page {page} / {totalPages}</div>
                     </div>
                 )}
 

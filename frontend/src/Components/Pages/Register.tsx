@@ -132,13 +132,13 @@ export default function RegisterPage() {
                     <My_button
                         type="submit"
                         label={loading ? "Registering..." : "Register"}
+                        className="w-full"
                     />
 
                     <My_button
                         type="button"
                         label="I already have an account"
                         handleClick={() => navigate('/auth/login')}
-                        className="w-full"
                     />
                 </form>
             </div>

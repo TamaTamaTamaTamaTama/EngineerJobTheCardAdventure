@@ -71,7 +71,7 @@ export default function Clicker() {
         <div className="clicker-root bg-background text-foreground">
             {isLockoutActive && (
                 <div className="cooldown-banner mb-4 p-3 rounded border bg-destructive text-white border-destructive">
-                    <strong>Cooldown active:</strong> Too many clicks — inputs disabled for {lockoutSeconds}s
+                    <strong>Cooldown active:</strong> Click rate exceeded. Your inputs are disabled for {lockoutSeconds} seconds.
                 </div>
             )}
 

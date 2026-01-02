@@ -12,6 +12,7 @@ type OverlayProps = {
     card: Card;
     quantity?: number;
     onActionComplete?: () => void;
+    readOnly?: boolean;
 };
 
 export const Overlay = (props: OverlayProps) => {
@@ -125,7 +126,7 @@ export const Overlay = (props: OverlayProps) => {
                             )}
                         </div>
 
-                        {rarity && (
+                        {!props.readOnly && rarity && (
                             <div className="flex flex-col gap-2">
                                 <div className="flex items-center gap-4">
                                     <My_button
@@ -138,7 +139,7 @@ export const Overlay = (props: OverlayProps) => {
                                     <My_button
                                         label={`+`}
                                         handleClick={() => setCraftAmount(Math.min(Math.max(1, craftAmount + 1), Math.max(1, maxCraftable)))}
-                                        disabled={loading || maxCraftable <= 0}
+                                        disabled={loading || maxCraftable <= 0 || craftAmount >= maxCraftable}
                                         className="px-4 py-3 text-lg"
                                     />
                                     <div className="text-base text-gray-300">Cost per: {rarity.craftingCost} Dust — Max: {maxCraftable}</div>
@@ -147,7 +148,7 @@ export const Overlay = (props: OverlayProps) => {
                                     label={`Craft ${craftAmount} for Dust (${rarity.craftingCost * craftAmount})`}
                                     handleClick={handleCraft}
                                     disabled={loading || maxCraftable <= 0 || craftAmount <= 0 || (rarity.craftingCost * craftAmount) > dust}
-                                    className="px-6 py-3 text-lg bg-purple-600 text-white"
+                                    className="px-6 py-3 text-lg bg-purple-600 hover:bg-purple-700 text-white"
                                 />
                                 {isOwned && (
                                     <>
@@ -171,13 +172,13 @@ export const Overlay = (props: OverlayProps) => {
                                             label={`Destroy ${disenchantAmount} for Coins (${rarity.disenchantGold * disenchantAmount})`}
                                             handleClick={handleDisenchantGold}
                                             disabled={loading || disenchantAmount <= 0}
-                                            className="px-6 py-3 text-lg bg-yellow-500 text-black"
+                                            className="px-6 py-3 text-lg bg-yellow-500 hover:bg-yellow-600 text-black"
                                         />
                                         <My_button
                                             label={`Destroy ${disenchantAmount} for Dust (${rarity.disenchantDust * disenchantAmount})`}
                                             handleClick={handleDisenchantDust}
                                             disabled={loading || disenchantAmount <= 0}
-                                            className="px-6 py-3 text-lg bg-purple-600 text-white"
+                                            className="px-6 py-3 text-lg bg-purple-600 hover:bg-purple-700 text-white"
                                         />
                                     </>
                                 )}

@@ -136,8 +136,7 @@ export default function IndividualPack() {
     return (
         <div className="section-info">
             <h1 className="page-title-xl">{pack.name}</h1>
-            {pack.imagePath && <img src={pack.imagePath} alt={`${pack.name} cover`} className="pack-cover" />}
-            <p className="muted">Price: {pack.price}</p>
+            {pack.imagePath && <img src={pack.imagePath} alt={`${pack.name} cover`} className="pack-cover mx-auto" />}
             <p className="muted-desc">{pack.description}</p>
 
             <section>
@@ -216,7 +215,6 @@ export default function IndividualPack() {
                                             quantity={1}
                                             className="w-full"
                                             isLarge={true}
-                                            handleClick={() => handleOverlayOpen(card)}
                                         />
                                     ))}
                                 </div>
@@ -226,7 +224,7 @@ export default function IndividualPack() {
                 )}
 
                 {isOverlayVisible && selectedCard && (
-                    <Overlay onClose={handleOverlayClose} card={selectedCard} quantity={selectedQuantity ?? undefined} onActionComplete={refreshPackData} />
+                    <Overlay onClose={handleOverlayClose} card={selectedCard} quantity={selectedQuantity ?? undefined} onActionComplete={refreshPackData} readOnly={true} />
                 )}
             </section>
         </div>

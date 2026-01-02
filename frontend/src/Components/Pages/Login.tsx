@@ -78,9 +78,9 @@ export default function LoginPage() {
 
                     {error && <div className="text-red-400 text-sm">{error}</div>}
 
-                    <My_button label={loading ? "Logging in..." : "Login"} type="submit" />
+                    <My_button label={loading ? "Logging in..." : "Login"} type="submit" className="w-full" />
 
-                    <My_button label="I don't have an account yet" handleClick={() => navigate('/auth/register')} className="w-full" />
+                    <My_button label="I don't have an account yet" handleClick={() => navigate('/auth/register')} />
                 </form>
             </div>
         </div>

@@ -88,6 +88,23 @@ export default function AdminPacks() {
                 setEditing(null);
             } else {
                 const updated = await cardPackServiceInstance.updatePack(editing.id, editing);
+
+                const payload = {
+                    cardPackId: editing.id,
+                    commonPercentage: Number(probabilities.commonPercentage || 0),
+                    rarePercentage: Number(probabilities.rarePercentage || 0),
+                    epicPercentage: Number(probabilities.epicPercentage || 0),
+                    legendaryPercentage: Number(probabilities.legendaryPercentage || 0),
+                    exaltedPercentage: Number(probabilities.exaltedPercentage || 0)
+                };
+                const sum = payload.commonPercentage + payload.rarePercentage + payload.epicPercentage + payload.legendaryPercentage + payload.exaltedPercentage;
+                if (Math.abs(sum - 100) > 0.0001) {
+                    setError(`Pack saved, but probabilities not updated. They must sum to 100%. Current sum: ${sum}`);
+                    setPacks(prev => prev.map(p => p.id === updated.id ? updated : p));
+                    return;
+                }
+                await cardPackServiceInstance.upsertProbabilities(editing.id, payload);
+
                 setPacks(prev => prev.map(p => p.id === updated.id ? updated : p));
                 setEditing(null);
             }
@@ -166,7 +183,7 @@ export default function AdminPacks() {
             {confirmDeleteId !== null && (
                 <div className="fixed inset-0 z-60 flex items-center justify-center">
                     <div className="absolute inset-0 bg-black/60" onClick={() => setConfirmDeleteId(null)} />
-                    <div className="relative bg-white dark:bg-gray-800 p-6 w-full max-w-md mx-auto rounded shadow-lg">
+                    <div className="relative bg-card text-foreground p-6 w-full max-w-md mx-auto rounded shadow-lg">
                         <h3 className="font-bold mb-2">Confirm Delete</h3>
                         <p className="mb-4">Are you sure you want to delete this card pack? This action cannot be undone.</p>
                         <div className="flex justify-end gap-2">
@@ -188,7 +205,7 @@ export default function AdminPacks() {
                         <div className="flex justify-between items-start">
                             <div>
                                 <div className="font-bold">{p.name}</div>
-                                <div className="text-xs text-gray-500">Price: {p.price} — Cards: {p.cardsInside}</div>
+                                <div className="text-xs text-mutedForeground">Price: {p.price} — Cards: {p.cardsInside}</div>
                             </div>
                             <div className="flex gap-2">
                                 <button className="small-btn" onClick={() => void openEditor(p)}>Edit</button>
@@ -202,8 +219,9 @@ export default function AdminPacks() {
             {editing && (
                 <div className="fixed inset-0 z-50">
                     <div className="absolute inset-0 bg-black/60" onClick={() => setEditing(null)} />
-                    <div className="relative bg-white dark:bg-gray-800 p-6 w-full max-w-4xl mx-auto mt-8 rounded shadow-lg overflow-auto">
+                    <div className="relative bg-card text-foreground p-6 w-full max-w-4xl mx-auto mt-8 rounded shadow-lg overflow-auto">
                         <h3 className="font-bold">{editing.id === 0 ? 'Create Pack' : `Edit Pack — ${editing.name}`}</h3>
+                        {error && <div className="text-red-400 mt-2 p-2 border border-red-700 rounded bg-red-900/30">{error}</div>}
 
                         <div className="grid grid-cols-2 gap-4 mt-4">
                             <div>
@@ -217,20 +235,26 @@ export default function AdminPacks() {
                                 <textarea className="input h-24" value={editing.description} onChange={e => setEditing(s => s ? ({ ...s, description: e.target.value }) : s)} />
 
                                 <div className="grid grid-cols-3 gap-2 mt-2">
-                                    <input
-                                        type="number"
-                                        className="input"
-                                        value={editing.price}
-                                        onChange={e => setEditing(s => s ? ({ ...s, price: Number(e.target.value || 0) }) : s)}
-                                        onFocus={e => (e.target as HTMLInputElement).select()}
-                                    />
-                                    <input
-                                        type="number"
-                                        className="input"
-                                        value={editing.cardsInside}
-                                        onChange={e => setEditing(s => s ? ({ ...s, cardsInside: Number(e.target.value || 1) }) : s)}
-                                        onFocus={e => (e.target as HTMLInputElement).select()}
-                                    />
+                                    <div className="flex flex-col">
+                                        <label className="text-xs text-mutedForeground mb-1">Price</label>
+                                        <input
+                                            type="number"
+                                            className="input"
+                                            value={editing.price}
+                                            onChange={e => setEditing(s => s ? ({ ...s, price: Number(e.target.value || 0) }) : s)}
+                                            onFocus={e => (e.target as HTMLInputElement).select()}
+                                        />
+                                    </div>
+                                    <div className="flex flex-col">
+                                        <label className="text-xs text-mutedForeground mb-1">Cards Inside</label>
+                                        <input
+                                            type="number"
+                                            className="input"
+                                            value={editing.cardsInside}
+                                            onChange={e => setEditing(s => s ? ({ ...s, cardsInside: Number(e.target.value || 1) }) : s)}
+                                            onFocus={e => (e.target as HTMLInputElement).select()}
+                                        />
+                                    </div>
                                     <label className="flex items-center gap-2"><input type="checkbox" checked={editing.isAvailable} onChange={e => setEditing(s => s ? ({ ...s, isAvailable: e.target.checked }) : s)} /> Available</label>
                                 </div>
 
@@ -300,7 +324,7 @@ export default function AdminPacks() {
                                 <h4 className="font-semibold">Card pool</h4>
                                 <div className="mb-2">
                                     {!allowAddToPool && editing?.id === 0 ? (
-                                        <div className="p-3 mb-3 border rounded bg-yellow-50 text-sm">
+                                        <div className="p-3 mb-3 border rounded bg-yellow-900/30 text-sm border-yellow-700">
                                             <p className="mb-2">It is recommended that you first create a card pack without adding cards, then make cards and add them to this pack. Adding cards to this pack's pool will remove them from its current pack.</p>
                                             <button className="small-btn" onClick={() => setAllowAddToPool(true)}>I understand</button>
                                         </div>
@@ -327,7 +351,7 @@ export default function AdminPacks() {
                                 </div>
 
                                 <h4 className="font-semibold mt-4">Rarity probabilities</h4>
-                                <form id="prob-form" onSubmit={saveProbabilities} className="grid grid-cols-2 gap-2 mt-2">
+                                <div className="grid grid-cols-2 gap-2 mt-2">
                                     <label>Common %
                                         <input
                                             type="number"
@@ -408,10 +432,7 @@ export default function AdminPacks() {
                                             }}
                                         />
                                     </label>
-                                    <div className="col-span-2 mt-2">
-                                        <button className="small-btn" type="submit">Save Probabilities</button>
-                                    </div>
-                                </form>
+                                </div>
 
                             </div>
                         </div>

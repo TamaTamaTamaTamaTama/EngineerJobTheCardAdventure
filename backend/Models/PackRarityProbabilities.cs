@@ -12,7 +12,7 @@ namespace backend.Models
 
         [ForeignKey("CardPack")]
         public int CardPackId { get; set; }
-        public virtual CardPack CardPack { get; set; } = null!;
+        public virtual CardPack? CardPack { get; set; }
 
 
         [Required]

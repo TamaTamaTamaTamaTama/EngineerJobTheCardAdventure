@@ -34,7 +34,7 @@ export default function CreateCardForm({ onCreated }: CreateCardFormProps) {
     const [translate, setTranslate] = useState({ x: 0, y: 0 });
     const [isDragging, setIsDragging] = useState(false);
     const dragStart = useRef({ x: 0, y: 0, tx: 0, ty: 0 });
-    const DISPLAY_W = 680;
+    const DISPLAY_W = 400;
     const DISPLAY_H = Math.round(DISPLAY_W * 572 / 1024);
 
     useEffect(() => {
@@ -129,7 +129,7 @@ export default function CreateCardForm({ onCreated }: CreateCardFormProps) {
         : (rarities.find(r => String(r.id) === String(rarityId)) || { id: Number(rarityId), name: 'Common', craftingCost: 0, disenchantGold: 0, disenchantDust: 0 });
     const previewTribe = tribes.find(t => String(t.id) === String(tribeId)) || undefined;
     const previewCard: Card = {
-        id: -1,
+        id: 0,
         name: name || 'New Card',
         description: description || '',
         flavorText: flavorText || undefined,
@@ -259,8 +259,8 @@ export default function CreateCardForm({ onCreated }: CreateCardFormProps) {
                                 <My_button label="Create" handleClick={handleCreate} />
                             </div>
 
-                            <div className="mt-6 p-4 rounded border border-gray-200 bg-white text-gray-900 dark:border-gray-700 dark:bg-gray-900 dark:text-white">
-                                <div className="text-xs text-gray-400 dark:text-gray-300 mb-2">Flavor text preview</div>
+                            <div className="mt-6 p-4 rounded border border-border bg-card text-foreground">
+                                <div className="text-xs text-mutedForeground mb-2">Flavor text preview</div>
                                 <div className="text-2xl md:text-3xl font-semibold italic whitespace-normal break-words break-all leading-snug text-left max-h-48 overflow-auto">{flavorText || ''}</div>
                             </div>
                         </div>

@@ -87,18 +87,18 @@ export default function AdminUpgrades() {
         <div className="p-4">
             <h2 className="text-2xl font-semibold mb-4">Admin - Manage Upgrades</h2>
 
-            <form onSubmit={handleSubmit} className="mb-6 p-4 border rounded">
+            <form onSubmit={handleSubmit} className="mb-6 p-4 border border-border rounded bg-card">
                 <div className="grid grid-cols-2 gap-4">
                     <div>
                         <label className="block text-sm font-medium">Name</label>
-                        <input value={generatedName} readOnly className="mt-1 block w-full" />
+                        <input value={generatedName} readOnly className="input mt-1 block w-full" />
                         <label className="block text-sm font-medium mt-2">Description Preview</label>
-                        <textarea value={generatedDescription} readOnly className="mt-1 block w-full h-20 text-sm muted-desc" />
+                        <textarea value={generatedDescription} readOnly className="input mt-1 block w-full h-20 text-sm" />
                     </div>
 
                     <div>
                         <label className="block text-sm font-medium">Type</label>
-                        <select value={form.update} onChange={e => setForm({ ...form, update: e.target.value as any })} className="mt-1 block w-full">
+                        <select value={form.update} onChange={e => setForm({ ...form, update: e.target.value as any })} className="input mt-1 block w-full">
                             <option value="Gold">Gold</option>
                             <option value="Progress">Progress</option>
                         </select>
@@ -112,7 +112,7 @@ export default function AdminUpgrades() {
                             value={form.impact}
                             onChange={e => setForm({ ...form, impact: Number(e.target.value) || 0 })}
                             onFocus={e => (e.target as HTMLInputElement).select()}
-                            className="mt-1 block w-full"
+                            className="input mt-1 block w-full"
                         />
                     </div>
 
@@ -124,14 +124,14 @@ export default function AdminUpgrades() {
                             value={form.cost}
                             onChange={e => setForm({ ...form, cost: Number(e.target.value) || 0 })}
                             onFocus={e => (e.target as HTMLInputElement).select()}
-                            className="mt-1 block w-full"
+                            className="input mt-1 block w-full"
                         />
                     </div>
                 </div>
 
                 <div className="mt-4">
-                    <button type="submit" className="px-4 py-2 bg-blue-600 text-white rounded mr-2">{editing ? 'Update' : 'Create'}</button>
-                    <button type="button" onClick={resetForm} className="px-4 py-2 bg-gray-300 rounded">Cancel</button>
+                    <button type="submit" className="btn-primary px-4 py-2 rounded mr-2">{editing ? 'Update' : 'Create'}</button>
+                    <button type="button" onClick={resetForm} className="small-btn px-4 py-2 rounded">Cancel</button>
                 </div>
                 {error && <div className="mt-2 text-red-600">{error}</div>}
             </form>
@@ -140,7 +140,7 @@ export default function AdminUpgrades() {
                 {confirmDeleteId !== null && (
                     <div className="fixed inset-0 z-60 flex items-center justify-center">
                         <div className="absolute inset-0 bg-black/60" onClick={() => setConfirmDeleteId(null)} />
-                        <div className="relative bg-white dark:bg-gray-800 p-6 w-full max-w-md mx-auto rounded shadow-lg">
+                        <div className="relative bg-card text-foreground p-6 w-full max-w-md mx-auto rounded shadow-lg">
                             <h3 className="font-bold mb-2">Confirm Delete</h3>
                             <p className="mb-4">Are you sure you want to delete this upgrade? This action cannot be undone.</p>
                             <div className="flex justify-end gap-2">
@@ -154,7 +154,7 @@ export default function AdminUpgrades() {
                 {loading ? <div>Loading...</div> : (
                     <table className="min-w-full border">
                         <thead>
-                            <tr className="bg-gray-100">
+                            <tr className="bg-muted">
                                 <th className="p-2 text-left">Name</th>
                                 <th className="p-2 text-left">Type</th>
                                 <th className="p-2 text-right">Impact</th>

@@ -212,7 +212,7 @@ export default function AdminCards() {
                 <div className="fixed inset-0 z-50">
                     <div className="absolute inset-0 bg-black/60" onClick={handleCancelEdit} />
 
-                    <div className="relative bg-white dark:bg-gray-800 p-6 w-full h-full max-w-none rounded-none shadow-lg overflow-auto">
+                    <div className="relative bg-card text-foreground p-6 w-full h-full max-w-none rounded-none shadow-lg overflow-auto">
                         <div className="flex items-start justify-between">
                             <h4 className="font-bold mb-2">Edit Card — {editingCard.name}</h4>
                         </div>
@@ -265,15 +265,15 @@ export default function AdminCards() {
                                 </div>
 
                                 <div className="mt-6 w-full">
-                                    <div className="p-6 rounded border border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-900">
-                                        <div className="text-xs text-gray-500 mb-2">Flavor text preview</div>
-                                        <div className="text-2xl md:text-3xl font-semibold text-gray-900 dark:text-gray-100 italic">{(localEdit as any).flavorText ?? ''}</div>
+                                    <div className="p-6 rounded border border-border bg-card">
+                                        <div className="text-xs text-mutedForeground mb-2">Flavor text preview</div>
+                                        <div className="text-2xl md:text-3xl font-semibold text-foreground italic">{(localEdit as any).flavorText ?? ''}</div>
                                     </div>
                                 </div>
                                 {showDeleteConfirm && (
-                                    <div className="mt-4 p-4 rounded border border-red-300 bg-red-50">
-                                        <div className="font-bold text-red-700 mb-2">Confirm Delete</div>
-                                        <div className="text-sm text-gray-700 mb-3">Are you sure you want to permanently delete this card? This cannot be undone.</div>
+                                    <div className="mt-4 p-4 rounded border border-red-700 bg-red-900/30">
+                                        <div className="font-bold text-red-400 mb-2">Confirm Delete</div>
+                                        <div className="text-sm text-foreground mb-3">Are you sure you want to permanently delete this card? This cannot be undone.</div>
                                         <div className="flex gap-2">
                                             <My_button label="Yes, Delete" handleClick={handleDelete} />
                                             <My_button label="Cancel" handleClick={() => setShowDeleteConfirm(false)} />
@@ -284,7 +284,7 @@ export default function AdminCards() {
 
                             <div>
                                 <div className="mb-2">Preview</div>
-                                <CardVisual card={{ ...(localEdit as Card) }} isLarge={true} quantity={1} />
+                                <CardVisual card={{ ...(localEdit as Card) }} isLarge={false} quantity={1} className="max-w-[300px]" />
                             </div>
                         </div>
                     </div>

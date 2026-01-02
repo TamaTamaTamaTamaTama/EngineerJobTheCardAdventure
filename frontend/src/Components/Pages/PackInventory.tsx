@@ -5,8 +5,10 @@ import PackImage from "../Interactable_Components/ImagePathBuilder";
 import { My_button } from "../Interactable_Components/Button";
 import { cardPackServiceInstance } from "../../Services/cardPackService";
 import PackOpener from "../Interactable_Components/PackOpener";
+import { useStats } from "../Context/StatContext";
 
 export function PackInventory() {
+    const { isLockoutActive } = useStats();
     const [packs, setPacks] = useState<CardPack[]>([]);
     const [inventoryCounts, setInventoryCounts] = useState<Record<number, number>>({});
     const [packDetails, setPackDetails] = useState<Record<number, CardPackDetails>>({});
@@ -209,7 +211,7 @@ export function PackInventory() {
                                             <div key={r.name} className="flex items-center justify-between py-1 px-2 rounded bg-muted">
                                                 <span style={{ color: rarityColors[r.name], fontWeight: 600 }}>{r.name}</span>
                                                 <span className="flex gap-2">
-                                                    <span>{r.pct != null ? `${Number(r.pct).toFixed(1)}%` : '—'}</span>
+                                                    <span>{r.pct != null ? `${Number(r.pct).toFixed(3)}%` : '—'}</span>
                                                     <span className="text-mutedForeground">
                                                         {r.threshold != null ? `${r.counter ?? 0}/${r.threshold}` : '—'}
                                                     </span>
