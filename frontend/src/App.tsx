@@ -9,6 +9,7 @@ import { useStats } from './Components/Context/StatContext';
 import React from "react";
 import { AdminNavDropdown, UserNavDropdown, ExpansionDropdown } from "./Components/Interactable_Components/Dropdowns";
 import Clicker from './Components/Pages/Clicker';
+import { statServiceInstance } from './Services/statService';
 
 export default function App() {
 
@@ -72,9 +73,14 @@ export default function App() {
               )}
               <div className="ml-4 text-sm px-3 py-1 rounded font-semibold bg-purple-600 text-white">Dust: <strong>{(statDisplay.premiumCurrency ?? 0).toLocaleString()}</strong></div>
               {isAdmin && (
-                <div>
-                  You are now logged in as an Administrator.
-                </div>
+                <My_button label="Grant 100 000 coins and dust" handleClick={async () => {
+                  try {
+                    await statServiceInstance.grantAdminCurrency();
+                    await reloadStats();
+                  } catch (e) {
+                    console.error('Grant failed', e);
+                  }
+                }} />
               )}
               <My_button label='Logout' handleClick={handleLogout} />
               {isLockoutActive && (
@@ -95,7 +101,7 @@ export default function App() {
             isAdmin ? (
               <>
                 <AdminNavDropdown navigate={navigate} />
-                <UserNavDropdown navigate={navigate} />
+                <UserNavDropdown navigate={navigate} isAdmin={isAdmin} />
                 <ExpansionDropdown navigate={navigate} />
               </>
             ) : (

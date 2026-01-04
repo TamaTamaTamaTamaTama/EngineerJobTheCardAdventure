@@ -1,5 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { cardPackServiceInstance } from '../../Services/cardPackService';
+import { statServiceInstance } from '../../Services/statService';
+import { useStats } from '../Context/StatContext';
 import { CardPack } from '../Types/cardpack.types';
 
 export function AdminNavDropdown({ navigate, disabled }: { navigate: (path: string) => void, disabled?: boolean }) {
@@ -92,9 +94,11 @@ export function ExpansionDropdown({ navigate, disabled }: { navigate: (path: str
     );
 }
 
-export function UserNavDropdown({ navigate, disabled }: { navigate: (path: string) => void, disabled?: boolean }) {
+export function UserNavDropdown({ navigate, disabled, isAdmin }: { navigate: (path: string) => void, disabled?: boolean, isAdmin?: boolean }) {
     const [open, setOpen] = useState(false);
+    const [isGranting, setIsGranting] = useState(false);
     const ref = useRef<HTMLDivElement | null>(null);
+    const { reload } = useStats();
 
     useEffect(() => {
         function onDoc(e: MouseEvent) {
@@ -110,6 +114,19 @@ export function UserNavDropdown({ navigate, disabled }: { navigate: (path: strin
         navigate(path);
     };
 
+    const handleGrant = async () => {
+        try {
+            setIsGranting(true);
+            await statServiceInstance.grantAdminCurrency();
+            await reload();
+            setOpen(false);
+        } catch (e) {
+            console.error('Grant failed', e);
+        } finally {
+            setIsGranting(false);
+        }
+    };
+
     return (
         <div className="relative" ref={ref}>
             <button className={`px-3 py-1 rounded bg-secondary ${disabled ? 'opacity-50 pointer-events-none' : 'hover:bg-secondary/80'}`} onClick={() => { if (disabled) return; setOpen((v) => !v) }}>
@@ -121,8 +138,23 @@ export function UserNavDropdown({ navigate, disabled }: { navigate: (path: strin
                     <button className="w-full text-left px-4 py-2 hover:bg-accent/20" onClick={() => handleNavigate('/shop')}>Shop</button>
                     <button className="w-full text-left px-4 py-2 hover:bg-accent/20" onClick={() => handleNavigate('/pack-inventory')}>Pack Inventory</button>
                     <button className="w-full text-left px-4 py-2 hover:bg-accent/20" onClick={() => handleNavigate('/card-collection')}>Card Collection</button>
+
+                    {isAdmin && (
+                        <>
+                            <div className="border-t border-border my-1" />
+                            <div className="px-4 py-1 text-xs text-foreground/50 uppercase tracking-wide">Coins & Dust</div>
+                            <button
+                                className={`w-full text-left px-4 py-2 hover:bg-accent/20 ${isGranting ? 'opacity-50' : ''}`}
+                                onClick={handleGrant}
+                                disabled={isGranting}
+                            >
+                                {isGranting ? 'Granting...' : 'Grant 100k Coins & Premium'}
+                            </button>
+                        </>
+                    )}
                 </div>
             )}
         </div>
     );
 }
+

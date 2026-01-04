@@ -159,7 +159,7 @@ export default function AdminUpgrades() {
                                 <th className="p-2 text-left">Type</th>
                                 <th className="p-2 text-right">Impact</th>
                                 <th className="p-2 text-right">Cost</th>
-                                <th className="p-2">Actions</th>
+                                <th className="p-2 text-center">Actions</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -172,7 +172,7 @@ export default function AdminUpgrades() {
                                     <td className="p-2">{u.update}</td>
                                     <td className="p-2 text-right">{u.impact}</td>
                                     <td className="p-2 text-right">{u.cost}</td>
-                                    <td className="p-2">
+                                    <td className="p-2 text-center">
                                         <button onClick={() => startEdit(u)} className="mr-2 px-2 py-1 bg-yellow-400 rounded">Edit</button>
                                         <button onClick={() => handleDelete(u.id)} className="px-2 py-1 bg-red-500 text-white rounded">Delete</button>
                                     </td>

@@ -1,49 +1,31 @@
 import { useNavigate } from 'react-router-dom';
-import { My_button } from '../Interactable_Components/Button';
-import { statServiceInstance } from '../../Services/statService';
-import { useStats } from '../Context/StatContext';
-import React, { useState } from 'react';
-import MessageModal from '../Interactable_Components/MessageModal';
+import React from 'react';
+
+const adminTiles = [
+    { label: 'Manage Cards', path: '/admin/cards' },
+    { label: 'Card Creator', path: '/admin/create-card' },
+    { label: 'Manage Packs', path: '/admin/packs' },
+    { label: 'Manage Upgrades', path: '/admin/upgrades' },
+];
 
 export default function AdminPanel() {
     const navigate = useNavigate();
-    const { reload } = useStats();
-    const [isGranting, setIsGranting] = useState(false);
-    const [modalInfo, setModalInfo] = useState<{ title: string; message: string; type: 'success' | 'error' } | null>(null);
 
     return (
-        <div className="p-10">
-            <h1 className="text-3xl font-bold mb-4">Admin Panel</h1>
-            <p className="mb-6">Welcome to the Admin Panel. Here you can manage the application.</p>
+        <div className="flex flex-col items-center justify-center min-h-[70vh] p-8">
+            <h1 className="text-3xl font-bold mb-2 text-center">Admin Panel</h1>
 
-            <div className="flex flex-wrap gap-3">
-                <My_button label="Manage Cards" handleClick={() => navigate('/admin/cards')} />
-                <My_button label="Create Card" handleClick={() => navigate('/admin/create-card')} />
-                <My_button label="Manage Packs" handleClick={() => navigate('/admin/packs')} />
-                <My_button label="Manage Upgrades" handleClick={() => navigate('/admin/upgrades')} />
-                <My_button label="Grant 100k Coins & 100k Premium to me" disabled={isGranting} handleClick={async () => {
-                    try {
-                        setIsGranting(true);
-                        await statServiceInstance.grantAdminCurrency();
-                        await reload();
-                        setModalInfo({ title: 'Grant Successful', message: 'Your balance has been updated.', type: 'success' });
-                    } catch (e) {
-                        console.error('Grant failed', e);
-                        setModalInfo({ title: 'Grant Failed', message: 'See console for details.', type: 'error' });
-                    } finally {
-                        setIsGranting(false);
-                    }
-                }} />
+            <div className="grid grid-cols-2 gap-6 max-w-lg w-full">
+                {adminTiles.map((tile) => (
+                    <button
+                        key={tile.path}
+                        onClick={() => navigate(tile.path)}
+                        className="aspect-square flex flex-col items-center justify-center gap-3 rounded-xl border-2 border-border bg-card hover:bg-accent/20 hover:border-accent transition-all duration-200 shadow-lg hover:shadow-xl hover:scale-105"
+                    >
+                        <span className="text-lg font-semibold text-center px-2">{tile.label}</span>
+                    </button>
+                ))}
             </div>
-
-            {modalInfo && (
-                <MessageModal
-                    title={modalInfo.title}
-                    message={modalInfo.message}
-                    type={modalInfo.type}
-                    onClose={() => setModalInfo(null)}
-                />
-            )}
         </div>
     );
 }

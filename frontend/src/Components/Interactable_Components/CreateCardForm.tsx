@@ -269,7 +269,6 @@ export default function CreateCardForm({ onCreated }: CreateCardFormProps) {
 
                         <div className="lg:col-span-2">
                             <div className="mb-4">
-                                <div className="text-sm text-gray-500 mb-2">Live Card Preview</div>
                                 <div
                                     ref={containerRef}
                                     className="relative mx-auto"
