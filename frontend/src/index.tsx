@@ -22,6 +22,7 @@ import AdminCards from './Components/Pages/AdminCards';
 import AdminCreateCards from './Components/Pages/AdminCreateCards';
 import AdminPacks from './Components/Pages/AdminPacks';
 import AdminUpgrades from './Components/Pages/AdminUpgrades';
+import AdminCreatePack from './Components/Pages/AdminCreatePack';
 
 
 const router = createBrowserRouter([
@@ -133,6 +134,14 @@ const router = createBrowserRouter([
         element: (
           <AdminRoute>
             <AdminCreateCards />
+          </AdminRoute>
+        )
+      },
+      {
+        path: '/admin/create-pack',
+        element: (
+          <AdminRoute>
+            <AdminCreatePack />
           </AdminRoute>
         )
       }

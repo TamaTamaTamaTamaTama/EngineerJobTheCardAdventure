@@ -183,6 +183,21 @@ export class CardPackService implements ICardPackService {
         return await resp.json();
     }
 
+    async uploadPackCoverImage(packId: number, file: File): Promise<{ imagePath: string }> {
+        const xsrf = getCookie('XSRF-TOKEN');
+        const fd = new FormData();
+        fd.append('file', file);
+        const response = await fetch(`${this.baseUrl}/${packId}/image`, {
+            method: 'POST',
+            credentials: 'include',
+            headers: {
+                ...(xsrf ? { 'X-XSRF-TOKEN': xsrf } : {})
+            },
+            body: fd
+        });
+        if (!response.ok) throw new Error('Failed to upload pack cover image');
+        return await response.json();
+    }
 
 }
 

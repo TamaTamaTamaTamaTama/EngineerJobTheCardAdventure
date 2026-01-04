@@ -1,0 +1,211 @@
+import React, { useState, useRef } from 'react';
+import { My_button } from './Button';
+
+export type ImageType = 'card' | 'pack';
+
+const CONFIG = {
+    card: { outputW: 1024, outputH: 572, minW: 1024, minH: 572 },
+    pack: { outputW: 1024, outputH: 1024, minW: 1024, minH: 1024 }
+};
+
+export interface ImageCropperProps {
+    type: ImageType;
+    displayWidth?: number;
+    onImageReady: (file: File, previewUrl: string) => void;
+    onError?: (message: string) => void;
+    onClear?: () => void;
+}
+
+export default function ImageCropper({ type, displayWidth = 300, onImageReady, onError, onClear }: ImageCropperProps) {
+    const cfg = CONFIG[type];
+    const aspectRatio = cfg.outputW / cfg.outputH;
+    const displayH = Math.round(displayWidth / aspectRatio);
+
+    const [file, setFile] = useState<File | null>(null);
+    const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+    const [processedPreviewUrl, setProcessedPreviewUrl] = useState<string | null>(null);
+    const [imgNaturalW, setImgNaturalW] = useState<number | null>(null);
+    const [imgNaturalH, setImgNaturalH] = useState<number | null>(null);
+    const [translate, setTranslate] = useState({ x: 0, y: 0 });
+    const [isDragging, setIsDragging] = useState(false);
+    const dragStart = useRef({ x: 0, y: 0, tx: 0, ty: 0 });
+
+    const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+        const f = e.target.files?.[0] ?? null;
+        setProcessedPreviewUrl(null);
+        setFile(f);
+        setImgNaturalW(null);
+        setImgNaturalH(null);
+
+        if (f) {
+            const url = URL.createObjectURL(f);
+            setPreviewUrl(url);
+            const img = new Image();
+            img.onload = () => {
+                setImgNaturalW(img.naturalWidth);
+                setImgNaturalH(img.naturalHeight);
+                if (img.naturalWidth < cfg.minW || img.naturalHeight < cfg.minH) {
+                    onError?.(`Image is too small. Minimum size is ${cfg.minW}×${cfg.minH}.`);
+                    setFile(null);
+                    setPreviewUrl(null);
+                    URL.revokeObjectURL(url);
+                    return;
+                }
+                const scale = Math.max(displayWidth / img.naturalWidth, displayH / img.naturalHeight);
+                const dispW = img.naturalWidth * scale;
+                const dispH = img.naturalHeight * scale;
+                const tx = Math.round((displayWidth - dispW) / 2);
+                const ty = Math.round((displayH - dispH) / 2);
+                setTranslate({ x: tx, y: ty });
+            };
+            img.onerror = () => {
+                onError?.('Failed to load image');
+                URL.revokeObjectURL(url);
+                setPreviewUrl(null);
+                setFile(null);
+            };
+            img.src = url;
+        } else {
+            setPreviewUrl(null);
+        }
+    };
+
+    const handleMouseDown = (e: React.MouseEvent) => {
+        if (!previewUrl || processedPreviewUrl) return;
+        e.preventDefault();
+        setIsDragging(true);
+        dragStart.current = { x: e.clientX, y: e.clientY, tx: translate.x, ty: translate.y };
+    };
+
+    const handleMouseMove = (e: React.MouseEvent) => {
+        if (!isDragging || !imgNaturalW || !imgNaturalH) return;
+        const dx = e.clientX - dragStart.current.x;
+        const dy = e.clientY - dragStart.current.y;
+        const scale = Math.max(displayWidth / imgNaturalW, displayH / imgNaturalH);
+        const dispW = imgNaturalW * scale;
+        const dispH = imgNaturalH * scale;
+        const minX = Math.min(0, displayWidth - dispW);
+        const minY = Math.min(0, displayH - dispH);
+        let nx = dragStart.current.tx + dx;
+        let ny = dragStart.current.ty + dy;
+        if (nx > 0) nx = 0;
+        if (nx < minX) nx = minX;
+        if (ny > 0) ny = 0;
+        if (ny < minY) ny = minY;
+        setTranslate({ x: nx, y: ny });
+    };
+
+    const handleMouseUp = () => setIsDragging(false);
+    const handleMouseLeave = () => setIsDragging(false);
+
+    const resetPosition = () => {
+        if (!imgNaturalW || !imgNaturalH) return;
+        const scale = Math.max(displayWidth / imgNaturalW, displayH / imgNaturalH);
+        const dispW = imgNaturalW * scale;
+        const dispH = imgNaturalH * scale;
+        const tx = Math.round((displayWidth - dispW) / 2);
+        const ty = Math.round((displayH - dispH) / 2);
+        setTranslate({ x: tx, y: ty });
+    };
+
+    const applyCrop = async () => {
+        if (!file || !imgNaturalW || !imgNaturalH) return;
+        try {
+            const imgEl = new Image();
+            const srcUrl = URL.createObjectURL(file);
+            await new Promise((res, rej) => { imgEl.onload = res; imgEl.onerror = rej; imgEl.src = srcUrl; });
+            const scale = Math.max(displayWidth / imgNaturalW, displayH / imgNaturalH);
+            const sx = Math.round((-translate.x) / scale);
+            const sy = Math.round((-translate.y) / scale);
+            const sWidth = Math.round(displayWidth / scale);
+            const sHeight = Math.round(displayH / scale);
+            const canvas = document.createElement('canvas');
+            canvas.width = cfg.outputW;
+            canvas.height = cfg.outputH;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) throw new Error('Canvas not supported');
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = 'high';
+            ctx.drawImage(imgEl, sx, sy, sWidth, sHeight, 0, 0, cfg.outputW, cfg.outputH);
+            const blob: Blob | null = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.85));
+            URL.revokeObjectURL(srcUrl);
+            if (!blob) throw new Error('Failed to crop image');
+            const outFile = new File([blob], file.name.replace(/\.[^/.]+$/, '') + '.jpg', { type: 'image/jpeg' });
+            const outUrl = URL.createObjectURL(blob);
+            setProcessedPreviewUrl(outUrl);
+            onImageReady(outFile, outUrl);
+        } catch (err: any) {
+            onError?.('Failed to process image: ' + (err?.message || String(err)));
+        }
+    };
+
+    const clearImage = () => {
+        if (previewUrl) URL.revokeObjectURL(previewUrl);
+        if (processedPreviewUrl) URL.revokeObjectURL(processedPreviewUrl);
+        setFile(null);
+        setPreviewUrl(null);
+        setProcessedPreviewUrl(null);
+        setImgNaturalW(null);
+        setImgNaturalH(null);
+        setTranslate({ x: 0, y: 0 });
+        onClear?.();
+    };
+
+    const previewScale = (imgNaturalW && imgNaturalH) ? Math.max(displayWidth / imgNaturalW, displayH / imgNaturalH) : 1;
+
+    return (
+        <div>
+            <input type="file" accept="image/*" onChange={handleFileChange} />
+            <div className="text-xs text-gray-500 mt-1 mb-2">
+                Min size: {cfg.minW}×{cfg.minH}. Output: {cfg.outputW}×{cfg.outputH} (JPEG).
+            </div>
+
+            {previewUrl && !processedPreviewUrl && (
+                <div
+                    className="relative overflow-hidden border border-border rounded cursor-move"
+                    style={{ width: displayWidth, height: displayH, touchAction: 'none' }}
+                    onMouseDown={handleMouseDown}
+                    onMouseMove={handleMouseMove}
+                    onMouseUp={handleMouseUp}
+                    onMouseLeave={handleMouseLeave}
+                >
+                    <img
+                        src={previewUrl}
+                        alt="to-crop"
+                        style={{
+                            position: 'absolute',
+                            left: translate.x + 'px',
+                            top: translate.y + 'px',
+                            userSelect: 'none',
+                            pointerEvents: 'none',
+                            width: imgNaturalW ? imgNaturalW * previewScale : 'auto',
+                            height: imgNaturalH ? imgNaturalH * previewScale : 'auto'
+                        }}
+                        draggable={false}
+                    />
+                </div>
+            )}
+
+            {processedPreviewUrl && (
+                <div className="mt-2">
+                    <div className="text-sm text-gray-500 mb-1">Cropped preview</div>
+                    <img src={processedPreviewUrl} alt="processed" className="rounded shadow-sm object-contain" style={{ width: displayWidth, height: displayH }} />
+                </div>
+            )}
+
+            {previewUrl && !processedPreviewUrl && (
+                <div className="flex gap-2 mt-2">
+                    <My_button label="Reset Position" handleClick={resetPosition} />
+                    <My_button label="Apply Crop" handleClick={applyCrop} />
+                    <My_button label="Clear" handleClick={clearImage} />
+                </div>
+            )}
+
+            {processedPreviewUrl && (
+                <div className="flex gap-2 mt-2">
+                    <My_button label="Clear" handleClick={clearImage} />
+                </div>
+            )}
+        </div>
+    );
+}

@@ -3,6 +3,7 @@ namespace backend.Interfaces
     public interface IImageService
     {
         Task<ImageProcessResult> ProcessAndSaveCardImageAsync(int cardId, IFormFile file, string contentRootPath, string? storedKey = null);
+        Task<ImageProcessResult> ProcessAndSavePackCoverAsync(int packId, IFormFile file, string contentRootPath, string? storedKey = null);
     }
 
     public class ImageProcessResult

@@ -139,19 +139,6 @@ export function UserNavDropdown({ navigate, disabled, isAdmin }: { navigate: (pa
                     <button className="w-full text-left px-4 py-2 hover:bg-accent/20" onClick={() => handleNavigate('/pack-inventory')}>Pack Inventory</button>
                     <button className="w-full text-left px-4 py-2 hover:bg-accent/20" onClick={() => handleNavigate('/card-collection')}>Card Collection</button>
 
-                    {isAdmin && (
-                        <>
-                            <div className="border-t border-border my-1" />
-                            <div className="px-4 py-1 text-xs text-foreground/50 uppercase tracking-wide">Coins & Dust</div>
-                            <button
-                                className={`w-full text-left px-4 py-2 hover:bg-accent/20 ${isGranting ? 'opacity-50' : ''}`}
-                                onClick={handleGrant}
-                                disabled={isGranting}
-                            >
-                                {isGranting ? 'Granting...' : 'Grant 100k Coins & Premium'}
-                            </button>
-                        </>
-                    )}
                 </div>
             )}
         </div>

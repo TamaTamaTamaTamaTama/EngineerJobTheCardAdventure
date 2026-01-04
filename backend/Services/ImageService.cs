@@ -69,5 +69,59 @@ namespace backend.Services
                 return new ImageProcessResult { Success = false, Message = "Failed to save file: " + ex.Message };
             }
         }
+
+        public async Task<ImageProcessResult> ProcessAndSavePackCoverAsync(int packId, IFormFile file, string contentRootPath, string? storedKey = null)
+        {
+            if (file == null || file.Length == 0)
+            {
+                return new ImageProcessResult { Success = false, Message = "No file uploaded" };
+            }
+
+            try
+            {
+                var imagesRoot = Path.Combine(contentRootPath, "Images", "CardPackCovers");
+                if (!Directory.Exists(imagesRoot)) Directory.CreateDirectory(imagesRoot);
+
+                var key = storedKey;
+                if (string.IsNullOrWhiteSpace(key)) key = $"pack-{packId}";
+
+                var onDiskFileName = key.EndsWith('.' + "jpg", StringComparison.OrdinalIgnoreCase) ? key : key + ".jpg";
+                var filePath = Path.Combine(imagesRoot, onDiskFileName);
+
+                if (System.IO.File.Exists(filePath))
+                {
+                    _logger?.LogWarning("Upload rejected: file already exists for pack {PackId} -> {File}", packId, filePath);
+                    return new ImageProcessResult { Success = false, Message = "Image file already exists and will not be overwritten" };
+                }
+
+                using (var img = await Image.LoadAsync(file.OpenReadStream()))
+                {
+                    const int ReqSize = 1024;
+                    if (img.Width < ReqSize || img.Height < ReqSize)
+                    {
+                        return new ImageProcessResult { Success = false, Message = "Image is too small. Minimum size is 1024x1024." };
+                    }
+
+                    if (img.Width != ReqSize || img.Height != ReqSize)
+                    {
+                        var left = Math.Max(0, (img.Width - ReqSize) / 2);
+                        var top = Math.Max(0, (img.Height - ReqSize) / 2);
+                        img.Mutate(x => x.Crop(new Rectangle(left, top, ReqSize, ReqSize)));
+                    }
+
+                    var encoder = new JpegEncoder { Quality = 85 };
+                    await img.SaveAsJpegAsync(filePath, encoder);
+                }
+
+                var normalized = Helpers.ImagePathHelper.Normalize(key, "CardPackCovers", "/Images/CardPackCovers/placeholder.jpg");
+
+                return new ImageProcessResult { Success = true, StoredKey = key, NormalizedPath = normalized };
+            }
+            catch (Exception ex)
+            {
+                _logger?.LogError(ex, "Failed to process and save image for pack {PackId}", packId);
+                return new ImageProcessResult { Success = false, Message = "Failed to save file: " + ex.Message };
+            }
+        }
     }
 }

@@ -11,10 +11,14 @@ namespace backend.Controllers
     public class CardPackController : ControllerBase
     {
         private readonly ICardPackService _cardPackService;
+        private readonly IImageService _imageService;
+        private readonly IWebHostEnvironment _env;
 
-        public CardPackController(ICardPackService cardPackService)
+        public CardPackController(ICardPackService cardPackService, IImageService imageService, IWebHostEnvironment env)
         {
             _cardPackService = cardPackService;
+            _imageService = imageService;
+            _env = env;
         }
 
         [HttpGet]
@@ -184,6 +188,37 @@ namespace backend.Controllers
             return Ok(openedPack);
         }
 
+        [HttpPost("{id:int}/image")]
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> UploadPackCover(int id, IFormFile file)
+        {
+            if (file == null || file.Length == 0) return BadRequest(new { message = "No file uploaded" });
+            try
+            {
+                var pack = await _cardPackService.GetCardPackByIdAsync(id);
+                if (pack == null) return NotFound();
+
+                var storedKey = Path.GetFileName(pack.ImagePath ?? string.Empty);
+                if (string.IsNullOrWhiteSpace(storedKey)) storedKey = $"pack-{id}";
+
+                var result = await _imageService.ProcessAndSavePackCoverAsync(id, file, _env.ContentRootPath, storedKey);
+                if (!result.Success)
+                {
+                    if (result.Message != null && result.Message.Contains("already exists"))
+                        return Conflict(new { message = result.Message });
+                    return BadRequest(new { message = result.Message });
+                }
+
+                var updated = await _cardPackService.UpdateCardPackAsync(id, new CardPack { ImagePath = result.StoredKey });
+                if (updated == null) return NotFound();
+
+                return Ok(new { imagePath = result.NormalizedPath });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { message = "Failed to save file", detail = ex.Message });
+            }
+        }
 
     }
 }

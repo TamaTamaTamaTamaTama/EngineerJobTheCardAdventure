@@ -64,19 +64,7 @@ export default function AdminPacks() {
         }
     };
 
-    const handleCreate = () => {
-        setEditing({
-            id: 0,
-            name: '',
-            description: '',
-            price: 0,
-            isAvailable: false,
-            normalizedName: '',
-            cardsInside: 1
-        } as CardPack);
-        setPool([]);
-        setAllowAddToPool(false);
-    };
+
 
     const handleSave = async () => {
         if (!editing) return;
@@ -195,7 +183,6 @@ export default function AdminPacks() {
             )}
 
             <div className="mb-4 inline-controls">
-                <My_button label="Create New Pack" handleClick={handleCreate} />
                 <My_button label="Reload" handleClick={() => void load()} />
             </div>
 
