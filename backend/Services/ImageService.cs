@@ -88,11 +88,7 @@ namespace backend.Services
                 var onDiskFileName = key.EndsWith('.' + "jpg", StringComparison.OrdinalIgnoreCase) ? key : key + ".jpg";
                 var filePath = Path.Combine(imagesRoot, onDiskFileName);
 
-                if (System.IO.File.Exists(filePath))
-                {
-                    _logger?.LogWarning("Upload rejected: file already exists for pack {PackId} -> {File}", packId, filePath);
-                    return new ImageProcessResult { Success = false, Message = "Image file already exists and will not be overwritten" };
-                }
+
 
                 using (var img = await Image.LoadAsync(file.OpenReadStream()))
                 {

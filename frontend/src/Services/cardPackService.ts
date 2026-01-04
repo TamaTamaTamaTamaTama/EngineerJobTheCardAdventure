@@ -195,8 +195,22 @@ export class CardPackService implements ICardPackService {
             },
             body: fd
         });
-        if (!response.ok) throw new Error('Failed to upload pack cover image');
-        return await response.json();
+        const text = await response.text();
+        if (!response.ok) {
+            try {
+                const parsed = JSON.parse(text);
+                const msg = parsed?.message ?? parsed?.error ?? text;
+                throw new Error(`(${response.status} ${response.statusText}) ${msg || 'Failed to upload pack cover image'}`);
+            } catch {
+                throw new Error(`(${response.status} ${response.statusText}) ${text || 'Failed to upload pack cover image'}`);
+            }
+        }
+
+        try {
+            return JSON.parse(text);
+        } catch {
+            return await response.json();
+        }
     }
 
 }

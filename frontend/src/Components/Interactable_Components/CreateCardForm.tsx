@@ -109,7 +109,7 @@ export default function CreateCardForm({ onCreated }: CreateCardFormProps) {
 
     return (
         <div className="panel-stack">
-            <h1 className="page-title">Admin — Create Card</h1>
+            <h1 className="page-title">Card Creator</h1>
             <div className="panel mb-4">
                 <div className="panel-content">
                     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">

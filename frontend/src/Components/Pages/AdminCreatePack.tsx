@@ -12,6 +12,10 @@ export default function AdminCreatePack() {
     const [modalInfo, setModalInfo] = useState<{ title: string; message: string; type: 'success' | 'error' } | null>(null);
     const [coverFile, setCoverFile] = useState<File | null>(null);
     const [coverPreview, setCoverPreview] = useState<string | null>(null);
+
+    const customImage = coverPreview ? (
+        <img src={coverPreview} alt="processed" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', userSelect: 'none' }} draggable={false} />
+    ) : undefined;
     const [probabilities, setProbabilities] = useState({
         commonPercentage: 0,
         rarePercentage: 0,
@@ -41,14 +45,36 @@ export default function AdminCreatePack() {
 
     const handleSave = async () => {
         setError(null);
+        if (!coverFile) { setError('Pack cover image is required'); return; }
+        if (!probSumValid) { setError('Rarity probabilities must sum to 100%'); return; }
+
         try {
             const created = await cardPackServiceInstance.createPack(pack);
+            console.log('Pack created:', created);
+
+
+            try {
+                const verifyResp = await fetch(`/api/CardPack/${created.id}`, { method: 'GET', credentials: 'include' });
+                if (!verifyResp.ok) {
+                    const txt = await verifyResp.text();
+                    try { await cardPackServiceInstance.deletePack(created.id); } catch { }
+                    setModalInfo({ title: 'Failed', message: `Pack creation verification failed (${verifyResp.status} ${verifyResp.statusText}): ${txt}`, type: 'error' });
+                    return;
+                }
+            } catch (ex: any) {
+                try { await cardPackServiceInstance.deletePack(created.id); } catch { }
+                setModalInfo({ title: 'Failed', message: `Pack verification request failed: ${ex?.message || ex}`, type: 'error' });
+                return;
+            }
 
             if (coverFile) {
                 try {
-                    await cardPackServiceInstance.uploadPackCoverImage(created.id, coverFile);
+                    console.log('Uploading pack cover to:', `/api/CardPack/${created.id}/image`, created.id, coverFile);
+                    const res = await cardPackServiceInstance.uploadPackCoverImage(created.id, coverFile);
+                    if (res?.imagePath) setCoverPreview(res.imagePath);
                 } catch (e: any) {
-                    setModalInfo({ title: 'Partial Success', message: `Pack created but cover upload failed: ${e?.message}`, type: 'error' });
+                    try { await cardPackServiceInstance.deletePack(created.id); } catch { }
+                    setModalInfo({ title: 'Failed', message: `Pack upload failed and pack was rolled back: ${e?.message}`, type: 'error' });
                     return;
                 }
             }
@@ -74,7 +100,7 @@ export default function AdminCreatePack() {
 
     return (
         <div className="p-4 max-w-2xl mx-auto">
-            <h1 className="text-2xl font-bold mb-4">Admin — Pack Creator</h1>
+            <h1 className="text-2xl font-bold mb-4">Pack Creator</h1>
             {error && <div className="text-red-400 mb-4 p-2 border border-red-700 rounded bg-red-900/30">{error}</div>}
 
             <div className="panel">
@@ -144,7 +170,7 @@ export default function AdminCreatePack() {
                                     type="number"
                                     min={1}
                                     className="input mt-1 w-full"
-                                    placeholder="—"
+                                    placeholder="Optional"
                                     value={pack.pityTimerThresholdCommon ?? ''}
                                     onChange={e => {
                                         const v = e.target.value;
@@ -161,7 +187,7 @@ export default function AdminCreatePack() {
                                     type="number"
                                     min={1}
                                     className="input mt-1 w-full"
-                                    placeholder="—"
+                                    placeholder="Optional"
                                     value={pack.pityTimerThresholdRare ?? ''}
                                     onChange={e => {
                                         const v = e.target.value;
@@ -178,7 +204,7 @@ export default function AdminCreatePack() {
                                     type="number"
                                     min={1}
                                     className="input mt-1 w-full"
-                                    placeholder="—"
+                                    placeholder="Optional"
                                     value={pack.pityTimerThresholdEpic ?? ''}
                                     onChange={e => {
                                         const v = e.target.value;
@@ -195,7 +221,7 @@ export default function AdminCreatePack() {
                                     type="number"
                                     min={1}
                                     className="input mt-1 w-full"
-                                    placeholder="—"
+                                    placeholder="Optional"
                                     value={pack.pityTimerThresholdLegendary ?? ''}
                                     onChange={e => {
                                         const v = e.target.value;
@@ -212,7 +238,7 @@ export default function AdminCreatePack() {
                                     type="number"
                                     min={1}
                                     className="input mt-1 w-full"
-                                    placeholder="—"
+                                    placeholder="Optional"
                                     value={pack.pityTimerThresholdExalted ?? ''}
                                     onChange={e => {
                                         const v = e.target.value;
@@ -299,7 +325,7 @@ export default function AdminCreatePack() {
                         <h4 className="font-semibold mb-2">Pack Cover Image</h4>
                         <ImageCropper
                             type="pack"
-                            displayWidth={200}
+                            displayWidth={300}
                             onImageReady={(file, url) => {
                                 setCoverFile(file);
                                 setCoverPreview(url);

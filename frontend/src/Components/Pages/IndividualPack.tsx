@@ -129,7 +129,7 @@ export default function IndividualPack() {
     }, [Name, user]);
 
     if (loading) return <div className="section-info">Loading pack…</div>;
-    if (notFound) return <div className="section-info">404 — Pack not found</div>;
+    if (notFound) return <div className="section-info">404: Pack not found</div>;
     if (error) return <div className="section-info text-destructive">Error: {error}</div>;
     if (!pack) return <div className="section-info">No data</div>;
 
@@ -183,7 +183,7 @@ export default function IndividualPack() {
                                             {threshold !== null ? (
                                                 <span>{current}/{threshold} {remaining === 0 ? '(guaranteed next pack)' : `(guaranteed in ${remaining} packs)`}</span>
                                             ) : (
-                                                <span>—</span>
+                                                <span></span>
                                             )}
                                         </div>
                                     </div>

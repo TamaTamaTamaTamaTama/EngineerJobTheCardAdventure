@@ -44,9 +44,17 @@ export default function AdminPacks() {
     const openEditor = async (pack: CardPack) => {
         setEditing({ ...pack });
         setAllowAddToPool(true);
+
+
         try {
             const poolRes = await cardPackServiceInstance.getCardPool(pack.id);
             setPool(poolRes || []);
+        } catch (e) {
+            setPool([]);
+        }
+
+
+        try {
             const details = await cardPackServiceInstance.getPackDetails(pack.id);
             if (details && details.probabilities) {
                 setProbabilities({
@@ -60,7 +68,7 @@ export default function AdminPacks() {
                 setProbabilities({ commonPercentage: 0, rarePercentage: 0, epicPercentage: 0, legendaryPercentage: 0, exaltedPercentage: 0 });
             }
         } catch (e) {
-            setPool([]);
+            setProbabilities({ commonPercentage: 0, rarePercentage: 0, epicPercentage: 0, legendaryPercentage: 0, exaltedPercentage: 0 });
         }
     };
 
@@ -165,7 +173,7 @@ export default function AdminPacks() {
 
     return (
         <div className="panel-stack">
-            <h1 className="page-title">Admin — Card Packs</h1>
+            <h1 className="page-title">Card Packs</h1>
             {error && <div className="text-red-400">{error}</div>}
 
             {confirmDeleteId !== null && (
@@ -182,9 +190,7 @@ export default function AdminPacks() {
                 </div>
             )}
 
-            <div className="mb-4 inline-controls">
-                <My_button label="Reload" handleClick={() => void load()} />
-            </div>
+
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 {packs.map(p => (
@@ -192,7 +198,7 @@ export default function AdminPacks() {
                         <div className="flex justify-between items-start">
                             <div>
                                 <div className="font-bold">{p.name}</div>
-                                <div className="text-xs text-mutedForeground">Price: {p.price} — Cards: {p.cardsInside}</div>
+                                <div className="text-xs text-mutedForeground">Price: {p.price} - Cards: {p.cardsInside}</div>
                             </div>
                             <div className="flex gap-2">
                                 <button className="small-btn" onClick={() => void openEditor(p)}>Edit</button>
@@ -207,7 +213,7 @@ export default function AdminPacks() {
                 <div className="fixed inset-0 z-50">
                     <div className="absolute inset-0 bg-black/60" onClick={() => setEditing(null)} />
                     <div className="relative bg-card text-foreground p-6 w-full max-w-4xl mx-auto mt-8 rounded shadow-lg overflow-auto">
-                        <h3 className="font-bold">{editing.id === 0 ? 'Create Pack' : `Edit Pack — ${editing.name}`}</h3>
+                        <h3 className="font-bold">{editing.id === 0 ? 'Create Pack' : `Edit Pack: ${editing.name}`}</h3>
                         {error && <div className="text-red-400 mt-2 p-2 border border-red-700 rounded bg-red-900/30">{error}</div>}
 
                         <div className="grid grid-cols-2 gap-4 mt-4">
@@ -338,15 +344,15 @@ export default function AdminPacks() {
                                 </div>
 
                                 <h4 className="font-semibold mt-4">Rarity probabilities</h4>
-                                <div className="grid grid-cols-2 gap-2 mt-2">
-                                    <label>Common %
+                                <div className="grid grid-cols-5 gap-2 mt-2">
+                                    <div className="flex flex-col items-center">
+                                        <label className="text-xs text-mutedForeground mb-1">Common %</label>
                                         <input
                                             type="number"
                                             min={0}
                                             max={100}
                                             step={1}
-                                            name="common"
-                                            className="input"
+                                            className="input w-full text-center"
                                             value={probabilities.commonPercentage ?? 0}
                                             onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
                                                 const v = Number(e.target.value);
@@ -354,15 +360,15 @@ export default function AdminPacks() {
                                                 setProbabilities(p => ({ ...p, commonPercentage: n }));
                                             }}
                                         />
-                                    </label>
-                                    <label>Rare %
+                                    </div>
+                                    <div className="flex flex-col items-center">
+                                        <label className="text-xs text-mutedForeground mb-1">Rare %</label>
                                         <input
                                             type="number"
                                             min={0}
                                             max={100}
                                             step={1}
-                                            name="rare"
-                                            className="input"
+                                            className="input w-full text-center"
                                             value={probabilities.rarePercentage ?? 0}
                                             onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
                                                 const v = Number(e.target.value);
@@ -370,15 +376,15 @@ export default function AdminPacks() {
                                                 setProbabilities(p => ({ ...p, rarePercentage: n }));
                                             }}
                                         />
-                                    </label>
-                                    <label>Epic %
+                                    </div>
+                                    <div className="flex flex-col items-center">
+                                        <label className="text-xs text-mutedForeground mb-1">Epic %</label>
                                         <input
                                             type="number"
                                             min={0}
                                             max={100}
                                             step={1}
-                                            name="epic"
-                                            className="input"
+                                            className="input w-full text-center"
                                             value={probabilities.epicPercentage ?? 0}
                                             onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
                                                 const v = Number(e.target.value);
@@ -386,15 +392,15 @@ export default function AdminPacks() {
                                                 setProbabilities(p => ({ ...p, epicPercentage: n }));
                                             }}
                                         />
-                                    </label>
-                                    <label>Legendary %
+                                    </div>
+                                    <div className="flex flex-col items-center">
+                                        <label className="text-xs text-mutedForeground mb-1">Legendary %</label>
                                         <input
                                             type="number"
                                             min={0}
                                             max={100}
                                             step={1}
-                                            name="legendary"
-                                            className="input"
+                                            className="input w-full text-center"
                                             value={probabilities.legendaryPercentage ?? 0}
                                             onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
                                                 const v = Number(e.target.value);
@@ -402,15 +408,15 @@ export default function AdminPacks() {
                                                 setProbabilities(p => ({ ...p, legendaryPercentage: n }));
                                             }}
                                         />
-                                    </label>
-                                    <label>Exalted %
+                                    </div>
+                                    <div className="flex flex-col items-center">
+                                        <label className="text-xs text-mutedForeground mb-1">Exalted %</label>
                                         <input
                                             type="number"
                                             min={0}
                                             max={100}
                                             step={1}
-                                            name="exalted"
-                                            className="input"
+                                            className="input w-full text-center"
                                             value={probabilities.exaltedPercentage ?? 0}
                                             onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
                                                 const v = Number(e.target.value);
@@ -418,7 +424,10 @@ export default function AdminPacks() {
                                                 setProbabilities(p => ({ ...p, exaltedPercentage: n }));
                                             }}
                                         />
-                                    </label>
+                                    </div>
+                                </div>
+                                <div className={`mt-2 text-sm font-semibold text-center ${(probabilities.commonPercentage + probabilities.rarePercentage + probabilities.epicPercentage + probabilities.legendaryPercentage + probabilities.exaltedPercentage) === 100 ? 'text-green-500' : 'text-red-500'}`}>
+                                    Sum: {probabilities.commonPercentage + probabilities.rarePercentage + probabilities.epicPercentage + probabilities.legendaryPercentage + probabilities.exaltedPercentage}% {(probabilities.commonPercentage + probabilities.rarePercentage + probabilities.epicPercentage + probabilities.legendaryPercentage + probabilities.exaltedPercentage) === 100 ? '✓' : '(must be 100%)'}
                                 </div>
 
                             </div>

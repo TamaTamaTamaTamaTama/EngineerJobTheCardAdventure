@@ -142,7 +142,7 @@ export const Overlay = (props: OverlayProps) => {
                                         disabled={loading || maxCraftable <= 0 || craftAmount >= maxCraftable}
                                         className="px-4 py-3 text-lg"
                                     />
-                                    <div className="text-base text-gray-300">Cost per: {rarity.craftingCost} Dust — Max: {maxCraftable}</div>
+                                    <div className="text-base text-gray-300">Cost per: {rarity.craftingCost} Dust, Max: {maxCraftable}</div>
                                 </div>
                                 <My_button
                                     label={`Craft ${craftAmount} for Dust (${rarity.craftingCost * craftAmount})`}

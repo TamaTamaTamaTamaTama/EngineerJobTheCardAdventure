@@ -26,6 +26,12 @@ export default function App() {
     return () => window.removeEventListener('statUpdated', handler as EventListener);
   }, [reloadStats]);
 
+  React.useEffect(() => {
+    if (location.pathname === '/' && isAuthenticated && isAdmin) {
+      navigate('/admin');
+    }
+  }, [location.pathname, isAuthenticated, isAdmin, navigate]);
+
   const handleLogin = (event: React.MouseEvent<HTMLButtonElement>) => {
     navigate('/auth/login');
   }
@@ -121,7 +127,6 @@ export default function App() {
 
 
       {location.pathname === '/' && !isAdmin ? <Clicker /> : null}
-      {location.pathname === '/' && isAuthenticated && isAdmin ? (() => { navigate('/admin'); return null; })() : null}
       <Outlet />
     </div>
   )

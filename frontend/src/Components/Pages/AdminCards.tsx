@@ -1,14 +1,17 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { cardServiceInstance } from '../../Services/cardService';
 import { cardPackServiceInstance } from '../../Services/cardPackService';
+import { keywordServiceInstance } from '../../Services/keywordService';
 import { Card, PagedResult, Tribe } from '../Types/card.types';
 import { CardVisual } from '../Interactable_Components/Card';
 import { My_button } from '../Interactable_Components/Button';
+import { Keyword } from '../Types/keyword.types';
 
 export default function AdminCards() {
     const [cards, setCards] = useState<Card[]>([]);
     const [page, setPage] = useState<number>(1);
     const [totalPages, setTotalPages] = useState<number>(1);
+    const [totalCount, setTotalCount] = useState<number>(0);
     const PAGE_SIZE = 9;
 
     const [searchName, setSearchName] = useState<string>('');
@@ -24,8 +27,18 @@ export default function AdminCards() {
     const [tribes, setTribes] = useState<Tribe[]>([]);
     const [rarities, setRarities] = useState<{ id: number; name: string }[]>([]);
     const [cardPacks, setCardPacks] = useState<{ id: number; name: string }[]>([]);
+    const [keywords, setKeywords] = useState<Keyword[]>([]);
+    const [selectedKeywordId, setSelectedKeywordId] = useState<string>('');
     const [sortBy, setSortBy] = useState<string>('rarity');
     const [order, setOrder] = useState<string>('desc');
+
+    const clampedSetter = (setter: (v: string) => void, minVal: number) => (e: React.ChangeEvent<HTMLInputElement>) => {
+        const v = e.target.value;
+        if (v === '') { setter(''); return; }
+        const n = parseInt(v, 10);
+        if (isNaN(n)) return;
+        setter(String(Math.max(minVal, n)));
+    };
 
     const [editingCard, setEditingCard] = useState<Card | null>(null);
     const [localEdit, setLocalEdit] = useState<Partial<Card> | null>(null);
@@ -35,14 +48,16 @@ export default function AdminCards() {
     useEffect(() => {
         const load = async () => {
             try {
-                const [t, r, packs] = await Promise.all([
+                const [t, r, packs, kws] = await Promise.all([
                     cardServiceInstance.fetchTribes(),
                     cardServiceInstance.fetchAllRarities(),
-                    cardPackServiceInstance.getAvailablePacks()
+                    cardPackServiceInstance.getAvailablePacks(),
+                    keywordServiceInstance.fetchKeywords()
                 ]);
                 setTribes(t as any);
                 setRarities(r as any);
                 setCardPacks((packs || []).map((p: any) => ({ id: p.id, name: p.name })));
+                setKeywords(kws);
             } catch (e) {
             }
             void fetchPaged(1);
@@ -63,6 +78,7 @@ export default function AdminCards() {
                 tribeId: tribeId !== '' ? Number(tribeId) : undefined,
                 cardPackId: cardPackId !== '' ? Number(cardPackId) : undefined,
                 rarityId: rarityId !== '' ? Number(rarityId) : undefined,
+                keywordId: selectedKeywordId !== '' ? Number(selectedKeywordId) : undefined,
                 sort: sortBy,
                 order: order,
                 page: pageToFetch,
@@ -70,11 +86,12 @@ export default function AdminCards() {
             });
             setCards(res.items || []);
             setTotalPages(res.totalPages || 1);
+            setTotalCount(res.totalCount || 0);
             setPage(res.page || 1);
         } catch (e) {
             console.error(e);
         }
-    }, [searchName, minAttack, maxAttack, minHealth, maxHealth, minMana, maxMana, tribeId, cardPackId, rarityId, sortBy, order]);
+    }, [searchName, minAttack, maxAttack, minHealth, maxHealth, minMana, maxMana, tribeId, cardPackId, rarityId, selectedKeywordId, sortBy, order]);
 
     const applyFilters = () => {
         void fetchPaged(1);
@@ -97,7 +114,7 @@ export default function AdminCards() {
             name: localEdit.name ?? editingCard.name,
             description: localEdit.description ?? editingCard.description,
             rarityId: localEdit.rarityId ?? editingCard.rarityId,
-            tribeId: localEdit.tribeId ?? editingCard.tribeId,
+            tribeId: localEdit.tribeId !== undefined ? localEdit.tribeId : editingCard.tribeId,
             attack: localEdit.attack ?? editingCard.attack,
             health: localEdit.health ?? editingCard.health,
             manaCost: localEdit.manaCost ?? editingCard.manaCost,
@@ -111,7 +128,12 @@ export default function AdminCards() {
         }
         try {
             const updated = await cardServiceInstance.updateCard(editingCard.id, payload);
-            setCards(prev => prev.map(c => c.id === updated.id ? updated : c));
+            const enrichedCard = {
+                ...updated,
+                tribe: updated.tribeId ? tribes.find(t => t.id === updated.tribeId) : undefined,
+                rarity: rarities.find(r => r.id === updated.rarityId) as any
+            };
+            setCards(prev => prev.map(c => c.id === updated.id ? enrichedCard : c));
             setEditingCard(null);
             setLocalEdit(null);
             setShowDeleteConfirm(false);
@@ -153,46 +175,84 @@ export default function AdminCards() {
 
     return (
         <div className="panel-stack">
-            <h1 className="page-title">Admin — Cards (Edit mode)</h1>
+            <h1 className="page-title">Cards (Edit mode)</h1>
             {error && <div className="text-red-400">{error}</div>}
 
             <div className="panel mb-4">
-                <div className="inline-controls mb-2">
-                    <input className="input" placeholder="Search name" value={searchName} onChange={e => setSearchName(e.target.value)} />
-                    <input className="input-small" placeholder="minAtk" value={minAttack} onChange={e => setMinAttack(e.target.value)} />
-                    <input className="input-small" placeholder="maxAtk" value={maxAttack} onChange={e => setMaxAttack(e.target.value)} />
-                    <input className="input-small" placeholder="minHp" value={minHealth} onChange={e => setMinHealth(e.target.value)} />
-                    <input className="input-small" placeholder="maxHp" value={maxHealth} onChange={e => setMaxHealth(e.target.value)} />
-                    <input className="input-small" placeholder="minMana" value={minMana} onChange={e => setMinMana(e.target.value)} />
-                    <input className="input-small" placeholder="maxMana" value={maxMana} onChange={e => setMaxMana(e.target.value)} />
+                <div className="flex flex-wrap gap-4 mb-2">
+                    <div className="flex flex-col">
+                        <label className="text-sm text-mutedForeground mb-1">Name</label>
+                        <input className="input" placeholder="Search name" value={searchName} onChange={e => setSearchName(e.target.value)} />
+                    </div>
+                    <div className="flex flex-col">
+                        <label className="text-sm text-mutedForeground mb-1">Attack</label>
+                        <div className="flex gap-1">
+                            <input type="number" min="0" className="input-small" placeholder="min" value={minAttack} onChange={clampedSetter(setMinAttack, 0)} />
+                            <input type="number" min="0" className="input-small" placeholder="max" value={maxAttack} onChange={clampedSetter(setMaxAttack, 0)} />
+                        </div>
+                    </div>
+                    <div className="flex flex-col">
+                        <label className="text-sm text-mutedForeground mb-1">Health</label>
+                        <div className="flex gap-1">
+                            <input type="number" min="1" className="input-small" placeholder="min" value={minHealth} onChange={clampedSetter(setMinHealth, 1)} />
+                            <input type="number" min="1" className="input-small" placeholder="max" value={maxHealth} onChange={clampedSetter(setMaxHealth, 1)} />
+                        </div>
+                    </div>
+                    <div className="flex flex-col">
+                        <label className="text-sm text-mutedForeground mb-1">Mana</label>
+                        <div className="flex gap-1">
+                            <input type="number" min="0" className="input-small" placeholder="min" value={minMana} onChange={clampedSetter(setMinMana, 0)} />
+                            <input type="number" min="0" className="input-small" placeholder="max" value={maxMana} onChange={clampedSetter(setMaxMana, 0)} />
+                        </div>
+                    </div>
                 </div>
-                <div className="inline-controls mb-2">
-                    <select className="w-32 input-small" value={tribeId} onChange={e => setTribeId(e.target.value)}>
-                        <option value="">Any Tribe</option>
-                        {tribes.map(t => <option key={t.id} value={String(t.id)}>{t.name}</option>)}
-                    </select>
-                    <select className="w-32 input-small" value={rarityId} onChange={e => setRarityId(e.target.value)}>
-                        <option value="">Any Rarity</option>
-                        {rarities.map(r => <option key={r.id} value={String(r.id)}>{r.name}</option>)}
-                    </select>
-                    <select className="w-48 input-small" value={cardPackId} onChange={e => setCardPackId(e.target.value)}>
-                        <option value="">Any Pack</option>
-                        {cardPacks.map(p => <option key={p.id} value={String(p.id)}>{p.name}</option>)}
-                    </select>
-                    <select className="input-small" value={sortBy} onChange={e => setSortBy(e.target.value)}>
-                        <option value="rarity">Rarity</option>
-                        <option value="name">Name</option>
-                        <option value="attack">Attack</option>
-                        <option value="health">Health</option>
-                        <option value="mana">Mana</option>
-                    </select>
-                    <select className="input-small" value={order} onChange={e => setOrder(e.target.value)}>
-                        <option value="desc">Desc</option>
-                        <option value="asc">Asc</option>
-                    </select>
+
+                <div className="mb-4">
+                    <label className="text-sm text-mutedForeground mb-1 block">Filters</label>
+                    <div className="inline-controls">
+                        <select className="w-32 input-small" value={tribeId} onChange={e => setTribeId(e.target.value)}>
+                            <option value="">Any Tribe</option>
+                            {tribes.map(t => <option key={t.id} value={String(t.id)}>{t.name}</option>)}
+                        </select>
+                        <select className="w-32 input-small" value={rarityId} onChange={e => setRarityId(e.target.value)}>
+                            <option value="">Any Rarity</option>
+                            {rarities.map(r => <option key={r.id} value={String(r.id)}>{r.name}</option>)}
+                        </select>
+                        <select className="w-48 input-small" value={cardPackId} onChange={e => setCardPackId(e.target.value)}>
+                            <option value="">Any Pack</option>
+                            {cardPacks.map(p => <option key={p.id} value={String(p.id)}>{p.name}</option>)}
+                        </select>
+                        <select className="w-48 input-small" value={selectedKeywordId} onChange={e => setSelectedKeywordId(e.target.value)}>
+                            <option value="">Any Keyword</option>
+                            {keywords.map(k => <option key={k.id} value={String(k.id)}>{k.name}</option>)}
+                        </select>
+                    </div>
+                </div>
+
+                <div className="flex items-end gap-4 mb-2">
+                    <div className="flex flex-col">
+                        <label className="text-sm text-mutedForeground mb-1">Sort by</label>
+                        <select className="input-small" value={sortBy} onChange={e => setSortBy(e.target.value)}>
+                            <option value="rarity">Rarity</option>
+                            <option value="name">Name</option>
+                            <option value="attack">Attack</option>
+                            <option value="health">Health</option>
+                            <option value="mana">Mana</option>
+                            <option value="tribe">Tribe</option>
+                        </select>
+                    </div>
+                    <div className="flex flex-col">
+                        <label className="text-sm text-mutedForeground mb-1">Order</label>
+                        <select className="input-small" value={order} onChange={e => setOrder(e.target.value)}>
+                            <option value="desc">Desc</option>
+                            <option value="asc">Asc</option>
+                        </select>
+                    </div>
                     <My_button label="Apply" handleClick={applyFilters} />
                 </div>
             </div>
+
+            <div className="mb-2 text-sm text-mutedForeground">Total cards: {totalCount}</div>
 
             <div className="mb-4 inline-controls">
                 <button className="small-btn" onClick={() => gotoPage(page - 1)} disabled={page <= 1}>Prev</button>
@@ -214,7 +274,7 @@ export default function AdminCards() {
 
                     <div className="relative bg-card text-foreground p-6 w-full h-full max-w-none rounded-none shadow-lg overflow-auto">
                         <div className="flex items-start justify-between">
-                            <h4 className="font-bold mb-2">Edit Card — {editingCard.name}</h4>
+                            <h4 className="font-bold mb-2">Edit Card: {editingCard.name}</h4>
                         </div>
 
                         <div className="grid grid-cols-2 gap-6 mt-4">
@@ -246,7 +306,7 @@ export default function AdminCards() {
                                         {rarities.map(r => <option key={r.id} value={String(r.id)}>{r.name}</option>)}
                                     </select>
                                     <select className="input" value={String(localEdit.tribeId ?? editingCard.tribeId ?? '')} onChange={e => setLocalEdit(s => ({ ...(s || {}), tribeId: e.target.value ? Number(e.target.value) : undefined }))}>
-                                        <option value="">Select tribe</option>
+                                        <option value="">No tribe</option>
                                         {tribes.map(t => <option key={t.id} value={String(t.id)}>{t.name}</option>)}
                                     </select>
                                     <select className="input" value={String(localEdit.cardPackId ?? editingCard.cardPackId ?? '')} onChange={e => setLocalEdit(s => ({ ...(s || {}), cardPackId: e.target.value ? Number(e.target.value) : undefined }))} aria-required="true" required>
@@ -284,7 +344,11 @@ export default function AdminCards() {
 
                             <div>
                                 <div className="mb-2">Preview</div>
-                                <CardVisual card={{ ...(localEdit as Card) }} isLarge={false} quantity={1} className="max-w-[300px]" />
+                                <CardVisual card={{
+                                    ...(localEdit as Card),
+                                    tribe: localEdit.tribeId ? tribes.find(t => t.id === localEdit.tribeId) : undefined,
+                                    rarity: rarities.find(r => r.id === (localEdit.rarityId ?? editingCard.rarityId)) as any
+                                }} isLarge={false} quantity={1} className="max-w-[300px]" />
                             </div>
                         </div>
                     </div>

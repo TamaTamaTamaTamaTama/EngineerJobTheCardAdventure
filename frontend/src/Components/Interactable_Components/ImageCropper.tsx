@@ -29,6 +29,7 @@ export default function ImageCropper({ type, displayWidth = 300, onImageReady, o
     const [translate, setTranslate] = useState({ x: 0, y: 0 });
     const [isDragging, setIsDragging] = useState(false);
     const dragStart = useRef({ x: 0, y: 0, tx: 0, ty: 0 });
+    const inputRef = useRef<HTMLInputElement | null>(null);
 
     const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
         const f = e.target.files?.[0] ?? null;
@@ -54,8 +55,8 @@ export default function ImageCropper({ type, displayWidth = 300, onImageReady, o
                 const scale = Math.max(displayWidth / img.naturalWidth, displayH / img.naturalHeight);
                 const dispW = img.naturalWidth * scale;
                 const dispH = img.naturalHeight * scale;
-                const tx = Math.round((displayWidth - dispW) / 2);
-                const ty = Math.round((displayH - dispH) / 2);
+                const tx = (displayWidth - dispW) / 2;
+                const ty = (displayH - dispH) / 2;
                 setTranslate({ x: tx, y: ty });
             };
             img.onerror = () => {
@@ -103,8 +104,8 @@ export default function ImageCropper({ type, displayWidth = 300, onImageReady, o
         const scale = Math.max(displayWidth / imgNaturalW, displayH / imgNaturalH);
         const dispW = imgNaturalW * scale;
         const dispH = imgNaturalH * scale;
-        const tx = Math.round((displayWidth - dispW) / 2);
-        const ty = Math.round((displayH - dispH) / 2);
+        const tx = (displayWidth - dispW) / 2;
+        const ty = (displayH - dispH) / 2;
         setTranslate({ x: tx, y: ty });
     };
 
@@ -115,10 +116,16 @@ export default function ImageCropper({ type, displayWidth = 300, onImageReady, o
             const srcUrl = URL.createObjectURL(file);
             await new Promise((res, rej) => { imgEl.onload = res; imgEl.onerror = rej; imgEl.src = srcUrl; });
             const scale = Math.max(displayWidth / imgNaturalW, displayH / imgNaturalH);
-            const sx = Math.round((-translate.x) / scale);
-            const sy = Math.round((-translate.y) / scale);
-            const sWidth = Math.round(displayWidth / scale);
-            const sHeight = Math.round(displayH / scale);
+            let sx = (-translate.x) / scale;
+            let sy = (-translate.y) / scale;
+            let sWidth = displayWidth / scale;
+            let sHeight = displayH / scale;
+            if (sWidth > imgNaturalW) sWidth = imgNaturalW;
+            if (sHeight > imgNaturalH) sHeight = imgNaturalH;
+            if (sx < 0) sx = 0;
+            if (sy < 0) sy = 0;
+            if (sx + sWidth > imgNaturalW) sx = Math.max(0, imgNaturalW - sWidth);
+            if (sy + sHeight > imgNaturalH) sy = Math.max(0, imgNaturalH - sHeight);
             const canvas = document.createElement('canvas');
             canvas.width = cfg.outputW;
             canvas.height = cfg.outputH;
@@ -148,6 +155,9 @@ export default function ImageCropper({ type, displayWidth = 300, onImageReady, o
         setImgNaturalW(null);
         setImgNaturalH(null);
         setTranslate({ x: 0, y: 0 });
+        if (inputRef.current) {
+            try { inputRef.current.value = ''; } catch { }
+        }
         onClear?.();
     };
 
@@ -155,7 +165,7 @@ export default function ImageCropper({ type, displayWidth = 300, onImageReady, o
 
     return (
         <div>
-            <input type="file" accept="image/*" onChange={handleFileChange} />
+            <input ref={inputRef} type="file" accept="image/*" onChange={handleFileChange} />
             <div className="text-xs text-gray-500 mt-1 mb-2">
                 Min size: {cfg.minW}×{cfg.minH}. Output: {cfg.outputW}×{cfg.outputH} (JPEG).
             </div>
@@ -189,7 +199,7 @@ export default function ImageCropper({ type, displayWidth = 300, onImageReady, o
             {processedPreviewUrl && (
                 <div className="mt-2">
                     <div className="text-sm text-gray-500 mb-1">Cropped preview</div>
-                    <img src={processedPreviewUrl} alt="processed" className="rounded shadow-sm object-contain" style={{ width: displayWidth, height: displayH }} />
+                    <img src={processedPreviewUrl} alt="processed" className="rounded shadow-sm object-cover" style={{ width: displayWidth, height: displayH }} />
                 </div>
             )}
 

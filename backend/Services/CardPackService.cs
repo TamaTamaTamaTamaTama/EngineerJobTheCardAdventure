@@ -144,10 +144,18 @@ namespace backend.Services
             var existing = await _context.PackRarityProbabilities.FirstOrDefaultAsync(p => p.CardPackId == packId);
             if (existing == null)
             {
-                probs.CardPackId = packId;
-                _context.PackRarityProbabilities.Add(probs);
+                var newProbs = new PackRarityProbabilities
+                {
+                    CardPackId = packId,
+                    CommonPercentage = probs.CommonPercentage,
+                    RarePercentage = probs.RarePercentage,
+                    EpicPercentage = probs.EpicPercentage,
+                    LegendaryPercentage = probs.LegendaryPercentage,
+                    ExaltedPercentage = probs.ExaltedPercentage
+                };
+                _context.PackRarityProbabilities.Add(newProbs);
                 await _context.SaveChangesAsync();
-                return probs;
+                return newProbs;
             }
 
             existing.CommonPercentage = probs.CommonPercentage;
