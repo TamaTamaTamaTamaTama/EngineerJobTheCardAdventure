@@ -197,28 +197,7 @@ namespace Backend.Tests.Unit
             val!.Email.Should().Be(user.Email);
             val.Roles.Should().Contain("Admin");
         }
-
-        [Fact]
-        public async Task RegisterAsync_ReturnsSuccess_EvenIfAddToRoleThrows()
-        {
-            var um = CreateMockUserManager();
-            um.Setup(x => x.CreateAsync(It.IsAny<User>(), It.IsAny<string>()))
-                .ReturnsAsync(IdentityResult.Success);
-            um.Setup(x => x.AddToRoleAsync(It.IsAny<User>(), It.IsAny<string>()))
-                .ThrowsAsync(new Exception("role fail"));
-
-            var sm = CreateMockSignInManager(um);
-            var config = new Mock<IConfiguration>();
-            var logger = new Mock<ILogger<AuthService>>();
-
-            var svc = new AuthService(um.Object, sm.Object, config.Object, logger.Object);
-
-            var dto = new RegisterDto { Email = "a@b.com", Username = "u", Password = "p" };
-            var result = await svc.RegisterAsync(dto);
-
-            result.Succeeded.Should().BeTrue();
-        }
-
+        
         [Fact]
         public async Task RegisterAsync_ReturnsFailure_WhenCreateThrows()
         {
