@@ -1,4 +1,3 @@
-import "./App.css";
 import { My_button } from "./Components/Interactable_Components/Button";
 import { Outlet, useNavigate, useLocation } from "react-router-dom";
 import './index.css';
