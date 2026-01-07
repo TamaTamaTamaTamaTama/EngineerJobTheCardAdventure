@@ -1,1 +1,1 @@
-# Pracka
+# Praca Inżynierska Dominik Zabielski

@@ -32,6 +32,7 @@ export function AdminNavDropdown({ navigate, disabled }: { navigate: (path: stri
                     <button className="w-full text-left px-4 py-2 hover:bg-accent/20" onClick={() => handleNavigate('/admin/cards')}>Manage Cards</button>
                     <button className="w-full text-left px-4 py-2 hover:bg-accent/20" onClick={() => handleNavigate('/admin/create-card')}>Create Card</button>
                     <button className="w-full text-left px-4 py-2 hover:bg-accent/20" onClick={() => handleNavigate('/admin/packs')}>Manage Packs</button>
+                    <button className="w-full text-left px-4 py-2 hover:bg-accent/20" onClick={() => handleNavigate('/admin/create-pack')}>Create Pack</button>
                     <button className="w-full text-left px-4 py-2 hover:bg-accent/20" onClick={() => handleNavigate('/admin/upgrades')}>Manage Upgrades</button>
                 </div>
             )}
