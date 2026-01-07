@@ -95,18 +95,12 @@ namespace backend.Controllers
         public async Task<ActionResult<CardPackDetailsDTO>> GetCardPackDetails(int packId)
         {
             var userId = User.GetUserId();
-            Console.WriteLine($"[GetCardPackDetails] packId={packId}, userId={userId ?? "null"}");
+           
             if (userId == null) return Unauthorized();  
 
             var details = await _cardPackService.GetCardPackDetailsAsync(userId, packId);
-            Console.WriteLine($"[GetCardPackDetails] details is null={details == null}");
+           
             if (details == null) return NotFound();
-
-            Console.WriteLine($"[GetCardPackDetails] probabilities is null={details.Probabilities == null}");
-            if (details.Probabilities != null)
-            {
-                Console.WriteLine($"[GetCardPackDetails] Common={details.Probabilities.CommonPercentage}, Rare={details.Probabilities.RarePercentage}");
-            }
 
             if (details.Pack != null)
             {
@@ -171,16 +165,10 @@ namespace backend.Controllers
         [Authorize(Roles = "Admin")]
         public async Task<ActionResult<PackRarityProbabilities>> UpsertProbabilities(int packId, [FromBody] PackRarityProbabilities probs)
         {
-            Console.WriteLine($"[UpsertProbabilities] packId={packId}, probs is null={probs == null}");
-            if (probs != null)
-            {
-                Console.WriteLine($"[UpsertProbabilities] Common={probs.CommonPercentage}, Rare={probs.RarePercentage}, Epic={probs.EpicPercentage}, Legendary={probs.LegendaryPercentage}, Exalted={probs.ExaltedPercentage}");
-            }
-            
             if (probs == null) return BadRequest(new { message = "Probabilities data is null" });
             
             var res = await _cardPackService.UpsertPackProbabilitiesAsync(packId, probs);
-            Console.WriteLine($"[UpsertProbabilities] Result is null={res == null}");
+         
             if (res == null) return NotFound();
             return Ok(res);
         }

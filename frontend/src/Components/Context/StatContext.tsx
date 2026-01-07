@@ -103,6 +103,14 @@ export const StatProvider: React.FC<React.PropsWithChildren<{}>> = ({ children }
         }
     };
 
+    const clearAllOverlayState = () => {
+        setOverlay(defaultOverlay);
+        try { localStorage.removeItem(STORAGE_KEY); } catch { }
+        clearFlushTimer();
+        flushDeadlineRef.current = null;
+        setSecondsLeft(0);
+    };
+
     const scheduleAutoFlush = () => {
         clearFlushTimer();
         const deadline = Date.now() + 30_000;
@@ -195,11 +203,7 @@ export const StatProvider: React.FC<React.PropsWithChildren<{}>> = ({ children }
     const isProgressLocked = statDisplay.currentProgress >= 100;
 
     const resetLocalOverlay = useCallback(() => {
-        setOverlay(defaultOverlay);
-        try { localStorage.removeItem(STORAGE_KEY); } catch { }
-        clearFlushTimer();
-        flushDeadlineRef.current = null;
-        setSecondsLeft(0);
+        clearAllOverlayState();
     }, []);
 
     const discardPendingCoins = useCallback(() => {
@@ -246,11 +250,7 @@ export const StatProvider: React.FC<React.PropsWithChildren<{}>> = ({ children }
     }, []);
 
     const resetToDefaults = useCallback(() => {
-        setOverlay(defaultOverlay);
-        try { localStorage.removeItem(STORAGE_KEY); } catch { }
-        clearFlushTimer();
-        flushDeadlineRef.current = null;
-        setSecondsLeft(0);
+        clearAllOverlayState();
         setStatState({
             ...defaultState,
             lastServerSync: undefined,
@@ -266,11 +266,7 @@ export const StatProvider: React.FC<React.PropsWithChildren<{}>> = ({ children }
     const closeAwardModal = useCallback(() => {
         setAwardedPack(null);
         void load();
-        setOverlay(defaultOverlay);
-        try { localStorage.removeItem(STORAGE_KEY); } catch { }
-        clearFlushTimer();
-        flushDeadlineRef.current = null;
-        setSecondsLeft(0);
+        clearAllOverlayState();
     }, []);
 
     const flushLocalOverlay = useCallback(async (force = false) => {
@@ -296,11 +292,7 @@ export const StatProvider: React.FC<React.PropsWithChildren<{}>> = ({ children }
                     const inner = (resp.awardedPack.awardedPack ?? resp.awardedPack.AwardedPack ?? resp.awardedPack) as any;
                     if (inner && typeof inner === 'object') {
                         setAwardedPack(inner as CardPack);
-                        setOverlay(defaultOverlay);
-                        try { localStorage.removeItem(STORAGE_KEY); } catch { }
-                        clearFlushTimer();
-                        flushDeadlineRef.current = null;
-                        setSecondsLeft(0);
+                        clearAllOverlayState();
                     }
                 }
             } else {
@@ -308,11 +300,7 @@ export const StatProvider: React.FC<React.PropsWithChildren<{}>> = ({ children }
                 await load();
             }
 
-            setOverlay(defaultOverlay);
-            try { localStorage.removeItem(STORAGE_KEY); } catch { }
-            clearFlushTimer();
-            flushDeadlineRef.current = null;
-            setSecondsLeft(0);
+            clearAllOverlayState();
         } catch (e) {
             console.warn('Failed to flush overlay, will keep it locally', e);
         } finally {
@@ -345,11 +333,7 @@ export const StatProvider: React.FC<React.PropsWithChildren<{}>> = ({ children }
                     const inner = (resp.awardedPack.awardedPack ?? resp.awardedPack.AwardedPack ?? resp.awardedPack) as any;
                     if (inner && typeof inner === 'object') {
                         setAwardedPack(inner as CardPack);
-                        setOverlay(defaultOverlay);
-                        try { localStorage.removeItem(STORAGE_KEY); } catch { }
-                        clearFlushTimer();
-                        flushDeadlineRef.current = null;
-                        setSecondsLeft(0);
+                        clearAllOverlayState();
                     }
                 }
             } else {
