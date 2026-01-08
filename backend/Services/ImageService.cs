@@ -70,7 +70,7 @@ namespace backend.Services
             }
         }
 
-        public async Task<ImageProcessResult> ProcessAndSavePackCoverAsync(int packId, IFormFile file, string contentRootPath, string? storedKey = null)
+        public async Task<ImageProcessResult> ProcessAndSavePackCoverAsync(int packId, IFormFile file, string contentRootPath, string? storedKey = null, int? sx = null, int? sy = null, int? sw = null, int? sh = null)
         {
             if (file == null || file.Length == 0)
             {
@@ -98,11 +98,22 @@ namespace backend.Services
                         return new ImageProcessResult { Success = false, Message = "Image is too small. Minimum size is 1024x1024." };
                     }
 
-                    if (img.Width != ReqSize || img.Height != ReqSize)
+                    if (sx.HasValue && sy.HasValue && sw.HasValue && sh.HasValue)
                     {
-                        var left = Math.Max(0, (img.Width - ReqSize) / 2);
-                        var top = Math.Max(0, (img.Height - ReqSize) / 2);
-                        img.Mutate(x => x.Crop(new Rectangle(left, top, ReqSize, ReqSize)));
+                        var csx = Math.Max(0, Math.Min(img.Width - 1, sx.Value));
+                        var csy = Math.Max(0, Math.Min(img.Height - 1, sy.Value));
+                        var csw = Math.Max(1, Math.Min(img.Width - csx, sw.Value));
+                        var csh = Math.Max(1, Math.Min(img.Height - csy, sh.Value));
+                        img.Mutate(x => x.Crop(new Rectangle(csx, csy, csw, csh)).Resize(ReqSize, ReqSize));
+                    }
+                    else
+                    {
+                        if (img.Width != ReqSize || img.Height != ReqSize)
+                        {
+                            var left = Math.Max(0, (img.Width - ReqSize) / 2);
+                            var top = Math.Max(0, (img.Height - ReqSize) / 2);
+                            img.Mutate(x => x.Crop(new Rectangle(left, top, ReqSize, ReqSize)));
+                        }
                     }
 
                     var encoder = new JpegEncoder { Quality = 85 };

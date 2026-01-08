@@ -161,7 +161,7 @@ export default function CreateCardForm({ onCreated }: CreateCardFormProps) {
                                 <ImageCropper
                                     type="card"
                                     displayWidth={300}
-                                    onImageReady={(file, url) => {
+                                    onImageReady={(file, url, _cropRect) => {
                                         setProcessedFile(file);
                                         setProcessedPreviewUrl(url);
                                     }}

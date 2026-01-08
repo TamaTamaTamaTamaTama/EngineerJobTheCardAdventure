@@ -206,7 +206,13 @@ namespace backend.Controllers
                 var storedKey = Path.GetFileName(pack.ImagePath ?? string.Empty);
                 if (string.IsNullOrWhiteSpace(storedKey)) storedKey = $"pack-{id}";
 
-                var result = await _imageService.ProcessAndSavePackCoverAsync(id, file, _env.ContentRootPath, storedKey);
+                int? sx = null, sy = null, sw = null, sh = null;
+                if (Request.Form.ContainsKey("sx") && int.TryParse(Request.Form["sx"].ToString(), out var tsx)) sx = tsx;
+                if (Request.Form.ContainsKey("sy") && int.TryParse(Request.Form["sy"].ToString(), out var tsy)) sy = tsy;
+                if (Request.Form.ContainsKey("sw") && int.TryParse(Request.Form["sw"].ToString(), out var tsw)) sw = tsw;
+                if (Request.Form.ContainsKey("sh") && int.TryParse(Request.Form["sh"].ToString(), out var tsh)) sh = tsh;
+
+                var result = await _imageService.ProcessAndSavePackCoverAsync(id, file, _env.ContentRootPath, storedKey, sx, sy, sw, sh);
                 if (!result.Success)
                 {
                     if (result.Message != null && result.Message.Contains("already exists"))

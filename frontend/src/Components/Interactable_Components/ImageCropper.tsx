@@ -8,10 +8,17 @@ const CONFIG = {
     pack: { outputW: 1024, outputH: 1024, minW: 1024, minH: 1024 }
 };
 
+export interface CropRect {
+    sx: number;
+    sy: number;
+    sw: number;
+    sh: number;
+}
+
 export interface ImageCropperProps {
     type: ImageType;
     displayWidth?: number;
-    onImageReady: (file: File, previewUrl: string) => void;
+    onImageReady: (file: File, previewUrl: string, cropRect: CropRect) => void;
     onError?: (message: string) => void;
     onClear?: () => void;
 }
@@ -29,6 +36,7 @@ export default function ImageCropper({ type, displayWidth = 300, onImageReady, o
     const [translate, setTranslate] = useState({ x: 0, y: 0 });
     const [isDragging, setIsDragging] = useState(false);
     const dragStart = useRef({ x: 0, y: 0, tx: 0, ty: 0 });
+    const containerRef = useRef<HTMLDivElement | null>(null);
     const inputRef = useRef<HTMLInputElement | null>(null);
 
     const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -72,16 +80,22 @@ export default function ImageCropper({ type, displayWidth = 300, onImageReady, o
     };
 
     const handleMouseDown = (e: React.MouseEvent) => {
-        if (!previewUrl || processedPreviewUrl) return;
+        if (!previewUrl || processedPreviewUrl || !containerRef.current) return;
         e.preventDefault();
         setIsDragging(true);
-        dragStart.current = { x: e.clientX, y: e.clientY, tx: translate.x, ty: translate.y };
+        const rect = containerRef.current.getBoundingClientRect();
+        const px = e.clientX - rect.left;
+        const py = e.clientY - rect.top;
+        dragStart.current = { x: px, y: py, tx: translate.x, ty: translate.y };
     };
 
     const handleMouseMove = (e: React.MouseEvent) => {
-        if (!isDragging || !imgNaturalW || !imgNaturalH) return;
-        const dx = e.clientX - dragStart.current.x;
-        const dy = e.clientY - dragStart.current.y;
+        if (!isDragging || !imgNaturalW || !imgNaturalH || !containerRef.current) return;
+        const rect = containerRef.current.getBoundingClientRect();
+        const px = e.clientX - rect.left;
+        const py = e.clientY - rect.top;
+        const dx = px - dragStart.current.x;
+        const dy = py - dragStart.current.y;
         const scale = Math.max(displayWidth / imgNaturalW, displayH / imgNaturalH);
         const dispW = imgNaturalW * scale;
         const dispH = imgNaturalH * scale;
@@ -140,7 +154,8 @@ export default function ImageCropper({ type, displayWidth = 300, onImageReady, o
             const outFile = new File([blob], file.name.replace(/\.[^/.]+$/, '') + '.jpg', { type: 'image/jpeg' });
             const outUrl = URL.createObjectURL(blob);
             setProcessedPreviewUrl(outUrl);
-            onImageReady(outFile, outUrl);
+            const cropRect: CropRect = { sx: Math.round(sx), sy: Math.round(sy), sw: Math.round(sWidth), sh: Math.round(sHeight) };
+            onImageReady(outFile, outUrl, cropRect);
         } catch (err: any) {
             onError?.('Failed to process image: ' + (err?.message || String(err)));
         }
@@ -172,6 +187,7 @@ export default function ImageCropper({ type, displayWidth = 300, onImageReady, o
 
             {previewUrl && !processedPreviewUrl && (
                 <div
+                    ref={containerRef}
                     className="relative overflow-hidden border border-border rounded cursor-move"
                     style={{ width: displayWidth, height: displayH, touchAction: 'none' }}
                     onMouseDown={handleMouseDown}
@@ -189,7 +205,9 @@ export default function ImageCropper({ type, displayWidth = 300, onImageReady, o
                             userSelect: 'none',
                             pointerEvents: 'none',
                             width: imgNaturalW ? imgNaturalW * previewScale : 'auto',
-                            height: imgNaturalH ? imgNaturalH * previewScale : 'auto'
+                            height: imgNaturalH ? imgNaturalH * previewScale : 'auto',
+                            maxWidth: 'none',
+                            maxHeight: 'none'
                         }}
                         draggable={false}
                     />

@@ -4,7 +4,7 @@ import { CardPack } from '../Types/cardpack.types';
 import { cardPackServiceInstance } from '../../Services/cardPackService';
 import { My_button } from '../Interactable_Components/Button';
 import MessageModal from '../Interactable_Components/MessageModal';
-import ImageCropper from '../Interactable_Components/ImageCropper';
+import ImageCropper, { CropRect } from '../Interactable_Components/ImageCropper';
 
 export default function AdminCreatePack() {
     const navigate = useNavigate();
@@ -12,6 +12,7 @@ export default function AdminCreatePack() {
     const [modalInfo, setModalInfo] = useState<{ title: string; message: string; type: 'success' | 'error' } | null>(null);
     const [coverFile, setCoverFile] = useState<File | null>(null);
     const [coverPreview, setCoverPreview] = useState<string | null>(null);
+    const [coverCrop, setCoverCrop] = useState<CropRect | null>(null);
 
     const customImage = coverPreview ? (
         <img src={coverPreview} alt="processed" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', userSelect: 'none' }} draggable={false} />
@@ -70,7 +71,7 @@ export default function AdminCreatePack() {
             if (coverFile) {
                 try {
                     console.log('Uploading pack cover to:', `/api/CardPack/${created.id}/image`, created.id, coverFile);
-                    const res = await cardPackServiceInstance.uploadPackCoverImage(created.id, coverFile);
+                    const res = await cardPackServiceInstance.uploadPackCoverImage(created.id, coverFile, coverCrop ?? undefined);
                     if (res?.imagePath) setCoverPreview(res.imagePath);
                 } catch (e: any) {
                     try { await cardPackServiceInstance.deletePack(created.id); } catch { }
@@ -326,9 +327,10 @@ export default function AdminCreatePack() {
                         <ImageCropper
                             type="pack"
                             displayWidth={300}
-                            onImageReady={(file, url) => {
+                            onImageReady={(file, url, cropRect) => {
                                 setCoverFile(file);
                                 setCoverPreview(url);
+                                setCoverCrop(cropRect);
                             }}
                             onError={setError}
                             onClear={() => {

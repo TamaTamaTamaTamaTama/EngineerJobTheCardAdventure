@@ -183,10 +183,16 @@ export class CardPackService implements ICardPackService {
         return await resp.json();
     }
 
-    async uploadPackCoverImage(packId: number, file: File): Promise<{ imagePath: string }> {
+    async uploadPackCoverImage(packId: number, file: File, cropRect?: { sx: number; sy: number; sw: number; sh: number }): Promise<{ imagePath: string }> {
         const xsrf = getCookie('XSRF-TOKEN');
         const fd = new FormData();
         fd.append('file', file);
+        if (cropRect) {
+            fd.append('sx', String(cropRect.sx));
+            fd.append('sy', String(cropRect.sy));
+            fd.append('sw', String(cropRect.sw));
+            fd.append('sh', String(cropRect.sh));
+        }
         const response = await fetch(`${this.baseUrl}/${packId}/image`, {
             method: 'POST',
             credentials: 'include',
