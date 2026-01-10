@@ -54,6 +54,14 @@ namespace backend.Controllers
                 return StatusCode(500, new { error = "Commit failed" });
             }
 
+            if (result.AwardedPack?.AwardedPack?.ImagePath != null)
+            {
+                result.AwardedPack.AwardedPack.ImagePath = ImagePathHelper.Normalize(
+                    result.AwardedPack.AwardedPack.ImagePath,
+                    "CardPackCovers",
+                    "/Images/CardPackCovers/placeholder.jpg");
+            }
+
             return Ok(result);
         }
 

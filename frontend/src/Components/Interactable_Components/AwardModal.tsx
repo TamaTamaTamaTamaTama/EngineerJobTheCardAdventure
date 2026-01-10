@@ -15,7 +15,7 @@ export default function AwardModal({ pack, onClose, onGoToInventory }: Props) {
                 <h2 className="text-3xl font-bold mb-6 text-center text-primary">You unlocked a {pack.name} pack!</h2>
                 <div className="flex flex-col items-center">
                     <img
-                        src={'http://localhost:5000/Images/CardPackCovers/' + (pack.imagePath ?? 'placeholder.jpg')}
+                        src={'http://localhost:5000' + (pack.imagePath ?? '/Images/CardPackCovers/placeholder.jpg')}
                         alt={pack.name}
                         className="w-40 h-40 object-contain rounded mb-4"
                     />
