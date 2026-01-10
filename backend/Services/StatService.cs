@@ -7,7 +7,7 @@ namespace backend.Services
 {
     public class StatService : IStatService
     {
-        private const int MAX_CLICKS_PER_SECOND = 20;
+        private const int MAX_CLICKS_PER_SECOND = 50;
         private readonly AppDbContext _context;
         private readonly IInventoryService _inventoryService;
         private readonly Random _random = new();
@@ -43,11 +43,9 @@ namespace backend.Services
             var effectiveGoldPerClick = goldPerClick <= 0 ? 1 : goldPerClick;
             var clicksEquivalent = Math.Ceiling((double)amount / effectiveGoldPerClick);
 
-            var maxAllowedClicks = maxClicks * 1.5;
-
-            if (clicksEquivalent > maxAllowedClicks)
+            if (clicksEquivalent > maxClicks)
             {
-                return (false, $"Amount {amount} (≈{clicksEquivalent} clicks) exceeds maximum {maxAllowedClicks} clicks for {secondsElapsed}s");
+                return (false, $"Amount {amount} (≈{clicksEquivalent} clicks) exceeds maximum {maxClicks} clicks for {secondsElapsed}s");
             }
 
             return (true, null);

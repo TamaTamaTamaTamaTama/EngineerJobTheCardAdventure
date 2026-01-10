@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { cardServiceInstance } from '../../Services/cardService';
 import { cardPackServiceInstance } from '../../Services/cardPackService';
 import { Rarity, Tribe, Card } from '../Types/card.types';

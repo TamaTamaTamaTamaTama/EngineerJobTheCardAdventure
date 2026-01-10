@@ -211,9 +211,9 @@ export function PackInventory() {
                                             <div key={r.name} className="flex items-center justify-between py-1 px-2 rounded bg-muted">
                                                 <span style={{ color: rarityColors[r.name], fontWeight: 600 }}>{r.name}</span>
                                                 <span className="flex gap-2">
-                                                    <span>{r.pct != null ? `${Number(r.pct).toFixed(3)}%` : 'N/A'}</span>
+                                                    <span>{r.pct != null ? `${Number(r.pct).toFixed(3)}%` : '---'}</span>
                                                     <span className="text-mutedForeground">
-                                                        {r.threshold != null ? `${r.counter ?? 0}/${r.threshold}` : 'N/A'}
+                                                        {r.threshold != null ? `${r.counter ?? 0}/${r.threshold}` : '---'}
                                                     </span>
                                                 </span>
                                             </div>

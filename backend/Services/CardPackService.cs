@@ -2,8 +2,6 @@ using System.Data;
 using backend.Data;
 using backend.Models;
 using backend.Interfaces;
-using backend.Helpers;
-using backend.DTOs;
 using Microsoft.EntityFrameworkCore;
 
 namespace backend.Services
@@ -226,15 +224,15 @@ namespace backend.Services
                 {
                     int selectedRarityId;
 
-                    if (pack.PityTimerThresholdExalted > 0 && pity.ExaltedCounter + 1 >= pack.PityTimerThresholdExalted)
+                    if (pack.PityTimerThresholdExalted > 0 && pity.ExaltedCounter >= pack.PityTimerThresholdExalted)
                         selectedRarityId = 5;
-                    else if (pack.PityTimerThresholdLegendary > 0 && pity.LegendaryCounter + 1 >= pack.PityTimerThresholdLegendary)
+                    else if (pack.PityTimerThresholdLegendary > 0 && pity.LegendaryCounter >= pack.PityTimerThresholdLegendary)
                         selectedRarityId = 4;
-                    else if (pack.PityTimerThresholdEpic > 0 && pity.EpicCounter + 1 >= pack.PityTimerThresholdEpic)
+                    else if (pack.PityTimerThresholdEpic > 0 && pity.EpicCounter >= pack.PityTimerThresholdEpic)
                         selectedRarityId = 3;
-                    else if (pack.PityTimerThresholdRare > 0 && pity.RareCounter + 1 >= pack.PityTimerThresholdRare)
+                    else if (pack.PityTimerThresholdRare > 0 && pity.RareCounter >= pack.PityTimerThresholdRare)
                         selectedRarityId = 2;
-                    else if (pack.PityTimerThresholdCommon > 0 && pity.CommonCounter + 1 >= pack.PityTimerThresholdCommon)
+                    else if (pack.PityTimerThresholdCommon > 0 && pity.CommonCounter >= pack.PityTimerThresholdCommon)
                         selectedRarityId = 1;
                     else
                         selectedRarityId = RollRarity(prob);
@@ -248,11 +246,11 @@ namespace backend.Services
 
                     var card = cardsOfRarity[Random.Shared.Next(cardsOfRarity.Count)];
                     openedCards.Add(card);
-                    if (selectedRarityId == 1) { foundCommon = true; pity.CommonCounter = -2; }
-                    if (selectedRarityId == 2) { foundRare = true; pity.RareCounter = -2; }
-                    if (selectedRarityId == 3) { foundEpic = true; pity.EpicCounter = -2; }
-                    if (selectedRarityId == 4) { foundLegendary = true; pity.LegendaryCounter = -2; }
-                    if (selectedRarityId == 5) { foundExalted = true; pity.ExaltedCounter = -2; }
+                    if (selectedRarityId == 1) { foundCommon = true; pity.CommonCounter = -1; }
+                    if (selectedRarityId == 2) { foundRare = true; pity.RareCounter = -1; }
+                    if (selectedRarityId == 3) { foundEpic = true; pity.EpicCounter = -1; }
+                    if (selectedRarityId == 4) { foundLegendary = true; pity.LegendaryCounter = -1; }
+                    if (selectedRarityId == 5) { foundExalted = true; pity.ExaltedCounter = -1; }
                 }
 
                 pity.CommonCounter = foundCommon ? 0 : pity.CommonCounter + 1;
