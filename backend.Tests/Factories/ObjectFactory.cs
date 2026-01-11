@@ -27,22 +27,21 @@ namespace Backend.Tests.Factories
         
         private static readonly List<Rarity> _rarities = new()
         {
-            new Rarity { Id = 1, Name = "Common",    CraftingCost = 20,   DisenchantGold = 40,    DisenchantDust = 5 },
-            new Rarity { Id = 2, Name = "Rare",      CraftingCost = 80,   DisenchantGold = 160,   DisenchantDust = 20 },
-            new Rarity { Id = 3, Name = "Epic",      CraftingCost = 320,  DisenchantGold = 640,   DisenchantDust = 80 },
-            new Rarity { Id = 4, Name = "Legendary", CraftingCost = 1280, DisenchantGold = 2560,  DisenchantDust = 320 },
-            new Rarity { Id = 5, Name = "Exalted",   CraftingCost = 5120, DisenchantGold = 10240, DisenchantDust = 1600 }
+            new Rarity { Id = 1, Name = "Common", CraftingCost = 20, DisenchantGold = 40, DisenchantDust = 5 },
+            new Rarity { Id = 2, Name = "Rare", CraftingCost = 80, DisenchantGold = 160, DisenchantDust = 20 },
+            new Rarity { Id = 3, Name = "Epic", CraftingCost = 320, DisenchantGold = 640, DisenchantDust = 80 },
+            new Rarity { Id = 4, Name = "Legendary", CraftingCost = 1280, DisenchantGold = 2560, DisenchantDust = 320 },
+            new Rarity { Id = 5, Name = "Exalted", CraftingCost = 5120, DisenchantGold = 10240, DisenchantDust = 1600 }
         };
 
   
         public static Rarity GetRarity(string name) => 
             _rarities.FirstOrDefault(r => r.Name.Equals(name, StringComparison.OrdinalIgnoreCase)) 
-            ?? _rarities[0];
+            ?? throw new KeyNotFoundException($"Rarity '{name}' not found");
 
         public static Tribe GetTribe(string name) => 
             _tribes.FirstOrDefault(t => t.Name.Equals(name, StringComparison.OrdinalIgnoreCase)) 
-            ?? _tribes[0];
-
+            ?? throw new KeyNotFoundException($"Tribe '{name}' not found");
 
         public static User CreateUser(Action<User>? customize = null)
         {

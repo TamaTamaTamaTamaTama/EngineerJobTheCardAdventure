@@ -7,10 +7,9 @@ import { useNavigate } from 'react-router-dom';
 
 export default function Clicker() {
     const [showShop, setShowShop] = useState(false)
-    const [clickCounter, setClickCounter] = useState(0)
     const CLICK_THRESHOLD = 50
     const COOLDOWN_SECONDS = 180
-    const { statState, statDisplay, overlay, incrementCoins, incrementProgress, flushLocalOverlay, discardPendingCoins, resetProgressToZero, secondsLeft, isProgressLocked, isLockoutActive, lockoutSeconds, startLockout } = useStats()
+    const { statState, statDisplay, overlay, incrementCoins, incrementProgress, discardPendingCoins, resetProgressToZero, secondsLeft, isProgressLocked, isLockoutActive, lockoutSeconds, startLockout } = useStats()
     const auth = useAuth();
     const navigate = useNavigate();
 
@@ -34,13 +33,11 @@ export default function Clicker() {
         const arr = (clickTimestampsRef.current || []).filter(ts => ts > windowStart)
         arr.push(now)
         clickTimestampsRef.current = arr
-        setClickCounter(arr.length)
         if (arr.length > CLICK_THRESHOLD && !isLockoutActive) {
             try { discardPendingCoins(); } catch { }
             try { resetProgressToZero(); } catch { }
             try { startLockout(COOLDOWN_SECONDS); } catch { }
             clickTimestampsRef.current = []
-            setClickCounter(0)
         }
     }
 
@@ -49,21 +46,18 @@ export default function Clicker() {
             navigate('/auth/register');
             return;
         }
-        if (isProgressLocked) return;
-        if (isLockoutActive) return;
+        if (isProgressLocked || isLockoutActive) return;
         incrementProgress(statDisplay.progressPerClick ?? 1);
         const now = Date.now()
         const windowStart = now - 1000
         const arr = (clickTimestampsRef.current || []).filter(ts => ts > windowStart)
         arr.push(now)
         clickTimestampsRef.current = arr
-        setClickCounter(arr.length)
         if (arr.length > CLICK_THRESHOLD && !isLockoutActive) {
             try { discardPendingCoins(); } catch { }
             try { resetProgressToZero(); } catch { }
             try { startLockout(COOLDOWN_SECONDS); } catch { }
             clickTimestampsRef.current = []
-            setClickCounter(0)
         }
     }
 

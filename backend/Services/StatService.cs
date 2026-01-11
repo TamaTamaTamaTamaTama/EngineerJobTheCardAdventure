@@ -7,7 +7,6 @@ namespace backend.Services
 {
     public class StatService : IStatService
     {
-        private const int MAX_CLICKS_PER_SECOND = 50;
         private readonly AppDbContext _context;
         private readonly IInventoryService _inventoryService;
         private readonly Random _random = new();
@@ -18,39 +17,7 @@ namespace backend.Services
             _inventoryService = inventoryService;
         }
 
-        public static (bool IsValid, string? Reason) ValidateEarnedAmount(
-            int amount,
-            long earnedSinceMs,
-            DateTime? lastServerEarn,
-            long goldPerClick = 1)
-        {
-            var earnedSinceDateTime = DateTimeOffset.FromUnixTimeMilliseconds(earnedSinceMs).UtcDateTime;
-
-            var startTime = lastServerEarn.HasValue
-                ? (earnedSinceDateTime > lastServerEarn.Value ? earnedSinceDateTime : lastServerEarn.Value)
-                : earnedSinceDateTime;
-
-            var timeElapsed = DateTime.UtcNow - startTime;
-            var secondsElapsed = timeElapsed.TotalSeconds;
-
-            if (secondsElapsed < 0)
-            {
-                return (false, "Invalid timestamp");
-            }
-
-            var maxClicks = Math.Ceiling(secondsElapsed * MAX_CLICKS_PER_SECOND);
-
-            var effectiveGoldPerClick = goldPerClick <= 0 ? 1 : goldPerClick;
-            var clicksEquivalent = Math.Ceiling((double)amount / effectiveGoldPerClick);
-
-            if (clicksEquivalent > maxClicks)
-            {
-                return (false, $"Amount {amount} (≈{clicksEquivalent} clicks) exceeds maximum {maxClicks} clicks for {secondsElapsed}s");
-            }
-
-            return (true, null);
-        }
-
+    
         public async Task<StatSyncResponse> SetRandomProgressAsync(string userId, int newValue)
         {
             try

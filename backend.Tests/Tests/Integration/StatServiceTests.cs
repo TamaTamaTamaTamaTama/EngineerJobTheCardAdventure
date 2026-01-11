@@ -77,34 +77,5 @@ namespace Backend.Tests.Integration
             var dbUser = await context.Users.FirstAsync(u => u.Id == userId);
             dbUser.CurrentProgressOnRandomPack.Should().Be(0);
         }
-
-        [Theory]
-        [InlineData(0)]
-        [InlineData(-5)]
-        public void ValidateEarnedAmount_HandlesZeroOrNegativeGoldPerClick_WithoutCrashing(long badGoldPerClick)
-        {
-            var amount = 100;
-            var now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
-            var earnedSince = DateTimeOffset.UtcNow.AddSeconds(-10).ToUnixTimeMilliseconds(); 
-
-            var func = () => StatService.ValidateEarnedAmount(amount, earnedSince, null, badGoldPerClick);
-
-            func.Should().NotThrow<DivideByZeroException>();
-            
-            var result = func();
-            result.IsValid.Should().BeTrue(); 
-        }
-
-        [Fact]
-        public void ValidateEarnedAmount_ReturnsInvalid_WhenTimestampIsInTheFuture()
-        {
-            var amount = 10;
-            var futureTime = DateTimeOffset.UtcNow.AddMinutes(5).ToUnixTimeMilliseconds();
-
-            var result = StatService.ValidateEarnedAmount(amount, futureTime, null, 1);
-
-            result.IsValid.Should().BeFalse();
-            result.Reason.Should().Contain("Invalid timestamp");
-        }
     }
 }

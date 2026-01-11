@@ -241,23 +241,38 @@ namespace backend.Services
 
                     if (!cardsOfRarity.Any())
                     {
-                        throw new Exception($"Database inconsistency: No cards with RarityId {selectedRarityId} found for PackId {packId}.");
+                        throw new Exception($" No cards with RarityId {selectedRarityId} found for PackId {packId}.");
                     }
 
                     var card = cardsOfRarity[Random.Shared.Next(cardsOfRarity.Count)];
                     openedCards.Add(card);
-                    if (selectedRarityId == 1) { foundCommon = true; pity.CommonCounter = -1; }
-                    if (selectedRarityId == 2) { foundRare = true; pity.RareCounter = -1; }
-                    if (selectedRarityId == 3) { foundEpic = true; pity.EpicCounter = -1; }
-                    if (selectedRarityId == 4) { foundLegendary = true; pity.LegendaryCounter = -1; }
-                    if (selectedRarityId == 5) { foundExalted = true; pity.ExaltedCounter = -1; }
+                    if (selectedRarityId == 1) { foundCommon = true; pity.CommonCounter = 0; }
+                    if (selectedRarityId == 2) { foundRare = true; pity.RareCounter = 0; }
+                    if (selectedRarityId == 3) { foundEpic = true; pity.EpicCounter = 0; }
+                    if (selectedRarityId == 4) { foundLegendary = true; pity.LegendaryCounter = 0; }
+                    if (selectedRarityId == 5) { foundExalted = true; pity.ExaltedCounter = 0; }
                 }
 
-                pity.CommonCounter = foundCommon ? 0 : pity.CommonCounter + 1;
-                pity.RareCounter = foundRare ? 0 : pity.RareCounter + 1;
-                pity.EpicCounter = foundEpic ? 0 : pity.EpicCounter + 1;
-                pity.LegendaryCounter = foundLegendary ? 0 : pity.LegendaryCounter + 1;
-                pity.ExaltedCounter = foundExalted ? 0 : pity.ExaltedCounter + 1;
+                if(!foundCommon)
+                {
+                    pity.CommonCounter++;
+                }
+                if(!foundRare)
+                {
+                    pity.RareCounter++;
+                }
+                if(!foundEpic)
+                {
+                    pity.EpicCounter++;
+                }
+                if(!foundLegendary)
+                {
+                    pity.LegendaryCounter++;
+                }
+                if(!foundExalted)
+                {
+                    pity.ExaltedCounter++;
+                }
 
                 var cardIds = openedCards.Select(c => c.Id).Distinct().ToList();
                 var existingCollections = await _context.UserCollections

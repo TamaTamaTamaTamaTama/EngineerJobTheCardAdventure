@@ -299,47 +299,47 @@ namespace Backend.Tests.Integration
         }
 
         [Fact]
-public async Task OpenPack_ShouldNotTriggerDoublePity_InOnePack()
-{
-    await using var ctx = await DbTestHelper.CreateSqliteContextAsync();
-    var service = new CardPackService(ctx);
+        public async Task OpenPack_ShouldNotTriggerDoublePity_InOnePack()
+        {
+            await using var ctx = await DbTestHelper.CreateSqliteContextAsync();
+            var service = new CardPackService(ctx);
 
-    var common = ObjectFactory.GetRarity("Common");
-    var legendary = ObjectFactory.GetRarity("Legendary");
-    var tribe = ObjectFactory.GetTribe("Vampire");
+            var common = ObjectFactory.GetRarity("Common");
+            var legendary = ObjectFactory.GetRarity("Legendary");
+            var tribe = ObjectFactory.GetTribe("Mortal");
 
-    ctx.Rarities.AddRange(common, legendary);
-    ctx.Tribes.Add(tribe);
+            ctx.Rarities.AddRange(common, legendary);
+            ctx.Tribes.Add(tribe);
 
-    var pack = ObjectFactory.CreateCardPack(p => { 
-        p.CardsInside = 2; 
-        p.PityTimerThresholdLegendary = 10; 
-        p.IsAvailable = true;
-    });
-    ctx.CardPacks.Add(pack);
+            var pack = ObjectFactory.CreateCardPack(p => { 
+                p.CardsInside = 2; 
+                p.PityTimerThresholdLegendary = 10; 
+                p.IsAvailable = true;
+            });
+            ctx.CardPacks.Add(pack);
 
-    ctx.Cards.Add(ObjectFactory.CreateCard(c => { c.Name = "C1"; c.RarityId = common.Id; }, pack, common, tribe));
-    ctx.Cards.Add(ObjectFactory.CreateCard(c => { c.Name = "C2"; c.RarityId = common.Id; }, pack, common, tribe));
-    ctx.Cards.Add(ObjectFactory.CreateCard(c => { c.Name = "L1"; c.RarityId = legendary.Id; }, pack, legendary, tribe));
+            ctx.Cards.Add(ObjectFactory.CreateCard(c => { c.Name = "C1"; c.RarityId = common.Id; }, pack, common, tribe));
+            ctx.Cards.Add(ObjectFactory.CreateCard(c => { c.Name = "C2"; c.RarityId = common.Id; }, pack, common, tribe));
+            ctx.Cards.Add(ObjectFactory.CreateCard(c => { c.Name = "L1"; c.RarityId = legendary.Id; }, pack, legendary, tribe));
 
-    var probs = ObjectFactory.CreatePackRarityProbabilities(pack, commonPercentage: 100);
-    ctx.PackRarityProbabilities.Add(probs);
+            var probs = ObjectFactory.CreatePackRarityProbabilities(pack, commonPercentage: 100);
+            ctx.PackRarityProbabilities.Add(probs);
 
-    var user = ObjectFactory.CreateUser();
-    ctx.Users.Add(user);
-    
-    var pity = ObjectFactory.CreatePityTimer(user, pack, legendaryCounter: 10);
-    ctx.PityTimers.Add(pity);
-    ctx.UserInventories.Add(ObjectFactory.CreateUserInventory(user, pack, 1));
-    
-    await ctx.SaveChangesAsync();
+            var user = ObjectFactory.CreateUser();
+            ctx.Users.Add(user);
+            
+            var pity = ObjectFactory.CreatePityTimer(user, pack, legendaryCounter: 10);
+            ctx.PityTimers.Add(pity);
+            ctx.UserInventories.Add(ObjectFactory.CreateUserInventory(user, pack, 1));
+            
+            await ctx.SaveChangesAsync();
 
-    var result = await service.OpenPackAsync(user.Id, pack.Id);
+            var result = await service.OpenPackAsync(user.Id, pack.Id);
 
-    result.ObtainedCards.Count(c => c.RarityId == legendary.Id).Should().Be(1);
-    
-    var dbPity = await ctx.PityTimers.AsNoTracking().FirstAsync(p => p.UserId == user.Id && p.CardPackId == pack.Id);
-    dbPity.LegendaryCounter.Should().Be(0);
+            result.ObtainedCards.Count(c => c.RarityId == legendary.Id).Should().Be(1);
+            
+            var dbPity = await ctx.PityTimers.AsNoTracking().FirstAsync(p => p.UserId == user.Id && p.CardPackId == pack.Id);
+            dbPity.LegendaryCounter.Should().Be(0);
         }
     }
 }

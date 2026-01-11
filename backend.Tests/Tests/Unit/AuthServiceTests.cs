@@ -104,7 +104,7 @@ namespace Backend.Tests.Unit
 
             var sm = CreateMockSignInManager(um);
             sm.Setup(x => x.CheckPasswordSignInAsync(It.IsAny<User>(), It.IsAny<string>(), false))
-                .ReturnsAsync(Microsoft.AspNetCore.Identity.SignInResult.Failed);
+                .ReturnsAsync(SignInResult.Failed);
 
             var config = new Mock<IConfiguration>();
             var logger = new Mock<ILogger<AuthService>>();
@@ -129,7 +129,7 @@ namespace Backend.Tests.Unit
 
             var sm = CreateMockSignInManager(um);
             sm.Setup(x => x.CheckPasswordSignInAsync(It.IsAny<User>(), It.IsAny<string>(), false))
-                .ReturnsAsync(Microsoft.AspNetCore.Identity.SignInResult.Success);
+                .ReturnsAsync(SignInResult.Success);
 
             var jwtSection = new Mock<IConfigurationSection>();
             jwtSection.Setup(s => s["SecretKey"]).Returns("supersecretkeysupersecretkey123456");

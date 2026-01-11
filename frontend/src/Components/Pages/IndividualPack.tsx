@@ -23,13 +23,6 @@ export default function IndividualPack() {
     const [ownedCards, setOwnedCards] = useState<OwnedCard[]>([]);
     const { user } = useAuth();
 
-    const handleOverlayOpen = (card: Card) => {
-        const owned = ownedCards.find(oc => oc.card.id === card.id);
-        setSelectedQuantity(owned ? owned.quantity : 0);
-        setSelectedCard(card);
-        setIsOverlayVisible(true);
-    };
-
     const handleOverlayClose = () => {
         setIsOverlayVisible(false);
         setSelectedCard(null);
