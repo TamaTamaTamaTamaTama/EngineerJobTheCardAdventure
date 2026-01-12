@@ -10,7 +10,7 @@ import MessageModal from "../Interactable_Components/MessageModal";
 export function UpgradeShop() {
     const [upgradeList, setUpgradeList] = useState<AllUpgrades>();
     const auth = useAuth();
-    const { statState, statDisplay, overlay, incrementCoins, incrementProgress, reload: reloadStats } = useStats();
+    const { statState, statDisplay, overlay, reload: reloadStats } = useStats();
     const [modalInfo, setModalInfo] = useState<{ title: string; message: string; type: 'success' | 'error' } | null>(null);
 
     useEffect(() => {

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useStats } from '../Context/StatContext'
 import { UpgradeShop } from './UpgradeShop'
 import { My_button } from '../Interactable_Components/Button';

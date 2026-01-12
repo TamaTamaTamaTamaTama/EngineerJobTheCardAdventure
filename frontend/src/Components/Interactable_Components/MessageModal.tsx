@@ -1,4 +1,3 @@
-import React from 'react';
 import { My_button } from './Button';
 
 type Props = {

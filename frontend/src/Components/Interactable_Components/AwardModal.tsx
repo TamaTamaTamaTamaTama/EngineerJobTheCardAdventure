@@ -1,4 +1,3 @@
-import React from 'react';
 import { CardPack } from '../Types/cardpack.types';
 import { My_button } from './Button';
 

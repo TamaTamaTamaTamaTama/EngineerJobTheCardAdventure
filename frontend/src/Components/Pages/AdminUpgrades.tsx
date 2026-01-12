@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { AllUpgrades, Upgrade } from '../Types/upgrade.types';
+import { Upgrade } from '../Types/upgrade.types';
 import { upgradeServiceInstance } from '../../Services/upgradeService';
 
 export default function AdminUpgrades() {

@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { cardPackServiceInstance } from '../../Services/cardPackService';
 import { statServiceInstance } from '../../Services/statService';
 import { useStats } from '../Context/StatContext';
@@ -115,18 +115,7 @@ export function UserNavDropdown({ navigate, disabled, isAdmin }: { navigate: (pa
         navigate(path);
     };
 
-    const handleGrant = async () => {
-        try {
-            setIsGranting(true);
-            await statServiceInstance.grantAdminCurrency();
-            await reload();
-            setOpen(false);
-        } catch (e) {
-            console.error('Grant failed', e);
-        } finally {
-            setIsGranting(false);
-        }
-    };
+
 
     return (
         <div className="relative" ref={ref}>

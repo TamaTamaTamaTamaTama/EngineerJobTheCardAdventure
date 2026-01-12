@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { CardPackOpenResponse } from "../Types/cardpack.types";
 import { Card } from "../Types/card.types";
 import { CardVisual } from "./Card";

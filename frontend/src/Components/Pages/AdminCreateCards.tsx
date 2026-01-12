@@ -1,4 +1,3 @@
-import React from 'react';
 import CreateCardForm from '../Interactable_Components/CreateCardForm';
 
 export default function AdminCreateCards() {
