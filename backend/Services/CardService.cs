@@ -71,14 +71,14 @@ namespace backend.Services
                 .ToListAsync();
         }
 
-        public async Task<PagedResult<Card>> GetCardsAsync(DTOs.CardQueryParameters queryParameters)
+        public async Task<PagedResult<Card>> GetCardsAsync(CardQueryParameters queryParameters)
         {
             var query = _context.Cards
                 .Include(c => c.Rarity)
                 .Include(c => c.Tribe)
                 .AsQueryable();
 
-            if (queryParameters == null) queryParameters = new DTOs.CardQueryParameters();
+            if (queryParameters == null) queryParameters = new CardQueryParameters();
 
             if (queryParameters.TribeId.HasValue)
             {
@@ -201,7 +201,7 @@ namespace backend.Services
                 .FirstOrDefaultAsync(c => c.Id == id);
         }
 
-        public async Task<Card> CreateCardAsync(DTOs.CardCreateDto dto)
+        public async Task<Card> CreateCardAsync(CardCreateDto dto)
         {
             var card = new Card
             {
@@ -237,7 +237,7 @@ namespace backend.Services
             return card;
         }
 
-        public async Task<Card?> UpdateCardAsync(int id, DTOs.CardUpdateDto dto)
+        public async Task<Card?> UpdateCardAsync(int id, CardUpdateDto dto)
         {
             var card = await _context.Cards.FirstOrDefaultAsync(c => c.Id == id);
             if (card == null) return null;

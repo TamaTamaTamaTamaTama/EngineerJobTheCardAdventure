@@ -33,7 +33,7 @@ namespace backend.Services
                 var onDiskFileName = key.EndsWith('.' + "jpg", StringComparison.OrdinalIgnoreCase) ? key : key + ".jpg";
                 var filePath = Path.Combine(imagesRoot, onDiskFileName);
 
-                if (System.IO.File.Exists(filePath))
+                if (File.Exists(filePath))
                 {
                     _logger?.LogWarning("Upload rejected: file already exists for card {CardId} -> {File}", cardId, filePath);
                     return new ImageProcessResult { Success = false, Message = "Image file already exists and will not be overwritten" };

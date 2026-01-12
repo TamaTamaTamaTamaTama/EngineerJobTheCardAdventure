@@ -1,8 +1,6 @@
-using backend.Data;
 using backend.Services;
 using Backend.Tests.Factories;
 using FluentAssertions;
-using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Xunit;
 
