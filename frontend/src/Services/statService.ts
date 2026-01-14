@@ -1,4 +1,4 @@
-import { getCookie } from './csrf';
+import { getCookie } from './cookieService';
 import {IStatService} from "../Interfaces/IStatService";
 
 export class StatService implements IStatService {

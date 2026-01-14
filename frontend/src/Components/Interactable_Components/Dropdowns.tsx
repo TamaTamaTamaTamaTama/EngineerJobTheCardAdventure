@@ -1,6 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
 import { cardPackServiceInstance } from '../../Services/cardPackService';
-import { statServiceInstance } from '../../Services/statService';
 import { useStats } from '../Context/StatContext';
 import { CardPack } from '../Types/cardpack.types';
 

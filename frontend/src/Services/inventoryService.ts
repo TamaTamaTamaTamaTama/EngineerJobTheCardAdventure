@@ -1,6 +1,6 @@
 import { CardPackBuyResponse } from "../Components/Types/cardpack.types";
 import { AddRandomPackResponse, InventoryResponse } from "../Components/Types/inventory.types";
-import { getCookie } from "./csrf";
+import { getCookie } from "./cookieService";
 import {IInventoryService} from "../Interfaces/IInventoryService";
 
 

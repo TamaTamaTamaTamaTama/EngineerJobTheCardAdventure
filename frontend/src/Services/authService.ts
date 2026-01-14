@@ -1,6 +1,6 @@
 import { RegisterDto, LoginDto, AuthResponse, ApiError, User } from "../Components/Types/auth.types";
 import {IAuthService} from "../Interfaces/IAuthService";
-import { getCookie } from "./csrf";
+import { getCookie } from "./cookieService";
 
 class AuthService implements IAuthService {
     private baseUrl = `/api/auth`;

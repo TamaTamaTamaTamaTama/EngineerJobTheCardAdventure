@@ -75,7 +75,7 @@ export const LoginRelatedRoute = ({ children }: ProtectedRouteProps) => {
     if (!isAuthenticated) {
         return (
             <div className="flex items-center justify-center min-h-screen">
-                <p>You are already logged in, no need to be here...</p>
+                <p>You are already logged in, no need to be here</p>
             </div>
         );
     }

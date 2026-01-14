@@ -1,5 +1,5 @@
 import { Card, OwnedCard, Rarity, Tribe, PagedResult, CardQuery } from "../Components/Types/card.types";
-import { getCookie } from "./csrf";
+import { getCookie } from "./cookieService";
 import {ICardService} from "../Interfaces/ICardService";
 
 

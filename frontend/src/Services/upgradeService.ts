@@ -1,5 +1,5 @@
 import { AllUpgrades } from "../Components/Types/upgrade.types";
-import { getCookie } from "./csrf";
+import { getCookie } from "./cookieService";
 import {IUpgradeService} from "../Interfaces/IUpgradeService";
 
 export interface PurchaseUpgradeResponse {

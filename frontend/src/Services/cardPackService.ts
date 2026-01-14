@@ -1,6 +1,6 @@
 import { Card } from "../Components/Types/card.types";
 import { CardPack, CardPackOpenResponse, CardPackWithPool, CardPackDetails } from "../Components/Types/cardpack.types";
-import { getCookie } from "./csrf";
+import { getCookie } from "./cookieService";
 import {ICardPackService} from "../Interfaces/ICardPackService";
 
 export class CardPackService implements ICardPackService {
