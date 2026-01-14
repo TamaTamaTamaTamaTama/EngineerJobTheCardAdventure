@@ -79,7 +79,6 @@ export class InventoryService implements IInventoryService {
             const resp = await fetch(url, { method: 'POST', credentials: 'include', headers });
             if (!resp.ok) throw new Error(`Add random pack failed: ${resp.status}`);
             const data = await resp.json();
-
          
             try {
                 const coinsPayload = { totalCoins: data.newCoinBalance ?? data.NewCoinBalance ?? 0, premiumCurrency: data.premiumCurrency ?? data.PremiumCurrency ?? 0 };
