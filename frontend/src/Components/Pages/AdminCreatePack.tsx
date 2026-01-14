@@ -318,7 +318,7 @@ export default function AdminCreatePack() {
                             </div>
                         </div>
                         <div className={`mt-2 text-sm font-semibold ${probSumValid ? 'text-green-500' : 'text-red-500'}`}>
-                            Sum: {probSum}% {probSumValid ? '✓' : '(must be 100%)'}
+                            Sum: {probSum}% {probSumValid ? '\u2713' : '(must be 100%)'}
                         </div>
                     </div>
 

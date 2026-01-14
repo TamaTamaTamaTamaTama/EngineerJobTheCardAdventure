@@ -81,7 +81,7 @@ export default function Shop() {
 
     if (loading) {
         return (
-            <div className="section-info">Loading card packs…</div>
+            <div className="section-info">Loading card packs...</div>
         );
     }
 

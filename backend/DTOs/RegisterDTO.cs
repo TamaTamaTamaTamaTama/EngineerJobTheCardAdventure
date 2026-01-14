@@ -7,7 +7,7 @@ namespace backend.DTOs
         [Required]
         [StringLength(30)]
         public string Username { get; set; } = string.Empty;
-
+        
         [Required]
         [EmailAddress]
         [StringLength(100)]

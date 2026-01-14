@@ -427,7 +427,7 @@ export default function AdminPacks() {
                                     </div>
                                 </div>
                                 <div className={`mt-2 text-sm font-semibold text-center ${(probabilities.commonPercentage + probabilities.rarePercentage + probabilities.epicPercentage + probabilities.legendaryPercentage + probabilities.exaltedPercentage) === 100 ? 'text-green-500' : 'text-red-500'}`}>
-                                    Sum: {probabilities.commonPercentage + probabilities.rarePercentage + probabilities.epicPercentage + probabilities.legendaryPercentage + probabilities.exaltedPercentage}% {(probabilities.commonPercentage + probabilities.rarePercentage + probabilities.epicPercentage + probabilities.legendaryPercentage + probabilities.exaltedPercentage) === 100 ? '✓' : '(must be 100%)'}
+                                    Sum: {probabilities.commonPercentage + probabilities.rarePercentage + probabilities.epicPercentage + probabilities.legendaryPercentage + probabilities.exaltedPercentage}% {(probabilities.commonPercentage + probabilities.rarePercentage + probabilities.epicPercentage + probabilities.legendaryPercentage + probabilities.exaltedPercentage) === 100 ? '\u2713' : '(must be 100%)'}
                                 </div>
 
                             </div>

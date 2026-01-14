@@ -54,7 +54,7 @@ export default function ImageCropper({ type, displayWidth = 300, onImageReady, o
                 setImgNaturalW(img.naturalWidth);
                 setImgNaturalH(img.naturalHeight);
                 if (img.naturalWidth < cfg.minW || img.naturalHeight < cfg.minH) {
-                    onError?.(`Image is too small. Minimum size is ${cfg.minW}×${cfg.minH}.`);
+                    onError?.(`Image is too small. Minimum size is ${cfg.minW}x${cfg.minH}.`);
                     setFile(null);
                     setPreviewUrl(null);
                     URL.revokeObjectURL(url);
@@ -182,7 +182,7 @@ export default function ImageCropper({ type, displayWidth = 300, onImageReady, o
         <div>
             <input ref={inputRef} type="file" accept="image/*" onChange={handleFileChange} />
             <div className="text-xs text-gray-500 mt-1 mb-2">
-                Min size: {cfg.minW}×{cfg.minH}. Output: {cfg.outputW}×{cfg.outputH} (JPEG).
+                Min size: {cfg.minW}x{cfg.minH}. Output: {cfg.outputW}x{cfg.outputH} (JPEG).
             </div>
 
             {previewUrl && !processedPreviewUrl && (

@@ -1,7 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
-
 namespace backend.Models
 {
     public class CardPack
@@ -17,7 +16,7 @@ namespace backend.Models
         [Required]
         [MaxLength(500)]
         public string Description { get; set; } = string.Empty;
-
+        
         [Required]
         public int Price { get; set; }
 
@@ -45,7 +44,7 @@ namespace backend.Models
 
         [Range(1, int.MaxValue)]
         public int? PityTimerThresholdLegendary { get; set; }
-        
+
         [Range(1, int.MaxValue)]
         public int? PityTimerThresholdExalted { get; set; }
 

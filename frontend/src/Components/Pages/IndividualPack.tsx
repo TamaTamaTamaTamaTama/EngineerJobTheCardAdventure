@@ -121,7 +121,7 @@ export default function IndividualPack() {
         return () => { mounted = false; };
     }, [Name, user]);
 
-    if (loading) return <div className="section-info">Loading pack…</div>;
+    if (loading) return <div className="section-info">Loading pack...</div>;
     if (notFound) return <div className="section-info">404: Pack not found</div>;
     if (error) return <div className="section-info text-destructive">Error: {error}</div>;
     if (!pack) return <div className="section-info">No data</div>;
@@ -185,7 +185,7 @@ export default function IndividualPack() {
                         })}
                     </div>
                 )}
-                {poolLoading && <div>Loading drops…</div>}
+                {poolLoading && <div>Loading drops...</div>}
                 {!poolLoading && cards && cards.length === 0 && <div>No cards defined for this pack.</div>}
                 {!poolLoading && cards && cards.length > 0 && (
                     <div className="flex flex-col gap-6">

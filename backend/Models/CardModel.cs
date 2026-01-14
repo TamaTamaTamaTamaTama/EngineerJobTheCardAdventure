@@ -1,7 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
-
 namespace backend.Models
 {
     public class Card
@@ -20,7 +19,7 @@ namespace backend.Models
 
         [Required]
         [MaxLength(600)]
-        public string FlavorText { get; set; } = string.Empty;        
+        public string FlavorText { get; set; } = string.Empty;
 
         [Required]
         public int Attack { get; set; }
@@ -45,8 +44,6 @@ namespace backend.Models
         public virtual CardPack CardPack { get; set; } = null!;
 
        public string ImagePath { get; set; } = "placeholderCard.jpg";
-
-
     }
     
 }

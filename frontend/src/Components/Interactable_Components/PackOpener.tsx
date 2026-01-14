@@ -65,7 +65,7 @@ export default function PackOpener(props: PackOpenerProps) {
                         className="absolute -top-3 -right-3 z-50 bg-gray-800/80 text-white rounded-full w-10 h-10 flex items-center justify-center hover:bg-gray-700"
                         aria-label="Close"
                     >
-                        ✕
+                        X
                     </button>
 
                     <div className="mx-auto w-full bg-gray-900/70 backdrop-blur-sm rounded-xl shadow-lg overflow-hidden">
@@ -76,7 +76,7 @@ export default function PackOpener(props: PackOpenerProps) {
 
                         <div className="max-h-[70vh] overflow-auto p-6">
                             {loading ? (
-                                <div className="text-white text-center py-12">Loading…</div>
+                                <div className="text-white text-center py-12">Loading...</div>
                             ) : (
                                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
                                     {cards.map((card, idx) => (

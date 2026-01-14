@@ -25,7 +25,7 @@ export function AdminNavDropdown({ navigate, disabled }: { navigate: (path: stri
     return (
         <div className="relative" ref={ref}>
             <button className={`px-3 py-1 rounded bg-secondary ${disabled ? 'opacity-50 pointer-events-none' : 'hover:bg-secondary/80'}`} onClick={() => { if (disabled) return; setOpen((v) => !v) }}>
-                Admin only Navigation ▾
+                Admin only Navigation {'\u25be'}
             </button>
             {open && (
                 <div className="absolute right-0 mt-2 w-56 bg-card border rounded shadow-lg z-50">
@@ -76,7 +76,7 @@ export function ExpansionDropdown({ navigate, disabled }: { navigate: (path: str
     return (
         <div className="relative" ref={ref}>
             <button className={`px-3 py-1 rounded bg-secondary ${disabled ? 'opacity-50 pointer-events-none' : 'hover:bg-secondary/80'}`} onClick={() => { if (disabled) return; setOpen((v) => !v) }}>
-                Expansions ▾
+                Expansions {'\u25be'}
             </button>
             {open && (
                 <div className="absolute right-0 mt-2 w-56 bg-card border rounded shadow-lg z-50">
@@ -120,7 +120,7 @@ export function UserNavDropdown({ navigate, disabled, isAdmin }: { navigate: (pa
     return (
         <div className="relative" ref={ref}>
             <button className={`px-3 py-1 rounded bg-secondary ${disabled ? 'opacity-50 pointer-events-none' : 'hover:bg-secondary/80'}`} onClick={() => { if (disabled) return; setOpen((v) => !v) }}>
-                User Navigation ▾
+                User Navigation {'\u25be'}
             </button>
             {open && (
                 <div className="absolute right-0 mt-2 w-56 bg-card border rounded shadow-lg z-50">

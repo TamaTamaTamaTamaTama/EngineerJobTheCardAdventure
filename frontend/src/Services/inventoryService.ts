@@ -5,7 +5,7 @@ import {IInventoryService} from "../Interfaces/IInventoryService";
 
 
 export class InventoryService implements IInventoryService {
-    private baseUrl = '/api/inventory';
+    private baseUrl = '/api/inventory'; 
 
     async fetchInventory(): Promise<InventoryResponse[]> {
         const url = `${this.baseUrl}/me`;

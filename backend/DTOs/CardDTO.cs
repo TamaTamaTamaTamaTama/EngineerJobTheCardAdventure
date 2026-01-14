@@ -9,8 +9,8 @@ namespace backend.DTOs
 
     public class OwnedCardDTO
     {
-    public Card Card { get; set; }
-    public int Quantity { get; set; }
+        public Card Card { get; set; }
+        public int Quantity { get; set; }
     }
 
     public class RaritiesDTO
@@ -24,10 +24,7 @@ namespace backend.DTOs
         public bool Success { get; set; }
         public string Message { get; set; } = string.Empty;
         public long NewBalance { get; set; }
-
         public int CardId { get; set; }
-
         public int QuantityChange { get; set; }
     }
-
 }
