@@ -11,12 +11,10 @@ namespace backend.Controllers
     [Route("api/[controller]")]
     public class StatsController : ControllerBase
     {
-        private readonly ILogger<StatsController> _logger;
         private readonly IStatService _statService;
 
-        public StatsController(ILogger<StatsController> logger, IStatService statService)
+        public StatsController(IStatService statService)
         {
-            _logger = logger;
             _statService = statService;
         }
 
@@ -29,7 +27,6 @@ namespace backend.Controllers
             var totals = await _statService.GetStatTotalsAsync(userId);
             if (totals == null)
             {
-                _logger.LogWarning("GetStats: No user totals for {UserId}", userId);
                 return NotFound(new { error = "User not found" });
             }
 
@@ -43,14 +40,12 @@ namespace backend.Controllers
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             if (string.IsNullOrEmpty(userId))
             {
-                _logger.LogWarning("CommitOverlay: UserId claim missing");
                 return Unauthorized(new { error = "User not found" });
             }
 
             var result = await _statService.CommitOverlayAsync(userId, dto);
             if (result == null)
             {
-                _logger.LogError("CommitOverlay: service failed for user {UserId}", userId);
                 return StatusCode(500, new { error = "Commit failed" });
             }
 
@@ -72,7 +67,6 @@ namespace backend.Controllers
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             if (string.IsNullOrEmpty(userId))
             {
-                _logger.LogWarning("GrantAdminSelf: UserId claim missing");
                 return Unauthorized(new { error = "User not found" });
             }
 
@@ -82,7 +76,6 @@ namespace backend.Controllers
             var totals = await _statService.GrantAdminCurrencyAsync(userId, goldAmount, premiumAmount);
             if (totals == null)
             {
-                _logger.LogError("GrantAdminSelf: grant failed for user {UserId}", userId);
                 return StatusCode(500, new { error = "Grant failed" });
             }
 

@@ -10,7 +10,6 @@ export default function AdminPacks() {
     const [packs, setPacks] = useState<CardPack[]>([]);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
-
     const [editing, setEditing] = useState<CardPack | null>(null);
     const [pool, setPool] = useState<Card[]>([]);
     const [allCards, setAllCards] = useState<Card[]>([]);

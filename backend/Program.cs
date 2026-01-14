@@ -33,7 +33,7 @@ var secretKey = jwtSettings["SecretKey"];
 
 if (string.IsNullOrWhiteSpace(secretKey))
 {
-    throw new InvalidOperationException("JwtSettings:SecretKey is not configured. Please set it in configuration.");
+    throw new InvalidOperationException("JwtSettings:SecretKey is not configured.");
 }
 
 builder.Services.AddAuthentication(options =>
@@ -185,25 +185,6 @@ using (var scope = app.Services.CreateScope())
         {
             userManager.AddToRoleAsync(newAdmin, adminRoleName).GetAwaiter().GetResult();
         }
-    }
-
-    try
-    {
-        var missingCount = dbContext.Users
-            .Where(u => !dbContext.Set<IdentityUserRole<string>>()
-                .Any(ur => ur.UserId == u.Id && ur.RoleId == dbContext.Roles.First(r => r.Name == userRoleName).Id))
-            .Count();
-
-        if (missingCount > 0)
-        {
-            var logger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
-            logger.LogWarning("{Count} users are missing the 'User' role. Run the one-time SQL script to add them.", missingCount);
-        }
-    }
-    catch (Exception ex)
-    {
-        var logger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
-        logger.LogWarning(ex, "Could not verify missing user roles at startup.");
     }
 }
 

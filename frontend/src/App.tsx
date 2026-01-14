@@ -50,8 +50,6 @@ export default function App() {
   };
   useFlushOnNavigate();
 
-
-
   function UserBasicButtons() {
     return (
       <div className="flex items-center gap-4">
@@ -62,8 +60,6 @@ export default function App() {
 
     )
   }
-
-
 
   return (
     <div className="min-h-screen bg-background text-foreground">

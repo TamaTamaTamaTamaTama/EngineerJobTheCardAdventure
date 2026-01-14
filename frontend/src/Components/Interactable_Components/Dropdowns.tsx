@@ -96,7 +96,6 @@ export function ExpansionDropdown({ navigate, disabled }: { navigate: (path: str
 
 export function UserNavDropdown({ navigate, disabled, isAdmin }: { navigate: (path: string) => void, disabled?: boolean, isAdmin?: boolean }) {
     const [open, setOpen] = useState(false);
-    const [isGranting, setIsGranting] = useState(false);
     const ref = useRef<HTMLDivElement | null>(null);
     const { reload } = useStats();
 

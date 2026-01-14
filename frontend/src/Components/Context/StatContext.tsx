@@ -1,35 +1,9 @@
 import React, { createContext, useContext, useEffect, useState, useRef, useCallback } from 'react';
 import { StatState } from '../Types/stat.types';
+import { OverlayState, StatContextValue } from '../Types/statContext.types';
 import { statServiceInstance } from '../../Services/statService';
 import { CardPack } from '../Types/cardpack.types';
 import AwardModal from '../Interactable_Components/AwardModal';
-
-type OverlayState = {
-    pendingCoins: number;
-    pendingProgress: number;
-    pendingPremium: number;
-    updatedAt?: number;
-};
-
-type StatContextValue = {
-    statState: StatState;
-    statDisplay: StatState;
-    overlay: OverlayState;
-    secondsLeft: number;
-    isLoading: boolean;
-    reload: () => Promise<void>;
-    incrementCoins: (amount?: number) => void;
-    incrementProgress: (amount?: number) => void;
-    resetLocalOverlay: () => void;
-    discardPendingCoins: () => void;
-    resetProgressToZero: () => void;
-    isLockoutActive: boolean;
-    lockoutSeconds: number;
-    startLockout: (seconds: number) => void;
-    flushLocalOverlay: (force?: boolean) => Promise<void>;
-    isProgressLocked: boolean;
-    resetToDefaults: () => void;
-};
 
 const STORAGE_KEY = 'statOverlay_v1';
 

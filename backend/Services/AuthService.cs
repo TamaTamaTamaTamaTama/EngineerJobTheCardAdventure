@@ -35,20 +35,17 @@ namespace backend.Services
                 var user = await _userManager.FindByEmailAsync(loginDto.Email);
                 if (user == null)
                 {
-                    _logger.LogWarning("Login failed: User with email {Email} not found", loginDto.Email);
                     return ServiceResult<LoginResultDto>.Failure("Invalid email or password");
                 }
 
                 var result = await _signInManager.CheckPasswordSignInAsync(user, loginDto.Password, false);
                 if (!result.Succeeded)
                 {
-                    _logger.LogWarning("Login failed: Invalid password for user {Email}", loginDto.Email);
                     return ServiceResult<LoginResultDto>.Failure("Invalid email or password");
                 }
 
                 var roles = await _userManager.GetRolesAsync(user);
                 var token = GenerateJwtToken(user, roles);
-                _logger.LogInformation("User {Email} logged in successfully", loginDto.Email);
 
                 var expiration = DateTime.UtcNow.AddMinutes(int.Parse(_configuration["JwtSettings:ExpiryInMinutes"]!));
 
@@ -65,8 +62,7 @@ namespace backend.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error during login for email {Email}", loginDto.Email);
-                return ServiceResult<LoginResultDto>.Failure("An error occurred during login");
+                return ServiceResult<LoginResultDto>.Failure("An error occurred during login" + ex);
             }
         }
 
@@ -87,11 +83,9 @@ namespace backend.Services
                 if (!result.Succeeded)
                 {
                     var errors = result.Errors.Select(e => e.Description).ToArray();
-                    _logger.LogWarning("Registration failed for {Email}: {Errors}", registerDto.Email, string.Join(", ", errors));
                     return ServiceResult.Failure(errors);
                 }
 
-                _logger.LogInformation("User {Email} registered successfully", registerDto.Email);
                 try
                 {
                     await _userManager.AddToRoleAsync(user, "User");
@@ -105,7 +99,6 @@ namespace backend.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error during registration for email {Email}", registerDto.Email);
                 return ServiceResult.Failure("An error occurred during registration");
             }
         }
@@ -117,7 +110,6 @@ namespace backend.Services
                 var user = await _userManager.FindByIdAsync(userId);
                 if (user == null)
                 {
-                    _logger.LogWarning("Token validation failed: User {UserId} not found", userId);
                     return ServiceResult<UserDto>.Failure("User not found");
                 }
 
@@ -136,8 +128,7 @@ namespace backend.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error validating token for user {UserId}", userId);
-                return ServiceResult<UserDto>.Failure("Error validating token");
+                return ServiceResult<UserDto>.Failure("Error validating token" + ex);
             }
         }
 
@@ -145,13 +136,11 @@ namespace backend.Services
         {
             try
             {
-                _logger.LogInformation("User {UserId} logged out", userId);
                 return ServiceResult.Success();
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error during logout for user {UserId}", userId);
-                return ServiceResult.Failure("Error during logout");
+                return ServiceResult.Failure("Error during logout" + ex);
             }
         }
 

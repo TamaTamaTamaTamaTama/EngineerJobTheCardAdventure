@@ -23,7 +23,6 @@ export default function CardCollection() {
     const dust = statDisplay.premiumCurrency ?? 0;
     const [page, setPage] = useState<number>(1);
     const [totalPages, setTotalPages] = useState<number>(1);
-    const [totalCount, setTotalCount] = useState<number>(0);
     const PAGE_SIZE = 9;
     const [searchName, setSearchName] = useState<string>('');
     const [minAttack, setMinAttack] = useState<string>('');
@@ -64,7 +63,6 @@ export default function CardCollection() {
                         const start = 0;
                         const items = fetched.slice(start, start + PAGE_SIZE).map(oc => oc.card);
                         setCards(items);
-                        setTotalCount(total);
                         setTotalPages(pages);
                         setPage(current);
                     }
@@ -122,7 +120,6 @@ export default function CardCollection() {
             });
             setCards(res.items);
             setTotalPages(res.totalPages);
-            setTotalCount(res.totalCount);
             setPage(res.page);
         } catch (err) {
             console.error('Error fetching paged cards:', err);
@@ -147,7 +144,6 @@ export default function CardCollection() {
         const start = (current - 1) * PAGE_SIZE;
         const items = ownedFiltered.slice(start, start + PAGE_SIZE).map(oc => oc.card);
         setCards(items);
-        setTotalCount(total);
         setTotalPages(pages);
         setPage(current);
     }

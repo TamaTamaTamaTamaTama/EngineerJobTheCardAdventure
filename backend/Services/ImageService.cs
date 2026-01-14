@@ -35,7 +35,6 @@ namespace backend.Services
 
                 if (File.Exists(filePath))
                 {
-                    _logger?.LogWarning("Upload rejected: file already exists for card {CardId} -> {File}", cardId, filePath);
                     return new ImageProcessResult { Success = false, Message = "Image file already exists and will not be overwritten" };
                 }
 
@@ -65,7 +64,6 @@ namespace backend.Services
             }
             catch (Exception ex)
             {
-                _logger?.LogError(ex, "Failed to process and save image for card {CardId}", cardId);
                 return new ImageProcessResult { Success = false, Message = "Failed to save file: " + ex.Message };
             }
         }
@@ -126,7 +124,6 @@ namespace backend.Services
             }
             catch (Exception ex)
             {
-                _logger?.LogError(ex, "Failed to process and save image for pack {PackId}", packId);
                 return new ImageProcessResult { Success = false, Message = "Failed to save file: " + ex.Message };
             }
         }

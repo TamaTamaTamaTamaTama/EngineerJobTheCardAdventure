@@ -5,7 +5,6 @@ import App from './App';
 import reportWebVitals from './reportWebVitals';
 import { createBrowserRouter, RouterProvider } from 'react-router-dom';
 import ErrorPage from './Components/Pages/ErrorPage';
-
 import { StatProvider } from './Components/Context/StatContext';
 import AuthPage from './Components/Pages/Auth';
 import LoginPage from './Components/Pages/Login';

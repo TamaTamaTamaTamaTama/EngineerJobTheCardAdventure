@@ -9,7 +9,6 @@ namespace backend.Services
     {
         private readonly AppDbContext _context;
         private readonly IInventoryService _inventoryService;
-        private readonly Random _random = new();
 
         public StatService(AppDbContext context, IInventoryService inventoryService)
         {

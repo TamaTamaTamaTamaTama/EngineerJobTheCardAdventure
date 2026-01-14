@@ -23,7 +23,6 @@ namespace backend.Controllers
             var keywords = await _keywordService.GetAllKeywordsAsync();
             if(keywords == null)
             {
-                _logger.LogWarning("No keywords found");
                 return NotFound(new {error="Keywords not found"});
             }
         return Ok(keywords);
