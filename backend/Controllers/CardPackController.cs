@@ -203,8 +203,10 @@ namespace backend.Controllers
                 var pack = await _cardPackService.GetCardPackByIdAsync(id);
                 if (pack == null) return NotFound();
 
-                var storedKey = Path.GetFileName(pack.ImagePath ?? string.Empty);
-                if (string.IsNullOrWhiteSpace(storedKey)) storedKey = $"pack-{id}";
+                var normalizedName = pack.NormalizedName ?? string.Empty;
+                var safeName = Path.GetFileNameWithoutExtension(normalizedName).Trim();
+                if (string.IsNullOrWhiteSpace(safeName)) safeName = $"pack-{id}";
+                var storedKey = safeName;
 
                 int? sx = null, sy = null, sw = null, sh = null;
                 if (Request.Form.ContainsKey("sx") && int.TryParse(Request.Form["sx"].ToString(), out var tsx)) sx = tsx;
