@@ -148,8 +148,6 @@ const router = createBrowserRouter([
     ]
 
   }
-
-
 ]);
 
 const root = ReactDOM.createRoot(
