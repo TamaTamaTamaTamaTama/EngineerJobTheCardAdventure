@@ -41,7 +41,7 @@ namespace Backend.Tests.Unit
         [Fact]
         public async Task ProcessAndSaveCardImageAsync_ReturnsError_WhenImageTooSmall()
         {
-            var svc = new ImageService(Microsoft.Extensions.Logging.Abstractions.NullLogger<ImageService>.Instance);
+            var svc = new ImageService();
             var file = CreateJpegFormFile(500, 400);
 
             var res = await svc.ProcessAndSaveCardImageAsync(1, file, _tempRoot, "small-test");
@@ -54,7 +54,7 @@ namespace Backend.Tests.Unit
         [Fact]
         public async Task ProcessAndSaveCardImageAsync_CropsAndSaves_WhenImageLargeEnough()
         {
-            var svc = new ImageService(Microsoft.Extensions.Logging.Abstractions.NullLogger<ImageService>.Instance);
+            var svc = new ImageService();
             var file = CreateJpegFormFile(2048, 800); 
             var key = "card-42";
 
@@ -69,7 +69,7 @@ namespace Backend.Tests.Unit
         [Fact]
         public async Task ProcessAndSaveCardImageAsync_ReturnsConflict_WhenFileAlreadyExists()
         {
-            var svc = new ImageService(Microsoft.Extensions.Logging.Abstractions.NullLogger<ImageService>.Instance);
+            var svc = new ImageService();
             var file = CreateJpegFormFile(1200, 800);
             var key = "dup-card";
 

@@ -3,21 +3,15 @@ using backend.DTOs;
 using backend.Models;
 using backend.Interfaces;
 using Microsoft.EntityFrameworkCore;
+using backend.Helpers;
 
 namespace backend.Services
 {
-    public class InventoryService : IInventoryService
+    public class InventoryService(AppDbContext context) : IInventoryService
     {
-        private readonly AppDbContext _context;
-
-        public InventoryService(AppDbContext context)
-        {
-            _context = context;
-        }
-
         public async Task<List<UserInventoryDTO>> GetUserInventoryAsync(string userId)
         {
-            return await _context.UserInventories
+            var inventory = await context.UserInventories
                 .Include(ui => ui.CardPack)
                 .Where(ui => ui.UserId == userId && ui.Quantity > 0)
                 .Select(ui => new UserInventoryDTO
@@ -29,17 +23,19 @@ namespace backend.Services
                     CardPack = ui.CardPack
                 })
                 .ToListAsync();
+
+            return inventory;
         }
 
         public async Task<UserInventory?> AddCardPackToUserAsync(string userId, int cardPackId, int quantity = 1)
         {
-            var user = await _context.Users.FindAsync(userId);
-            var cardPack = await _context.CardPacks.FindAsync(cardPackId);
+            var user = await context.Users.FindAsync(userId);
+            var cardPack = await context.CardPacks.FindAsync(cardPackId);
 
             if (user == null || cardPack == null)
                 return null;
 
-            var existingItem = await _context.UserInventories
+            var existingItem = await context.UserInventories
                 .FirstOrDefaultAsync(ui => ui.UserId == userId && ui.CardPackId == cardPackId);
 
             if (existingItem != null)
@@ -54,18 +50,18 @@ namespace backend.Services
                     CardPackId = cardPackId,
                     Quantity = quantity
                 };
-                _context.UserInventories.Add(existingItem);
+                context.UserInventories.Add(existingItem);
             }
 
-            await _context.SaveChangesAsync();
-            return await _context.UserInventories
+            await context.SaveChangesAsync();
+            return await context.UserInventories
                 .Include(ui => ui.CardPack)
                 .FirstOrDefaultAsync(ui => ui.Id == existingItem.Id);
         }
 
         public async Task<bool> RemoveCardPackFromUserAsync(string userId, int cardPackId, int quantity = 1)
         {
-            var inventoryItem = await _context.UserInventories
+            var inventoryItem = await context.UserInventories
                 .FirstOrDefaultAsync(ui => ui.UserId == userId && ui.CardPackId == cardPackId);
 
             if (inventoryItem == null || inventoryItem.Quantity < quantity)
@@ -74,9 +70,9 @@ namespace backend.Services
             inventoryItem.Quantity -= quantity;
 
             if (inventoryItem.Quantity <= 0)
-                _context.UserInventories.Remove(inventoryItem);
+                context.UserInventories.Remove(inventoryItem);
 
-            await _context.SaveChangesAsync();
+            await context.SaveChangesAsync();
             return true;
         }
 
@@ -86,8 +82,8 @@ namespace backend.Services
             {
                 return null;
             }            
-            var user = await _context.Users.FindAsync(userId);
-            var cardPack = await _context.CardPacks.FindAsync(cardPackId);
+            var user = await context.Users.FindAsync(userId);
+            var cardPack = await context.CardPacks.FindAsync(cardPackId);
 
             if (user == null || cardPack == null || !cardPack.IsAvailable)
                 return null;
@@ -99,18 +95,18 @@ namespace backend.Services
             if (user.TotalCoins < totalCost)
                 return null;
 
-            await using var tx = await _context.Database.BeginTransactionAsync();
+            await using var tx = await context.Database.BeginTransactionAsync();
             try
             {
                 user.TotalCoins -= totalCost;
 
-                var existingItem = await _context.UserInventories
+                var existingItem = await context.UserInventories
                     .FirstOrDefaultAsync(ui => ui.UserId == userId && ui.CardPackId == cardPackId);
 
                 if (existingItem != null)
                 {
                     existingItem.Quantity += quantity;
-                    _context.UserInventories.Update(existingItem);
+                    context.UserInventories.Update(existingItem);
                 }
                 else
                 {
@@ -120,13 +116,13 @@ namespace backend.Services
                         CardPackId = cardPackId,
                         Quantity = quantity
                     };
-                    await _context.UserInventories.AddAsync(existingItem);
+                    await context.UserInventories.AddAsync(existingItem);
                 }
 
-                await _context.SaveChangesAsync();
+                await context.SaveChangesAsync();
                 await tx.CommitAsync();
 
-                var inventory = await _context.UserInventories
+                var inventory = await context.UserInventories
                     .Include(ui => ui.CardPack)
                     .FirstOrDefaultAsync(ui => ui.Id == existingItem.Id);
 
@@ -146,7 +142,7 @@ namespace backend.Services
 
         public async Task<int> GetCardPackQuantityAsync(string userId, int cardPackId)
         {
-            var inventoryItem = await _context.UserInventories
+            var inventoryItem = await context.UserInventories
                 .FirstOrDefaultAsync(ui => ui.UserId == userId && ui.CardPackId == cardPackId);
 
             return inventoryItem?.Quantity ?? 0;
@@ -155,7 +151,7 @@ namespace backend.Services
         public async Task<AddRandomPackResponseDTO> AddRandomCardPackAsync(string userId)
         {
   
-            var pack = await _context.CardPacks
+            var pack = await context.CardPacks
                 .Where(cp => cp.IsAvailable)
                 .OrderBy(cp => EF.Functions.Random())
                 .FirstOrDefaultAsync();
@@ -166,7 +162,7 @@ namespace backend.Services
             }
 
  
-            var existing = await _context.UserInventories
+            var existing = await context.UserInventories
                 .FirstOrDefaultAsync(ui => ui.UserId == userId && ui.CardPackId == pack.Id);
 
             if (existing != null)
@@ -181,10 +177,10 @@ namespace backend.Services
                     CardPackId = pack.Id,
                     Quantity = 1
                 };
-                _context.UserInventories.Add(existing);
+                context.UserInventories.Add(existing);
             }
 
-            await _context.SaveChangesAsync();
+            await context.SaveChangesAsync();
 
 
             return new AddRandomPackResponseDTO

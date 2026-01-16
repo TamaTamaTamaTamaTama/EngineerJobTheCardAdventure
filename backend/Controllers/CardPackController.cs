@@ -14,10 +14,10 @@ namespace backend.Controllers
         public async Task<ActionResult<List<CardPack>>> GetAllCardPacks()
         {
             var cardPacks = await cardPackService.GetAllCardPacksAsync();
-
-            foreach (var cp in cardPacks)
+            
+            if(cardPacks == null)
             {
-                cp.ImagePath = ImagePathHelper.Normalize(cp.ImagePath, "CardPackCovers", "/Images/CardPackCovers/placeholder.jpg");
+                return NotFound();
             }
             return Ok(cardPacks);
         }
@@ -45,9 +45,9 @@ namespace backend.Controllers
         public async Task<ActionResult<List<CardPack>>> GetAvailableCardPacks()
         {
             var cardPacks = await cardPackService.GetAvailableCardPacks();
-            foreach (var cp in cardPacks)
+            if(cardPacks == null)
             {
-                cp.ImagePath = ImagePathHelper.Normalize(cp.ImagePath, "CardPackCovers", "/Images/CardPackCovers/placeholder.jpg");
+                return NotFound();
             }
             return Ok(cardPacks);
         }
@@ -60,7 +60,6 @@ namespace backend.Controllers
             {
                 return NotFound();
             }
-            cardPack.ImagePath = ImagePathHelper.Normalize(cardPack.ImagePath, "CardPackCovers", "/Images/CardPackCovers/placeholder.jpg");
             return Ok(cardPack);
         }
 
@@ -73,10 +72,7 @@ namespace backend.Controllers
 
             var cardPacks = await cardPackService.GetAllCardPacksAsync();
             var cardPack = cardPacks.FirstOrDefault(cp => string.Equals(cp.NormalizedName, name, StringComparison.OrdinalIgnoreCase));
-
             if (cardPack == null) return NotFound();
-
-            cardPack.ImagePath = ImagePathHelper.Normalize(cardPack.ImagePath, "CardPackCovers", "/Images/CardPackCovers/placeholder.jpg");
             return Ok(cardPack);
         }
 
@@ -91,11 +87,6 @@ namespace backend.Controllers
            
             if (details == null) return NotFound();
 
-            if (details.Pack != null)
-            {
-                details.Pack.ImagePath = ImagePathHelper.Normalize(details.Pack.ImagePath, "CardPackCovers", "/Images/CardPackCovers/placeholder.jpg");
-            }
-
             return Ok(details);
         }
 
@@ -104,8 +95,6 @@ namespace backend.Controllers
         public async Task<ActionResult<CardPack>> CreateCardPack(CardPack cardPack)
         {
             var created = await cardPackService.CreateCardPackAsync(cardPack);
-
-            created.ImagePath = ImagePathHelper.Normalize(created.ImagePath, "CardPackCovers", "/Images/CardPackCovers/placeholder.jpg");
             return CreatedAtAction(nameof(GetCardPack), new { id = created.Id }, created);
         }
 
@@ -128,7 +117,6 @@ namespace backend.Controllers
             {
                 return NotFound();
             }
-            updated.ImagePath = ImagePathHelper.Normalize(updated.ImagePath, "CardPackCovers", "/Images/CardPackCovers/placeholder.jpg");
             return Ok(updated);
         }
 
@@ -211,11 +199,16 @@ namespace backend.Controllers
                     return BadRequest(new { message = result.Message });
                 }
 
-                pack.ImagePath = result.StoredKey;
-                var updated = await cardPackService.UpdateCardPackAsync(id, pack);
-                if (updated == null) return NotFound();
+                var filename = result.StoredKey;
+                pack.ImagePath = $"/Images/CardPackCovers/{filename}.jpg";
 
-                return Ok(new { imagePath = result.NormalizedPath });
+                var updated = await cardPackService.UpdateCardPackAsync(id, pack);
+                if (updated == null)
+                {
+                    return StatusCode(500, new { message = "Failed to update pack image path in DB" });
+                }
+
+                return Ok(new { imagePath = updated.ImagePath });
             }
             catch (Exception ex)
             {

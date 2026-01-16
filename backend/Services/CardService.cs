@@ -3,22 +3,15 @@ using backend.DTOs;
 using backend.Models;
 using backend.Interfaces;
 using Microsoft.EntityFrameworkCore;
+using backend.Helpers;
 
 namespace backend.Services
 {
-    public class CardService : ICardService
-    {   
-        private readonly AppDbContext _context;
-
-
-        public CardService(AppDbContext context)
-        {
-            _context = context;
-        } 
-
+    public class CardService(AppDbContext context) : ICardService
+    {
         public async Task<List<Card>> GetAllCardsAsync()
         {
-            return await _context.Cards
+            return await context.Cards
                 .Include(c => c.Rarity)
                 .Include(c => c.Tribe)
                 .OrderByDescending(c => c.RarityId)
@@ -29,7 +22,7 @@ namespace backend.Services
 
         public async Task<List<OwnedCardDTO>> GetAllCardsOwned(string userId)
         {
-            return await _context.UserCollections
+            return await context.UserCollections
                 .Where(uc => uc.UserId == userId)
                 .Include(uc => uc.Card)
                     .ThenInclude(c => c.Rarity)
@@ -46,7 +39,7 @@ namespace backend.Services
 
         public async Task<List<Card>> GetCardsByCardPackAsync(int cardPackId)
         {
-            return await _context.Cards
+            return await context.Cards
                 .Where(c => c.CardPackId == cardPackId)
                 .Include(c => c.Rarity)
                 .Include(c => c.Tribe)
@@ -55,7 +48,7 @@ namespace backend.Services
 
         public async Task<List<Card>> GetCardsByRarityAsync(int rarityId)
         {
-            return await _context.Cards
+            return await context.Cards
                 .Where(c => c.RarityId == rarityId)
                 .Include(c => c.Rarity)
                 .Include(c => c.Tribe)
@@ -64,7 +57,7 @@ namespace backend.Services
 
         public async Task<List<Card>> GetCardsByTribeAsync(int tribeId)
         {
-            return await _context.Cards
+            return await context.Cards
                 .Where(c => c.TribeId == tribeId)
                 .Include(c => c.Rarity)
                 .Include(c => c.Tribe)
@@ -73,7 +66,7 @@ namespace backend.Services
 
         public async Task<PagedResult<Card>> GetCardsAsync(CardQueryParameters queryParameters)
         {
-            var query = _context.Cards
+            var query = context.Cards
                 .Include(c => c.Rarity)
                 .Include(c => c.Tribe)
                 .AsQueryable();
@@ -130,7 +123,7 @@ namespace backend.Services
 
             if (queryParameters.KeywordId.HasValue)
             {
-                var kw = await _context.Keywords.AsNoTracking().FirstOrDefaultAsync(k => k.Id == queryParameters.KeywordId.Value);
+                var kw = await context.Keywords.AsNoTracking().FirstOrDefaultAsync(k => k.Id == queryParameters.KeywordId.Value);
                 if (kw != null && !string.IsNullOrWhiteSpace(kw.Name))
                 {
                     var key = kw.Name.Trim().ToLower();
@@ -188,17 +181,19 @@ namespace backend.Services
 
         public async Task<List<Rarity>> GetAllRaritiesAsync()
         {
-            return await _context.Rarities
+            return await context.Rarities
                 .OrderBy(r => r.Id)
                 .ToListAsync();
         }
 
         public async Task<Card?> GetCardByIdAsync(int id)
         {
-            return await _context.Cards
+            var card = await context.Cards
                 .Include(c => c.Rarity)
                 .Include(c => c.Tribe)
                 .FirstOrDefaultAsync(c => c.Id == id);
+           
+            return card;
         }
 
         public async Task<Card> CreateCardAsync(CardCreateDto dto)
@@ -213,24 +208,24 @@ namespace backend.Services
                 Attack = dto.Attack ?? 0,
                 Health = dto.Health ?? 0,
                 ManaCost = dto.ManaCost ?? 0,
-                CardPackId = dto.CardPackId ?? 0
+                CardPackId = dto.CardPackId ?? 0,
+                ImagePath = dto.ImagePath ?? "Placeholder"
             };
 
-            _context.Cards.Add(card);
-            await _context.SaveChangesAsync();
+            context.Cards.Add(card);
+            await context.SaveChangesAsync();
 
             if (dto.CardPackId.HasValue)
             {
-                var pack = await _context.CardPacks.AsNoTracking().FirstOrDefaultAsync(p => p.Id == dto.CardPackId.Value);
+                var pack = await context.CardPacks.AsNoTracking().FirstOrDefaultAsync(p => p.Id == dto.CardPackId.Value);
                 if (pack != null)
                 {
                     var baseName = (pack.NormalizedName ?? "card").Trim();
 
-                 
-                    var imageFileName = $"{baseName}-{card.Id}";
+                    var imageFileName = $"/Images/CardsSplashArt/{baseName}-{card.Id}.jpg";
                     card.ImagePath = imageFileName;
-                    _context.Cards.Update(card);
-                    await _context.SaveChangesAsync();
+                    context.Cards.Update(card);
+                    await context.SaveChangesAsync();
                 }
             }
 
@@ -239,7 +234,7 @@ namespace backend.Services
 
         public async Task<Card?> UpdateCardAsync(int id, CardUpdateDto dto)
         {
-            var card = await _context.Cards.FirstOrDefaultAsync(c => c.Id == id);
+            var card = await context.Cards.FirstOrDefaultAsync(c => c.Id == id);
             if (card == null) return null;
 
             if (dto.Name != null) card.Name = dto.Name.Trim();
@@ -252,26 +247,25 @@ namespace backend.Services
             if (dto.ManaCost.HasValue) card.ManaCost = dto.ManaCost.Value;
             if (dto.ImagePath != null) card.ImagePath = dto.ImagePath;
             if (dto.CardPackId.HasValue) card.CardPackId = dto.CardPackId.Value;
-
-            _context.Cards.Update(card);
-            await _context.SaveChangesAsync();
+            context.Cards.Update(card);
+            await context.SaveChangesAsync();
 
             return card;
         }
 
         public async Task<bool> DeleteCardAsync(int id)
         {
-            var card = await _context.Cards.FirstOrDefaultAsync(c => c.Id == id);
+            var card = await context.Cards.FirstOrDefaultAsync(c => c.Id == id);
             if (card == null) return false;
 
-            _context.Cards.Remove(card);
-            await _context.SaveChangesAsync();
+            context.Cards.Remove(card);
+            await context.SaveChangesAsync();
             return true;
         }
 
         public async Task<List<Tribe>> GetAllTribesAsync()
         {
-            return await _context.Tribes
+            return await context.Tribes
                 .OrderBy(t => t.Id)
                 .ToListAsync();
         }
@@ -280,7 +274,7 @@ namespace backend.Services
         {
             if (quantity <= 0) quantity = 1;
 
-            var card = await _context.Cards
+            var card = await context.Cards
                 .Include(c => c.Rarity)
                 .FirstOrDefaultAsync(c => c.Id == cardId);
 
@@ -292,10 +286,10 @@ namespace backend.Services
             long costPerUnit = card.Rarity.CraftingCost;
             long totalCost = costPerUnit * quantity;
 
-            await using var tx = await _context.Database.BeginTransactionAsync();
+            await using var tx = await context.Database.BeginTransactionAsync();
             try
             {
-                var rows = await _context.Users
+                var rows = await context.Users
                     .Where(u => u.Id == userId && u.PremiumCurrency >= totalCost)
                     .ExecuteUpdateAsync(u => u.SetProperty(x => x.PremiumCurrency, x => x.PremiumCurrency - totalCost));
 
@@ -305,23 +299,23 @@ namespace backend.Services
                     return new CardOperationResultDTO { Success = false, Message = "Insufficient premium currency" };
                 }
 
-                var owned = await _context.UserCollections
+                var owned = await context.UserCollections
                     .FirstOrDefaultAsync(uc => uc.UserId == userId && uc.CardId == cardId);
 
                 if (owned != null)
                 {
                     owned.Quantity += quantity;
-                    _context.UserCollections.Update(owned);
+                    context.UserCollections.Update(owned);
                 }
                 else
                 {
                     owned = new UserCollections { UserId = userId, CardId = cardId, Quantity = quantity };
-                    await _context.UserCollections.AddAsync(owned);
+                    await context.UserCollections.AddAsync(owned);
                 }
 
-                await _context.SaveChangesAsync();
+                await context.SaveChangesAsync();
 
-                var updatedUser = await _context.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Id == userId);
+                var updatedUser = await context.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Id == userId);
 
                 await tx.CommitAsync();
 
@@ -344,7 +338,7 @@ namespace backend.Services
         public async Task<CardOperationResultDTO> DisenchantCardGoldAsync(string userId, int cardId, int quantity)
         {
             if (quantity <= 0) quantity = 1;
-            var card = await _context.Cards
+            var card = await context.Cards
                 .Include(c => c.Rarity)
                 .FirstOrDefaultAsync(c => c.Id == cardId);
 
@@ -352,11 +346,11 @@ namespace backend.Services
             {
                 return new CardOperationResultDTO { Success = false, Message = "Card not found" };
             }
-            await using var tx = await _context.Database.BeginTransactionAsync();
+            await using var tx = await context.Database.BeginTransactionAsync();
             try
             {
                
-                var rows = await _context.UserCollections
+                var rows = await context.UserCollections
                     .Where(uc => uc.UserId == userId && uc.CardId == cardId && uc.Quantity >= quantity)
                     .ExecuteUpdateAsync(uc => uc.SetProperty(x => x.Quantity, x => x.Quantity - quantity));
 
@@ -370,13 +364,13 @@ namespace backend.Services
                     };
                 }
 
-                await _context.UserCollections
+                await context.UserCollections
                     .Where(uc => uc.UserId == userId && uc.CardId == cardId && uc.Quantity <= 0)
                     .ExecuteDeleteAsync();
 
                 long goldPerUnit = card.Rarity.DisenchantGold;
                 long goldGain = goldPerUnit * quantity;
-                var updatedRows = await _context.Users
+                var updatedRows = await context.Users
                     .Where(u => u.Id == userId)
                     .ExecuteUpdateAsync(u => u.SetProperty(x => x.TotalCoins, x => x.TotalCoins + goldGain));
 
@@ -389,7 +383,7 @@ namespace backend.Services
                         Message = "User not found"
                     };
                 }
-                var updatedUser = await _context.Users
+                var updatedUser = await context.Users
                     .AsNoTracking()
                     .FirstOrDefaultAsync(u => u.Id == userId);
 
@@ -418,7 +412,7 @@ namespace backend.Services
         public async Task<CardOperationResultDTO> DisenchantCardDustAsync(string userId, int cardId, int quantity)
         {
             if (quantity <= 0) quantity = 1;
-            var card = await _context.Cards
+            var card = await context.Cards
                 .Include(c => c.Rarity)
                 .FirstOrDefaultAsync(c => c.Id == cardId);
 
@@ -426,11 +420,11 @@ namespace backend.Services
             {
                 return new CardOperationResultDTO { Success = false, Message = "Card not found" };
             }
-            await using var tx = await _context.Database.BeginTransactionAsync();
+            await using var tx = await context.Database.BeginTransactionAsync();
             try
             {
                
-                var rows = await _context.UserCollections
+                var rows = await context.UserCollections
                     .Where(uc => uc.UserId == userId && uc.CardId == cardId && uc.Quantity >= quantity)
                     .ExecuteUpdateAsync(uc => uc.SetProperty(x => x.Quantity, x => x.Quantity - quantity));
 
@@ -444,13 +438,13 @@ namespace backend.Services
                     };
                 }
 
-                await _context.UserCollections
+                await context.UserCollections
                     .Where(uc => uc.UserId == userId && uc.CardId == cardId && uc.Quantity <= 0)
                     .ExecuteDeleteAsync();
 
                 long dustPerUnit = card.Rarity.DisenchantDust;
                 long dustGain = dustPerUnit * quantity;
-                var updatedRows = await _context.Users
+                var updatedRows = await context.Users
                     .Where(u => u.Id == userId)
                     .ExecuteUpdateAsync(u => u.SetProperty(x => x.PremiumCurrency, x => x.PremiumCurrency + dustGain));
 
@@ -463,7 +457,7 @@ namespace backend.Services
                         Message = "User not found"
                     };
                 }
-                var updatedUser = await _context.Users
+                var updatedUser = await context.Users
                     .AsNoTracking()
                     .FirstOrDefaultAsync(u => u.Id == userId);
 

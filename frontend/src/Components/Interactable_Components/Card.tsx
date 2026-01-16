@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Card } from "../Types/card.types";
-import ImagePathBuilder from "./ImagePathBuilder";
 import { DescriptionParser } from "./DescriptionParser";
 import { Keyword } from "../Types/keyword.types";
 
@@ -42,7 +41,6 @@ export const CardVisual = (props: CardProps): React.ReactElement => {
     }, [props.isLarge]);
 
     const isOwned = (props.quantity ?? 1) > 0;
-    const backendBase = (process.env.REACT_APP_API_BASE || "http://localhost:5000").replace(/\/$/, "");
 
     const handleClick = (event: React.MouseEvent<HTMLDivElement>) => {
         if (props.handleClick) props.handleClick(event);
@@ -78,14 +76,13 @@ export const CardVisual = (props: CardProps): React.ReactElement => {
                     </div>
 
                     <div className={`w-full rounded-md overflow-hidden z-20 ${props.isLarge ? 'mt-20' : 'mt-14'} flex-none`} style={{ aspectRatio: '1024/572', position: 'relative', height: props.compact ? '45%' : undefined, maxHeight: props.compact ? '55%' : undefined }}>
-                        {props.customImage ? (
-                            props.customImage
-                        ) : (
-                            <ImagePathBuilder
-                                path={props.card.imagePath}
+                        {props.customImage ? props.customImage : (
+                            <img
+                                src={(props.card.imagePath || '/Images/CardsSplashArt/placeholder.jpg')}
                                 alt={props.card.name}
-                                fit={props.isLarge ? 'fill' : 'cover'}
-                                className={`w-full h-full object-center`}
+                                className={`w-full h-full object-center ${props.isLarge ? 'object-fill' : 'object-cover'}`}
+                                draggable={false}
+                                onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = '/Images/CardsSplashArt/placeholder.jpg'; }}
                             />
                         )}
                     </div>

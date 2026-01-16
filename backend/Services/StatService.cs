@@ -5,23 +5,13 @@ using Microsoft.EntityFrameworkCore;
 
 namespace backend.Services
 {
-    public class StatService : IStatService
+    public class StatService(AppDbContext context, IInventoryService inventoryService) : IStatService
     {
-        private readonly AppDbContext _context;
-        private readonly IInventoryService _inventoryService;
-
-        public StatService(AppDbContext context, IInventoryService inventoryService)
-        {
-            _context = context;
-            _inventoryService = inventoryService;
-        }
-
-    
         public async Task<StatSyncResponse> SetRandomProgressAsync(string userId, int newValue)
         {
             try
             {
-                await _context.Users
+                await context.Users
                     .Where(u => u.Id == userId)
                     .ExecuteUpdateAsync(u => u.SetProperty(
                         user => user.CurrentProgressOnRandomPack,
@@ -45,7 +35,7 @@ namespace backend.Services
 
         public async Task<StatProgressResponse> GetRandomProgressAsync(string userId)
         {
-            var progress = await _context.Users
+            var progress = await context.Users
                 .Where(u => u.Id == userId)
                 .Select(u => (int?)u.CurrentProgressOnRandomPack)
                 .FirstOrDefaultAsync();
@@ -68,7 +58,7 @@ namespace backend.Services
 
         public async Task<StatTotalsDto?> GetStatTotalsAsync(string userId)
         {
-            var user = await _context.Users.FirstOrDefaultAsync(u => u.Id == userId);
+            var user = await context.Users.FirstOrDefaultAsync(u => u.Id == userId);
             if (user == null)
                 return null;
 
@@ -87,7 +77,7 @@ namespace backend.Services
         {
             try
             {
-                await _context.Users
+                await context.Users
                     .Where(u => u.Id == userId)
                     .ExecuteUpdateAsync(u => u
                         .SetProperty(x => x.TotalCoins, x => x.TotalCoins + goldAmount)
@@ -109,11 +99,11 @@ namespace backend.Services
 
             AddRandomPackResponseDTO? awardedPack = null;
 
-            await using var transaction = await _context.Database.BeginTransactionAsync();
+            await using var transaction = await context.Database.BeginTransactionAsync();
 
             try
             {
-                var user = await _context.Users.FirstOrDefaultAsync(u => u.Id == userId);
+                var user = await context.Users.FirstOrDefaultAsync(u => u.Id == userId);
                 if (user == null)
                     return null;
 
@@ -142,11 +132,11 @@ namespace backend.Services
                     }
                 }
 
-                await _context.SaveChangesAsync();
+                await context.SaveChangesAsync();
 
                 if (shouldAwardPack)
                 {
-                    awardedPack = await _inventoryService.AddRandomCardPackAsync(userId);
+                    awardedPack = await inventoryService.AddRandomCardPackAsync(userId);
                     if (awardedPack == null || !awardedPack.isSuccess)
                     {
                         await transaction.RollbackAsync();

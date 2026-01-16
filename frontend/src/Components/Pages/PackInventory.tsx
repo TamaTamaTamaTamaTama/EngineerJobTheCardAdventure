@@ -1,7 +1,6 @@
 import { CardPack, CardPackDetails } from "../Types/cardpack.types";
 import { useEffect, useState } from "react";
 import { inventoryServiceInstance } from "../../Services/inventoryService";
-import PackImage from "../Interactable_Components/ImagePathBuilder";
 import { My_button } from "../Interactable_Components/Button";
 import { cardPackServiceInstance } from "../../Services/cardPackService";
 import PackOpener from "../Interactable_Components/PackOpener";
@@ -184,11 +183,11 @@ export function PackInventory() {
                             return (
                                 <div key={pack.id} className="pack-card border-2 border-border">
                                     <div className="mb-2 relative">
-                                        <PackImage
-                                            path={pack.imagePath ?? (pack as any).ImagePath ?? 'placeholder.jpg'}
+                                        <img
+                                            src={pack.imagePath ?? (pack as any).ImagePath ?? '/Images/CardPackCovers/Placeholder.jpg'}
                                             alt={pack.name}
-                                            fit="contain"
-                                            className="pack-img"
+                                            className="pack-img object-contain"
+                                            draggable={false}
                                         />
                                         <div className="absolute top-2 right-2">
                                             <span className="badge">{count}</span>

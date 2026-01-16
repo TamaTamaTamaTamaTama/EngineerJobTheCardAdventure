@@ -43,7 +43,7 @@ namespace backend.Models
         public int CardPackId { get; set; }
         public virtual CardPack CardPack { get; set; } = null!;
 
-       public string ImagePath { get; set; } = "placeholderCard.jpg";
+       public string ImagePath { get; set; } = "/Images/CardsSplashArt/placeholderCard.jpg";
     }
     
 }

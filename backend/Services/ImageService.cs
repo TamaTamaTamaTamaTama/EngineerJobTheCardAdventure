@@ -6,15 +6,8 @@ using SixLabors.ImageSharp.Processing;
 
 namespace backend.Services
 {
-    public class ImageService : IImageService
+    public class ImageService() : IImageService
     {
-        private readonly ILogger<ImageService> _logger;
-
-        public ImageService(ILogger<ImageService> logger)
-        {
-            _logger = logger;
-        }
-
         public async Task<ImageProcessResult> ProcessAndSaveCardImageAsync(int cardId, IFormFile file, string contentRootPath, string? storedKey = null)
         {
             if (file == null || file.Length == 0)
@@ -58,9 +51,7 @@ namespace backend.Services
                     await img.SaveAsJpegAsync(filePath, encoder);
                 }
 
-                var normalized = Helpers.ImagePathHelper.Normalize(key, "CardsSplashArt", "/Images/CardsSplashArt/placeholder.jpg");
-
-                return new ImageProcessResult { Success = true, StoredKey = key, NormalizedPath = normalized };
+                return new ImageProcessResult { Success = true, StoredKey = key, NormalizedPath = key };
             }
             catch (Exception ex)
             {
@@ -118,9 +109,7 @@ namespace backend.Services
                     await img.SaveAsJpegAsync(filePath, encoder);
                 }
 
-                var normalized = Helpers.ImagePathHelper.Normalize(key, "CardPackCovers", "/Images/CardPackCovers/placeholder.jpg");
-
-                return new ImageProcessResult { Success = true, StoredKey = key, NormalizedPath = normalized };
+                return new ImageProcessResult { Success = true, StoredKey = key, NormalizedPath = key };
             }
             catch (Exception ex)
             {

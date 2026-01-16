@@ -6,22 +6,15 @@ using Microsoft.EntityFrameworkCore;
 
 namespace backend.Services
 {
-    public class UpgradeService: IUpgradeService
+    public class UpgradeService(AppDbContext context) : IUpgradeService
     {
-            private readonly AppDbContext _context;
-
-        public UpgradeService(AppDbContext context)
-        {
-            _context = context;
-        }
-
         public async Task<AllUpgradesDTO> GetAllUpgradesAsync(string? userId = null)
         {
-            var upgrades = await _context.Upgrades.ToListAsync();
+            var upgrades = await context.Upgrades.ToListAsync();
             List<UserUpgrades> userUpgrades;
             if (!string.IsNullOrEmpty(userId))
             {
-                userUpgrades = await _context.UserUpgrades
+                userUpgrades = await context.UserUpgrades
                     .Where(uu => uu.UserId == userId)
                     .ToListAsync();
             }
@@ -41,13 +34,13 @@ namespace backend.Services
 
         public async Task<UpgradePurchaseResultDTO?> PurchaseUpgradeAsync(string userId, int upgradeId)
         {
-            var user = await _context.Users.FindAsync(userId);
-            var upgrade = await _context.Upgrades.FindAsync(upgradeId);
+            var user = await context.Users.FindAsync(userId);
+            var upgrade = await context.Upgrades.FindAsync(upgradeId);
 
             if (user == null || upgrade == null)
                 return null;
 
-            var existing = await _context.UserUpgrades.FirstOrDefaultAsync(u => u.UserId == userId && u.UpgradeId == upgradeId);
+            var existing = await context.UserUpgrades.FirstOrDefaultAsync(u => u.UserId == userId && u.UpgradeId == upgradeId);
             if (existing != null && existing.IsOwned)
             {
                 return new UpgradePurchaseResultDTO
@@ -72,12 +65,12 @@ namespace backend.Services
                     UpgradeId = upgradeId,
                     IsOwned = true
                 };
-                _context.UserUpgrades.Add(existing);
+                context.UserUpgrades.Add(existing);
             }
             else
             {
                 existing.IsOwned = true;
-                _context.UserUpgrades.Update(existing);
+                context.UserUpgrades.Update(existing);
             }
 
             switch (upgrade.Update)
@@ -92,7 +85,7 @@ namespace backend.Services
                     break;
             }
 
-            await _context.SaveChangesAsync();
+            await context.SaveChangesAsync();
 
             return new UpgradePurchaseResultDTO
             {
@@ -115,14 +108,14 @@ namespace backend.Services
             };
 
             upgrade.Description = GenerateDescription(upgrade);
-            _context.Upgrades.Add(upgrade);
-            await _context.SaveChangesAsync();
+            context.Upgrades.Add(upgrade);
+            await context.SaveChangesAsync();
             return upgrade;
         }
 
         public async Task<Upgrades?> UpdateUpgradeAsync(int id, AdminUpgradeRequest request)
         {
-            var existing = await _context.Upgrades.FindAsync(id);
+            var existing = await context.Upgrades.FindAsync(id);
             if (existing == null) return null;
 
             existing.Name = request.Name;
@@ -131,23 +124,23 @@ namespace backend.Services
             existing.Update = Enum.TryParse<UpgradeType>(request.Update, out var t) ? t : UpgradeType.Gold;
             existing.Description = GenerateDescription(existing);
 
-            _context.Upgrades.Update(existing);
-            await _context.SaveChangesAsync();
+            context.Upgrades.Update(existing);
+            await context.SaveChangesAsync();
             return existing;
         }
 
         public async Task<bool> DeleteUpgradeAsync(int id)
         {
-            var existing = await _context.Upgrades.FindAsync(id);
+            var existing = await context.Upgrades.FindAsync(id);
             if (existing == null) return false;
-            _context.Upgrades.Remove(existing);
-            await _context.SaveChangesAsync();
+            context.Upgrades.Remove(existing);
+            await context.SaveChangesAsync();
             return true;
         }
 
         public async Task<Upgrades?> GetUpgradeByIdAsync(int id)
         {
-            return await _context.Upgrades.FindAsync(id);
+            return await context.Upgrades.FindAsync(id);
         }
 
         private string GenerateDescription(Upgrades upgrade)

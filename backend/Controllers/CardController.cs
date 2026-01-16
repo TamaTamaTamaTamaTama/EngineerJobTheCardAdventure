@@ -37,7 +37,6 @@ namespace backend.Controllers
         {
             var card = await cardService.GetCardByIdAsync(id);
             if (card == null) return NotFound();
-            card.ImagePath = ImagePathHelper.Normalize(card.ImagePath, "CardsSplashArt", "/Images/CardsSplashArt/placeholder.jpg");
             return Ok(card);
         }
 
@@ -70,21 +69,19 @@ namespace backend.Controllers
 
         [HttpPost]
         [Authorize(Roles = "Admin")]
-        public async Task<IActionResult> CreateCard([FromBody] DTOs.CardCreateDto dto)
+        public async Task<IActionResult> CreateCard([FromBody] CardCreateDto dto)
         {
             if (dto == null) return BadRequest();
             var created = await cardService.CreateCardAsync(dto);
-            created.ImagePath = ImagePathHelper.Normalize(created.ImagePath, "CardsSplashArt", "/Images/CardsSplashArt/placeholder.jpg");
             return CreatedAtAction(nameof(GetCard), new { id = created.Id }, created);
         }
 
         [HttpPut("{id:int}")]
         [Authorize(Roles = "Admin")]
-        public async Task<IActionResult> UpdateCard(int id, [FromBody] DTOs.CardUpdateDto dto)
+        public async Task<IActionResult> UpdateCard(int id, [FromBody] CardUpdateDto dto)
         {
             var updated = await cardService.UpdateCardAsync(id, dto);
             if (updated == null) return NotFound();
-            updated.ImagePath = ImagePathHelper.Normalize(updated.ImagePath, "CardsSplashArt", "/Images/CardsSplashArt/placeholder.jpg");
             return Ok(updated);
         }
 
@@ -117,9 +114,6 @@ namespace backend.Controllers
                         return Conflict(new { message = result.Message });
                     return BadRequest(new { message = result.Message });
                 }
-
-                var updated = await cardService.UpdateCardAsync(id, new CardUpdateDto { ImagePath = result.StoredKey });
-                if (updated == null) return NotFound();
 
                 return Ok(new { imagePath = result.NormalizedPath });
             }

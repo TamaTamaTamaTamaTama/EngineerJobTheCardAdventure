@@ -3,6 +3,8 @@ using backend.Data;
 using backend.Models;
 using backend.Interfaces;
 using Microsoft.EntityFrameworkCore;
+using System.Runtime.CompilerServices;
+using backend.Helpers;
 
 namespace backend.Services
 {
@@ -26,19 +28,24 @@ namespace backend.Services
 
         public async Task<List<CardPack>> GetAllCardPacksAsync()
         {
-            return await _context.CardPacks.ToListAsync();
+            var cardPacks = await _context.CardPacks.ToListAsync();
+            
+            return cardPacks;
         }
 
         public async Task<List<CardPack>> GetAvailableCardPacks()
         {
-            return await _context.CardPacks
+            var cardPacks = await _context.CardPacks
                 .Where(cp => cp.IsAvailable)
                 .ToListAsync();
+
+            return cardPacks;
         }
 
         public async Task<CardPack?> GetCardPackByIdAsync(int id)
         {
-            return await _context.CardPacks.FindAsync(id);
+            var cp = await _context.CardPacks.FindAsync(id);
+            return cp;
         }
 
         public async Task<CardPackDetailsDTO?> GetCardPackDetailsAsync(string? userId, int packId)
@@ -64,7 +71,7 @@ namespace backend.Services
                 { "Legendary", pity?.LegendaryCounter ?? 0 },
                 { "Exalted", pity?.ExaltedCounter ?? 0 }
             };
-
+    
             return new CardPackDetailsDTO
             {
                 Pack = pack,
@@ -75,6 +82,7 @@ namespace backend.Services
 
         public async Task<CardPack> CreateCardPackAsync(CardPack cardPack)
         {
+            cardPack.ImagePath = cardPack.ImagePath;
             _context.CardPacks.Add(cardPack);
             await _context.SaveChangesAsync();
             return cardPack;

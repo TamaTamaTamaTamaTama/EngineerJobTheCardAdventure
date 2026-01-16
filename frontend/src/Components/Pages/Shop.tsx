@@ -4,7 +4,6 @@ import React, { useEffect, useState } from "react";
 import { CardPack } from "../Types/cardpack.types";
 import { cardPackServiceInstance } from "../../Services/cardPackService";
 import { inventoryServiceInstance } from "../../Services/inventoryService";
-import PackImage from "../Interactable_Components/ImagePathBuilder";
 import { useNavigate } from "react-router-dom";
 import { useStats } from '../Context/StatContext';
 
@@ -180,8 +179,12 @@ export default function Shop() {
                     return (
                         <div key={pack.id} className="pack-card">
                             <div className="mb-2">
-                                <a href={pack.imagePath ?? (pack as any).ImagePath ?? '/Images/CardPackCovers/placeholder.jpg'} target="_blank" rel="noopener noreferrer">
-                                    <PackImage path={pack.imagePath ?? (pack as any).ImagePath ?? 'placeholder.jpg'} alt={pack.name} fit="contain" className={imgClass} />
+                                <a href={pack.imagePath ?? (pack as any).ImagePath ?? '/Images/CardPackCovers/Placeholder.jpg'} target="_blank" rel="noopener noreferrer">
+                                    <img
+                                        src={pack.imagePath ?? (pack as any).ImagePath ?? '/Images/CardPackCovers/Placeholder.jpg'}
+                                        alt={pack.name}
+                                        className="pack-img object-contain"
+                                        draggable={false} />
                                 </a>
                             </div>
                             <div>
