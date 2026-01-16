@@ -13,7 +13,6 @@ export default function AdminCards() {
     const [totalPages, setTotalPages] = useState<number>(1);
     const [totalCount, setTotalCount] = useState<number>(0);
     const PAGE_SIZE = 9;
-
     const [searchName, setSearchName] = useState<string>('');
     const [minAttack, setMinAttack] = useState<string>('');
     const [maxAttack, setMaxAttack] = useState<string>('');
