@@ -163,8 +163,6 @@ export function DescriptionParser({ text, className, isLarge, keywords: propKeyw
                     }
 
                     const kwWithNum = s.keyword;
-                    const kwIndex = s.index;
-
 
                     const valueMatch = kwWithNum.match(/\((\d+)\)/);
                     const baseKey = kwWithNum.replace(/\(\d+\)/, '').trim();
@@ -173,7 +171,6 @@ export function DescriptionParser({ text, className, isLarge, keywords: propKeyw
                     const keywordData = keywordMap.get(lowerBaseKey);
 
                     if (!keywordData) return <span key={idx}>{kwWithNum}</span>;
-
 
                     const tooltipText = generateTooltipText(keywordData, valueMatch);
 

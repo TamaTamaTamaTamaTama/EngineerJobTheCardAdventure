@@ -64,7 +64,6 @@ export default function CreateCardForm({ onCreated }: CreateCardFormProps) {
             } else {
                 setError('Card created successfully (id: ' + created.id + ')');
             }
-
             setName('');
             setDescription('');
             setFlavorText('');

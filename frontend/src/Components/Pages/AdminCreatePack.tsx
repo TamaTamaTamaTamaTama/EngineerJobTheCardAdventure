@@ -71,7 +71,7 @@ export default function AdminCreatePack() {
             if (coverFile) {
                 try {
                     console.log('Uploading pack cover to:', `/api/CardPack/${created.id}/image`, created.id, coverFile);
-                    const res = await cardPackServiceInstance.uploadPackCoverImage(created.id, coverFile, coverCrop ?? undefined);
+                    const res = await cardPackServiceInstance.uploadPackCoverImage(created.id, coverFile);
                     if (res?.imagePath) setCoverPreview(res.imagePath);
                 } catch (e: any) {
                     try { await cardPackServiceInstance.deletePack(created.id); } catch { }

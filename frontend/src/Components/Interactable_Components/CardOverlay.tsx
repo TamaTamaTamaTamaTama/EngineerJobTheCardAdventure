@@ -16,7 +16,6 @@ type OverlayProps = {
 };
 
 export const Overlay = (props: OverlayProps) => {
-    const [rarities, setRarities] = useState<Rarity[]>([]);
     const [rarity, setRarity] = useState<Rarity | null>(null);
     const [loading, setLoading] = useState(false);
     const { statDisplay, reload } = useStats();
@@ -29,7 +28,6 @@ export const Overlay = (props: OverlayProps) => {
         const fetchRarities = async () => {
             try {
                 const fetched = await cardServiceInstance.fetchAllRarities();
-                setRarities(fetched);
                 const matched = fetched.find((r: Rarity) => r.id === props.card.rarityId) || null;
                 setRarity(matched);
             } catch (error) {

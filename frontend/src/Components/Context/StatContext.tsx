@@ -148,7 +148,7 @@ export const StatProvider: React.FC<React.PropsWithChildren<{}>> = ({ children }
     }, []);
 
 
-    React.useEffect(() => {
+    useEffect(() => {
         const handler = () => {
             void load();
         };
@@ -231,7 +231,7 @@ export const StatProvider: React.FC<React.PropsWithChildren<{}>> = ({ children }
         });
     }, []);
 
-    React.useEffect(() => {
+    useEffect(() => {
         const handler = () => resetToDefaults();
         window.addEventListener('stat:resetToDefaults', handler as EventListener);
         return () => window.removeEventListener('stat:resetToDefaults', handler as EventListener);
@@ -314,7 +314,7 @@ export const StatProvider: React.FC<React.PropsWithChildren<{}>> = ({ children }
                 await load();
             }
         } catch (e) {
-            console.warn('Failed to commit progress immediately', e);
+            console.warn('Failed to commit progress', e);
             setOverlay((prev) => ({ ...prev, pendingProgress: (prev.pendingProgress || 0) + progressToCommit, updatedAt: Date.now() }));
         } finally {
             isFlushingRef.current = false;
@@ -344,9 +344,31 @@ export const StatProvider: React.FC<React.PropsWithChildren<{}>> = ({ children }
     }, [statState.currentProgress, commitProgressImmediately, isProgressLocked]);
 
     return (
-        <StatContext.Provider value={{ statState, statDisplay, overlay, secondsLeft, isLoading, reload: load, incrementCoins, incrementProgress, resetLocalOverlay, discardPendingCoins, resetProgressToZero, isLockoutActive, lockoutSeconds, startLockout, flushLocalOverlay, isProgressLocked, resetToDefaults }}>
+        <StatContext.Provider value={{
+            statState,
+            statDisplay,
+            overlay,
+            secondsLeft,
+            isLoading,
+            reload: load,
+            incrementCoins,
+            incrementProgress,
+            resetLocalOverlay,
+            discardPendingCoins,
+            resetProgressToZero,
+            isLockoutActive,
+            lockoutSeconds,
+            startLockout,
+            flushLocalOverlay,
+            isProgressLocked,
+            resetToDefaults
+        }}>
             {children}
-            {awardedPack && <AwardModal pack={awardedPack} onClose={closeAwardModal} onGoToInventory={() => { closeAwardModal(); window.location.href = '/pack-inventory'; }} />}
+            {awardedPack &&
+                <AwardModal
+                    pack={awardedPack}
+                    onClose={closeAwardModal}
+                    onGoToInventory={() => { closeAwardModal(); window.location.href = '/pack-inventory'; }} />}
         </StatContext.Provider>
     );
 };

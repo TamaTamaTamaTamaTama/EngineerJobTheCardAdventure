@@ -28,11 +28,11 @@ export function AdminNavDropdown({ navigate, disabled }: { navigate: (path: stri
             </button>
             {open && (
                 <div className="absolute right-0 mt-2 w-56 bg-card border rounded shadow-lg z-50">
-                    <button className="w-full text-left px-4 py-2 hover:bg-accent/20" onClick={() => handleNavigate('/admin/cards')}>Manage Cards</button>
-                    <button className="w-full text-left px-4 py-2 hover:bg-accent/20" onClick={() => handleNavigate('/admin/create-card')}>Create Card</button>
-                    <button className="w-full text-left px-4 py-2 hover:bg-accent/20" onClick={() => handleNavigate('/admin/packs')}>Manage Packs</button>
-                    <button className="w-full text-left px-4 py-2 hover:bg-accent/20" onClick={() => handleNavigate('/admin/create-pack')}>Create Pack</button>
-                    <button className="w-full text-left px-4 py-2 hover:bg-accent/20" onClick={() => handleNavigate('/admin/upgrades')}>Manage Upgrades</button>
+                    <button className="navdrop" onClick={() => handleNavigate('/admin/cards')}>Manage Cards</button>
+                    <button className="navdrop" onClick={() => handleNavigate('/admin/create-card')}>Create Card</button>
+                    <button className="navdrop" onClick={() => handleNavigate('/admin/packs')}>Manage Packs</button>
+                    <button className="navdrop" onClick={() => handleNavigate('/admin/create-pack')}>Create Pack</button>
+                    <button className="navdrop" onClick={() => handleNavigate('/admin/upgrades')}>Manage Upgrades</button>
                 </div>
             )}
         </div>
@@ -81,7 +81,7 @@ export function ExpansionDropdown({ navigate, disabled }: { navigate: (path: str
                 <div className="absolute right-0 mt-2 w-56 bg-card border rounded shadow-lg z-50">
                     {packs && packs.length > 0 ? (
                         packs.map(p => (
-                            <button key={p.id} className="w-full text-left px-4 py-2 hover:bg-accent/20" onClick={() => handleNavigate(`/shop/${encodeURIComponent(p.normalizedName)}`)}>
+                            <button key={p.id} className="navdrop" onClick={() => handleNavigate(`/shop/${encodeURIComponent(p.normalizedName)}`)}>
                                 {p.name}
                             </button>
                         ))
@@ -97,7 +97,6 @@ export function ExpansionDropdown({ navigate, disabled }: { navigate: (path: str
 export function UserNavDropdown({ navigate, disabled, isAdmin }: { navigate: (path: string) => void, disabled?: boolean, isAdmin?: boolean }) {
     const [open, setOpen] = useState(false);
     const ref = useRef<HTMLDivElement | null>(null);
-    const { reload } = useStats();
 
     useEffect(() => {
         function onDoc(e: MouseEvent) {
@@ -122,10 +121,10 @@ export function UserNavDropdown({ navigate, disabled, isAdmin }: { navigate: (pa
             </button>
             {open && (
                 <div className="absolute right-0 mt-2 w-56 bg-card border rounded shadow-lg z-50">
-                    <button className="w-full text-left px-4 py-2 hover:bg-accent/20" onClick={() => handleNavigate('/clicker')}>Clicker</button>
-                    <button className="w-full text-left px-4 py-2 hover:bg-accent/20" onClick={() => handleNavigate('/shop')}>Shop</button>
-                    <button className="w-full text-left px-4 py-2 hover:bg-accent/20" onClick={() => handleNavigate('/pack-inventory')}>Pack Inventory</button>
-                    <button className="w-full text-left px-4 py-2 hover:bg-accent/20" onClick={() => handleNavigate('/card-collection')}>Card Collection</button>
+                    <button className="navdrop" onClick={() => handleNavigate('/clicker')}>Clicker</button>
+                    <button className="navdrop" onClick={() => handleNavigate('/shop')}>Shop</button>
+                    <button className="navdrop" onClick={() => handleNavigate('/pack-inventory')}>Pack Inventory</button>
+                    <button className="navdrop" onClick={() => handleNavigate('/card-collection')}>Card Collection</button>
 
                 </div>
             )}

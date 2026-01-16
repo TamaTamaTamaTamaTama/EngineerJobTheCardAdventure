@@ -41,6 +41,12 @@
   outline-offset: 2px;
 }
 
+.navdrop {
+  @apply w-full text-left px-4 py-2; 
+}
+
+
+
 .page-title {
   @apply text-2xl font-bold mb-4;
 }
@@ -241,4 +247,17 @@ background-color: var(--muted);
 .text-required {
   color: var(--destructive);
 }
+
+.react-easy-crop_Container img {
+    max-width: none !important;
+    max-height: none !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    width: auto !important;
+    height: auto !important;
+    display: block !important;
+    position: absolute !important;
+}
+
+
 }
