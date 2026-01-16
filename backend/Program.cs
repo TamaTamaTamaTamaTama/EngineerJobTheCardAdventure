@@ -91,7 +91,7 @@ builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowFrontend", policy =>
     {
-        policy.WithOrigins("http://localhost:3000", "http://127.0.0.1:3000", "http://127.0.0.1:5173")
+        policy.WithOrigins("http://localhost:3000", "http://127.0.0.1:3000")
               .AllowAnyMethod()
               .AllowAnyHeader()
               .AllowCredentials();
@@ -153,7 +153,6 @@ using (var scope = app.Services.CreateScope())
     var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     dbContext.Database.Migrate();
     var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
-    var userManager = scope.ServiceProvider.GetRequiredService<UserManager<User>>();
 
     var adminRoleName = "Admin";
     if (!roleManager.RoleExistsAsync(adminRoleName).GetAwaiter().GetResult())
@@ -167,25 +166,8 @@ using (var scope = app.Services.CreateScope())
         roleManager.CreateAsync(new IdentityRole(userRoleName)).GetAwaiter().GetResult();
     }
 
-    var adminEmail = "admin@local";
-    var adminPassword = "REMOVED";
 
-    var adminUser = userManager.FindByEmailAsync(adminEmail).GetAwaiter().GetResult();
-    if (adminUser == null)
-    {
-        var newAdmin = new User
-        {
-            UserName = "Administrator",
-            Email = adminEmail,
-            EmailConfirmed = true
-        };
-
-        var createResult = userManager.CreateAsync(newAdmin, adminPassword).GetAwaiter().GetResult();
-        if (createResult.Succeeded)
-        {
-            userManager.AddToRoleAsync(newAdmin, adminRoleName).GetAwaiter().GetResult();
-        }
-    }
 }
+
 
 app.Run();
