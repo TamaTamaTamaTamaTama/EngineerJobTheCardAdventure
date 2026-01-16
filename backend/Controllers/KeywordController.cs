@@ -6,21 +6,12 @@ namespace backend.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    public class KeywordController: ControllerBase
+    public class KeywordController(IKeywordService keywordService) : ControllerBase
     {
-        private readonly ILogger<KeywordController> _logger;
-        private readonly IKeywordService _keywordService;
-
-        public KeywordController(ILogger<KeywordController> logger, IKeywordService keywordService)
-        {
-            _logger = logger;
-            _keywordService = keywordService;
-        }
-
         [HttpGet]
         public async Task<ActionResult<KeywordListDTO>> GetAllKeywords()
         {
-            var keywords = await _keywordService.GetAllKeywordsAsync();
+            var keywords = await keywordService.GetAllKeywordsAsync();
             if(keywords == null)
             {
                 return NotFound(new {error="Keywords not found"});

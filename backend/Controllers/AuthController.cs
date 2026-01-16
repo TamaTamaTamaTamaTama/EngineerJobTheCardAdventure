@@ -8,20 +8,8 @@ namespace backend.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    public class AuthController : ControllerBase
+    public class AuthController(IAuthService authService, Microsoft.AspNetCore.Antiforgery.IAntiforgery antiforgery, IWebHostEnvironment env) : ControllerBase
     {
-        private readonly IAuthService _authService;
-        private readonly ILogger<AuthController> _logger;
-        private readonly Microsoft.AspNetCore.Antiforgery.IAntiforgery _antiforgery;
-        private readonly IWebHostEnvironment _env;
-
-        public AuthController(IAuthService authService, ILogger<AuthController> logger, Microsoft.AspNetCore.Antiforgery.IAntiforgery antiforgery, IWebHostEnvironment env)
-        {
-            _authService = authService;
-            _logger = logger;
-            _antiforgery = antiforgery;
-            _env = env;
-        }
 
         [HttpPost("register")]
         public async Task<IActionResult> Register([FromBody] RegisterDto model)
@@ -29,7 +17,7 @@ namespace backend.Controllers
             if (!ModelState.IsValid)
                 return BadRequest(ModelState);
 
-            var result = await _authService.RegisterAsync(model);
+            var result = await authService.RegisterAsync(model);
 
             if (result.Succeeded)
                 return Ok(new { message = "User registered successfully" });
@@ -43,7 +31,7 @@ namespace backend.Controllers
             if (!ModelState.IsValid)
                 return BadRequest(ModelState);
 
-            var result = await _authService.LoginAsync(model);
+            var result = await authService.LoginAsync(model);
 
             if (!result.Succeeded)
                 return Unauthorized(new { message = result.Errors.FirstOrDefault() ?? "Login failed" });
@@ -52,7 +40,7 @@ namespace backend.Controllers
             var cookieOptions = new CookieOptions
             {
                 HttpOnly = true,
-                Secure = !_env.IsDevelopment(),
+                Secure = !env.IsDevelopment(),
                 SameSite = SameSiteMode.Lax,
                 Expires = result.Data?.Expiration ?? DateTimeOffset.UtcNow.AddHours(24),
                 MaxAge = (result.Data?.Expiration ?? DateTimeOffset.UtcNow.AddHours(24)) - DateTimeOffset.UtcNow,
@@ -62,11 +50,11 @@ namespace backend.Controllers
             var tokenValue = result.Data?.Token ?? string.Empty;
             Response.Cookies.Append("authToken", tokenValue, cookieOptions);
 
-            var tokens = _antiforgery.GetAndStoreTokens(HttpContext);
+            var tokens = antiforgery.GetAndStoreTokens(HttpContext);
             var xsrfCookieOptions = new CookieOptions
             {
                 HttpOnly = false,
-                Secure = !_env.IsDevelopment(),
+                Secure = !env.IsDevelopment(),
                 SameSite = SameSiteMode.Lax,
                 Path = "/",
                 Expires = cookieOptions.Expires,
@@ -94,7 +82,7 @@ namespace backend.Controllers
             if (string.IsNullOrEmpty(userId))
                 return Unauthorized();
 
-            var result = await _authService.ValidateTokenAsync(userId);
+            var result = await authService.ValidateTokenAsync(userId);
 
             if (result.Succeeded)
                 return Ok(result.Data);
@@ -108,7 +96,7 @@ namespace backend.Controllers
             Response.Cookies.Delete("authToken", new CookieOptions
             {
                 HttpOnly = true,
-                Secure = !_env.IsDevelopment(),
+                Secure = !env.IsDevelopment(),
                 SameSite = SameSiteMode.Lax,
                 Path = "/"
             });
@@ -116,7 +104,7 @@ namespace backend.Controllers
             Response.Cookies.Delete("XSRF-TOKEN", new CookieOptions
             {
                 HttpOnly = false,
-                Secure = !_env.IsDevelopment(),
+                Secure = !env.IsDevelopment(),
                 SameSite = SameSiteMode.Lax,
                 Path = "/"
             });

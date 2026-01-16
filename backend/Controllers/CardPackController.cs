@@ -8,23 +8,12 @@ namespace backend.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    public class CardPackController : ControllerBase
+    public class CardPackController(ICardPackService cardPackService, IImageService imageService, IWebHostEnvironment env) : ControllerBase
     {
-        private readonly ICardPackService _cardPackService;
-        private readonly IImageService _imageService;
-        private readonly IWebHostEnvironment _env;
-
-        public CardPackController(ICardPackService cardPackService, IImageService imageService, IWebHostEnvironment env)
-        {
-            _cardPackService = cardPackService;
-            _imageService = imageService;
-            _env = env;
-        }
-
         [HttpGet]
         public async Task<ActionResult<List<CardPack>>> GetAllCardPacks()
         {
-            var cardPacks = await _cardPackService.GetAllCardPacksAsync();
+            var cardPacks = await cardPackService.GetAllCardPacksAsync();
 
             foreach (var cp in cardPacks)
             {
@@ -37,8 +26,8 @@ namespace backend.Controllers
         [HttpGet("CardPool/{packId:int}")]
         public async Task<ActionResult<CardPoolDTO>> GetCardPool(int packId)
         {
-            var cards = await _cardPackService.GetCardPoolForPackAsync(packId);
-            if (cards == null || !cards.Any())
+            var cards = await cardPackService.GetCardPoolForPackAsync(packId);
+            if (cards == null || cards.Count == 0)
             {
                 return NotFound();
             }
@@ -55,7 +44,7 @@ namespace backend.Controllers
         [HttpGet("available")]
         public async Task<ActionResult<List<CardPack>>> GetAvailableCardPacks()
         {
-            var cardPacks = await _cardPackService.GetAvailableCardPacks();
+            var cardPacks = await cardPackService.GetAvailableCardPacks();
             foreach (var cp in cardPacks)
             {
                 cp.ImagePath = ImagePathHelper.Normalize(cp.ImagePath, "CardPackCovers", "/Images/CardPackCovers/placeholder.jpg");
@@ -66,7 +55,7 @@ namespace backend.Controllers
         [HttpGet("{id:int}")]
         public async Task<ActionResult<CardPack>> GetCardPack(int id)
         {
-            var cardPack = await _cardPackService.GetCardPackByIdAsync(id);
+            var cardPack = await cardPackService.GetCardPackByIdAsync(id);
             if (cardPack == null)
             {
                 return NotFound();
@@ -82,7 +71,7 @@ namespace backend.Controllers
 
             var name = normalizedName.Trim();
 
-            var cardPacks = await _cardPackService.GetAllCardPacksAsync();
+            var cardPacks = await cardPackService.GetAllCardPacksAsync();
             var cardPack = cardPacks.FirstOrDefault(cp => string.Equals(cp.NormalizedName, name, StringComparison.OrdinalIgnoreCase));
 
             if (cardPack == null) return NotFound();
@@ -98,7 +87,7 @@ namespace backend.Controllers
            
             if (userId == null) return Unauthorized();  
 
-            var details = await _cardPackService.GetCardPackDetailsAsync(userId, packId);
+            var details = await cardPackService.GetCardPackDetailsAsync(userId, packId);
            
             if (details == null) return NotFound();
 
@@ -114,7 +103,7 @@ namespace backend.Controllers
         [Authorize(Roles = "Admin")]
         public async Task<ActionResult<CardPack>> CreateCardPack(CardPack cardPack)
         {
-            var created = await _cardPackService.CreateCardPackAsync(cardPack);
+            var created = await cardPackService.CreateCardPackAsync(cardPack);
 
             created.ImagePath = ImagePathHelper.Normalize(created.ImagePath, "CardPackCovers", "/Images/CardPackCovers/placeholder.jpg");
             return CreatedAtAction(nameof(GetCardPack), new { id = created.Id }, created);
@@ -125,7 +114,7 @@ namespace backend.Controllers
         [Authorize(Roles = "Admin")]
         public async Task<ActionResult> DeleteCardPack(int id)
         {
-            var result = await _cardPackService.DeleteCardPackAsync(id);
+            var result = await cardPackService.DeleteCardPackAsync(id);
             if (!result) return NotFound();
             return NoContent();
         }
@@ -134,7 +123,7 @@ namespace backend.Controllers
         [Authorize(Roles = "Admin")]
         public async Task<ActionResult<CardPack>> UpdateCardPack(int id, CardPack cardPack)
         {
-            var updated = await _cardPackService.UpdateCardPackAsync(id, cardPack);
+            var updated = await cardPackService.UpdateCardPackAsync(id, cardPack);
             if (updated == null)
             {
                 return NotFound();
@@ -147,7 +136,7 @@ namespace backend.Controllers
         [Authorize(Roles = "Admin")]
         public async Task<ActionResult> AddCardToPack(int packId, int cardId)
         {
-            var ok = await _cardPackService.AddCardToPackAsync(packId, cardId);
+            var ok = await cardPackService.AddCardToPackAsync(packId, cardId);
             if (!ok) return NotFound();
             return NoContent();
         }
@@ -156,7 +145,7 @@ namespace backend.Controllers
         [Authorize(Roles = "Admin")]
         public async Task<ActionResult> RemoveCardFromPack(int packId, int cardId)
         {
-            var ok = await _cardPackService.RemoveCardFromPackAsync(packId, cardId);
+            var ok = await cardPackService.RemoveCardFromPackAsync(packId, cardId);
             if (!ok) return NotFound();
             return NoContent();
         }
@@ -167,7 +156,7 @@ namespace backend.Controllers
         {
             if (probs == null) return BadRequest(new { message = "Probabilities data is null" });
             
-            var res = await _cardPackService.UpsertPackProbabilitiesAsync(packId, probs);
+            var res = await cardPackService.UpsertPackProbabilitiesAsync(packId, probs);
          
             if (res == null) return NotFound();
             return Ok(res);
@@ -184,7 +173,7 @@ namespace backend.Controllers
                 return Unauthorized();
             }
 
-            var openedPack = await _cardPackService.OpenPackAsync(userId, packId);
+            var openedPack = await cardPackService.OpenPackAsync(userId, packId);
             if (openedPack == null)
             {
                 return NotFound();
@@ -200,7 +189,7 @@ namespace backend.Controllers
             if (file == null || file.Length == 0) return BadRequest(new { message = "No file uploaded" });
             try
             {
-                var pack = await _cardPackService.GetCardPackByIdAsync(id);
+                var pack = await cardPackService.GetCardPackByIdAsync(id);
                 if (pack == null) return NotFound();
 
                 var normalizedName = pack.NormalizedName ?? string.Empty;
@@ -214,7 +203,7 @@ namespace backend.Controllers
                 if (Request.Form.ContainsKey("sw") && int.TryParse(Request.Form["sw"].ToString(), out var tsw)) sw = tsw;
                 if (Request.Form.ContainsKey("sh") && int.TryParse(Request.Form["sh"].ToString(), out var tsh)) sh = tsh;
 
-                var result = await _imageService.ProcessAndSavePackCoverAsync(id, file, _env.ContentRootPath, storedKey, sx, sy, sw, sh);
+                var result = await imageService.ProcessAndSavePackCoverAsync(id, file, env.ContentRootPath, storedKey, sx, sy, sw, sh);
                 if (!result.Success)
                 {
                     if (result.Message != null && result.Message.Contains("already exists"))
@@ -223,7 +212,7 @@ namespace backend.Controllers
                 }
 
                 pack.ImagePath = result.StoredKey;
-                var updated = await _cardPackService.UpdateCardPackAsync(id, pack);
+                var updated = await cardPackService.UpdateCardPackAsync(id, pack);
                 if (updated == null) return NotFound();
 
                 return Ok(new { imagePath = result.NormalizedPath });

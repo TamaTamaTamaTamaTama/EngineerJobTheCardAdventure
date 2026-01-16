@@ -80,6 +80,7 @@ builder.Services.AddControllers()
         options.JsonSerializerOptions.PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase;
         options.JsonSerializerOptions.PropertyNameCaseInsensitive = true;
     });
+
 builder.Services.AddAntiforgery(options =>
 {
     options.HeaderName = "X-XSRF-TOKEN";
@@ -87,6 +88,7 @@ builder.Services.AddAntiforgery(options =>
     options.Cookie.HttpOnly = false; 
     options.Cookie.SameSite = SameSiteMode.Lax;
 });
+
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowFrontend", policy =>
@@ -97,6 +99,7 @@ builder.Services.AddCors(options =>
               .AllowCredentials();
     });
 });
+
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<ICardPackService, CardPackService>();
 builder.Services.AddScoped<IInventoryService, InventoryService>();

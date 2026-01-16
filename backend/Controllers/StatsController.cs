@@ -9,22 +9,15 @@ namespace backend.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    public class StatsController : ControllerBase
+    public class StatsController(IStatService statService) : ControllerBase
     {
-        private readonly IStatService _statService;
-
-        public StatsController(IStatService statService)
-        {
-            _statService = statService;
-        }
-
         [HttpGet]
         [Authorize]
         public async Task<ActionResult<StatTotalsDto>> GetStats()
         {
             var userId = User.GetUserId();
             if (userId == null) return Unauthorized();
-            var totals = await _statService.GetStatTotalsAsync(userId);
+            var totals = await statService.GetStatTotalsAsync(userId);
             if (totals == null)
             {
                 return NotFound(new { error = "User not found" });
@@ -43,7 +36,7 @@ namespace backend.Controllers
                 return Unauthorized(new { error = "User not found" });
             }
 
-            var result = await _statService.CommitOverlayAsync(userId, dto);
+            var result = await statService.CommitOverlayAsync(userId, dto);
             if (result == null)
             {
                 return StatusCode(500, new { error = "Commit failed" });
@@ -73,7 +66,7 @@ namespace backend.Controllers
             const long goldAmount = 100_000;
             const long premiumAmount = 100_000;
 
-            var totals = await _statService.GrantAdminCurrencyAsync(userId, goldAmount, premiumAmount);
+            var totals = await statService.GrantAdminCurrencyAsync(userId, goldAmount, premiumAmount);
             if (totals == null)
             {
                 return StatusCode(500, new { error = "Grant failed" });

@@ -10,19 +10,12 @@ namespace backend.Controllers
     [ApiController]
     [Route("api/[controller]")]
     [Authorize]
-    public class InventoryController : ControllerBase
+    public class InventoryController(IInventoryService inventoryService) : ControllerBase
     {
-        private readonly IInventoryService _inventoryService;
-
-        public InventoryController(IInventoryService inventoryService)
-        {
-            _inventoryService = inventoryService;
-        }
-
-       [HttpGet("{userId}")]
+        [HttpGet("{userId}")]
        public async Task<ActionResult<List<UserInventoryDTO>>> GetUserInventory(string userId)
        {
-           var inventory = await _inventoryService.GetUserInventoryAsync(userId);
+           var inventory = await inventoryService.GetUserInventoryAsync(userId);
            foreach (var item in inventory)
            {
                if (item.CardPack != null)
@@ -41,7 +34,7 @@ namespace backend.Controllers
             {
                 return Unauthorized();
             }
-            var inventory = await _inventoryService.GetUserInventoryAsync(authenticatedUserId);
+            var inventory = await inventoryService.GetUserInventoryAsync(authenticatedUserId);
             foreach (var item in inventory)
             {
                 if (item.CardPack != null)
@@ -60,7 +53,7 @@ namespace backend.Controllers
             {
                 return Unauthorized();
             }
-            var result = await _inventoryService.AddCardPackToUserAsync(authenticatedUserId, cardPackId, quantity);
+            var result = await inventoryService.AddCardPackToUserAsync(authenticatedUserId, cardPackId, quantity);
             if (result == null) return BadRequest("Failed to add card pack");
             return Ok(result);
         }
@@ -73,7 +66,7 @@ namespace backend.Controllers
             {
                 return Unauthorized();
             }
-            var result = await _inventoryService.RemoveCardPackFromUserAsync(authenticatedUserId, cardPackId, quantity);
+            var result = await inventoryService.RemoveCardPackFromUserAsync(authenticatedUserId, cardPackId, quantity);
             if (!result) return BadRequest("Failed to remove card pack");
             return Ok("Card pack removed successfully");
         }
@@ -90,7 +83,7 @@ namespace backend.Controllers
 
             var authenticatedUserId = userIdClaim.Value;
 
-            var result = await _inventoryService.PurchaseCardPackAsync(authenticatedUserId, request.PackId, request.Quantity);
+            var result = await inventoryService.PurchaseCardPackAsync(authenticatedUserId, request.PackId, request.Quantity);
             if (result == null) return BadRequest(new PurchaseCardPackResponse { Success = false, Message = "Purchase failed" });
 
             return Ok(new PurchaseCardPackResponse
@@ -112,7 +105,7 @@ namespace backend.Controllers
                 return Unauthorized();
             }
 
-            var result = await _inventoryService.PurchaseCardPackAsync(authenticatedUserId, cardPackId, quantity);
+            var result = await inventoryService.PurchaseCardPackAsync(authenticatedUserId, cardPackId, quantity);
             if (result == null)
             {
                 return BadRequest("Purchase failed");
@@ -129,7 +122,7 @@ namespace backend.Controllers
             {
                 return Unauthorized();
             }
-            var quantity = await _inventoryService.GetCardPackQuantityAsync(authenticatedUserId, cardPackId);
+            var quantity = await inventoryService.GetCardPackQuantityAsync(authenticatedUserId, cardPackId);
             return Ok(quantity);
         }
 
@@ -143,7 +136,7 @@ namespace backend.Controllers
                 return Unauthorized();
             }
 
-            var addedPack = await _inventoryService.AddRandomCardPackAsync(userId);
+            var addedPack = await inventoryService.AddRandomCardPackAsync(userId);
 
             return Ok(addedPack);
         }
