@@ -68,7 +68,7 @@ namespace backend.Controllers
             }
 
             var result = await upgradeService.PurchaseUpgradeAsync(authenticatedUserId, request.UpgradeId);
-            if (result == null) return BadRequest(new PurchaseResponse { Success = false, Message = "Purchase failed or insufficient funds" });
+            if (result == null) return BadRequest(new PurchaseResponse { Success = false, Message = "Purchase failed" });
 
             return Ok(new PurchaseResponse
             {

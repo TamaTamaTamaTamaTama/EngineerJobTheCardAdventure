@@ -3,7 +3,6 @@ using backend.DTOs;
 using backend.Models;
 using backend.Interfaces;
 using Microsoft.EntityFrameworkCore;
-using backend.Helpers;
 
 namespace backend.Services
 {
@@ -17,8 +16,6 @@ namespace backend.Services
                 .OrderByDescending(c => c.RarityId)
                 .ToListAsync(); 
         }
-
-        
 
         public async Task<List<OwnedCardDTO>> GetAllCardsOwned(string userId)
         {

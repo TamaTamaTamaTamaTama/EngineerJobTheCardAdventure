@@ -40,7 +40,7 @@ namespace backend.Controllers
             var cookieOptions = new CookieOptions
             {
                 HttpOnly = true,
-                Secure = !env.IsDevelopment(),
+                Secure = false,
                 SameSite = SameSiteMode.Lax,
                 Expires = result.Data?.Expiration ?? DateTimeOffset.UtcNow.AddHours(24),
                 MaxAge = (result.Data?.Expiration ?? DateTimeOffset.UtcNow.AddHours(24)) - DateTimeOffset.UtcNow,

@@ -28,7 +28,7 @@ namespace backend.Services
 
                 if (File.Exists(filePath))
                 {
-                    return new ImageProcessResult { Success = false, Message = "Image file already exists and will not be overwritten" };
+                    return new ImageProcessResult { Success = false, Message = "Image file already exists and will not be overwritten." };
                 }
 
                 using (var img = await Image.LoadAsync(file.OpenReadStream()))

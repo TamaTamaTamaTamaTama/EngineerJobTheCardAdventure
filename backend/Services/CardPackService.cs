@@ -3,8 +3,6 @@ using backend.Data;
 using backend.Models;
 using backend.Interfaces;
 using Microsoft.EntityFrameworkCore;
-using System.Runtime.CompilerServices;
-using backend.Helpers;
 
 namespace backend.Services
 {
