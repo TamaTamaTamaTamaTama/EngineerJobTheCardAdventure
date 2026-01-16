@@ -8,6 +8,8 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
+using System.Runtime.InteropServices;
+using Microsoft.AspNetCore.Mvc.ModelBinding.Binders;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -117,8 +119,7 @@ app.UseCors("AllowFrontend");
 app.Use(async (context, next) =>
 {
     var path = context.Request.Path.Value ?? string.Empty;
-    if (path.StartsWith("/api/auth/login", StringComparison.OrdinalIgnoreCase) ||
-        path.StartsWith("/api/auth/register", StringComparison.OrdinalIgnoreCase))
+    if (path.StartsWith("/api/auth/login", StringComparison.OrdinalIgnoreCase) || path.StartsWith("/api/auth/register", StringComparison.OrdinalIgnoreCase))
     {
         await next();
         return;
@@ -153,24 +154,25 @@ app.MapControllers();
 
 using (var scope = app.Services.CreateScope())
 {
-    var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    var services = scope.ServiceProvider;
+    var dbContext = services.GetRequiredService<AppDbContext>();
     dbContext.Database.Migrate();
-    var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
 
-    var adminRoleName = "Admin";
-    if (!roleManager.RoleExistsAsync(adminRoleName).GetAwaiter().GetResult())
+    var createRoles = false; 
+
+   if(createRoles)
     {
-        roleManager.CreateAsync(new IdentityRole(adminRoleName)).GetAwaiter().GetResult();
+        var roleManager = services.GetRequiredService<RoleManager<IdentityRole>>();
+        string[] roles = ["User", "Admin"];
+        
+        foreach(var role in roles)
+        {
+            if(!await roleManager.RoleExistsAsync(role))
+            {
+                await roleManager.CreateAsync(new IdentityRole(role));
+            }
+        }
     }
-
-    var userRoleName = "User";
-    if (!roleManager.RoleExistsAsync(userRoleName).GetAwaiter().GetResult())
-    {
-        roleManager.CreateAsync(new IdentityRole(userRoleName)).GetAwaiter().GetResult();
-    }
-
-
 }
-
 
 app.Run();
