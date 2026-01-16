@@ -2,10 +2,10 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { cardServiceInstance } from '../../Services/cardService';
 import { cardPackServiceInstance } from '../../Services/cardPackService';
 import { keywordServiceInstance } from '../../Services/keywordService';
-import { Card, PagedResult, Tribe } from '../Types/card.types';
+import { Card, PagedResult, Tribe } from '../DTOs/card.types';
 import { CardVisual } from '../Interactable_Components/Card';
 import { My_button } from '../Interactable_Components/Button';
-import { Keyword } from '../Types/keyword.types';
+import { Keyword } from '../DTOs/keyword.types';
 
 export default function AdminCards() {
     const [cards, setCards] = useState<Card[]>([]);

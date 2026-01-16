@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { CardPack } from '../Types/cardpack.types';
+import { CardPack } from '../DTOs/cardpack.types';
 import { cardPackServiceInstance } from '../../Services/cardPackService';
 import { My_button } from '../Interactable_Components/Button';
 import MessageModal from '../Interactable_Components/MessageModal';

@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { My_button } from "../Interactable_Components/Button";
 import { My_input } from "../Interactable_Components/Input";
 import { authServiceInstance } from "../../Services/authService";
-import { ApiError } from "../Types/auth.types";
+import { ApiError } from "../DTOs/auth.types";
 
 export default function RegisterPage() {
 

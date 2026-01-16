@@ -1,4 +1,4 @@
-import { Keyword } from "../Components/Types/keyword.types";
+import { Keyword } from "../Components/DTOs/keyword.types";
 import {IKeywordService} from "../Interfaces/IKeywordService";
 
 export class KeywordService implements IKeywordService {
@@ -9,7 +9,7 @@ export class KeywordService implements IKeywordService {
             const resp = await fetch(url, { credentials: 'include' });
             if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
             const data = await resp.json();
-            const list: Keyword[] = data?.keywords ?? data?.Keywords ?? [];
+            const list: Keyword[] = data?.keywords ?? [];
             return list || [];
         } catch (e) {
             console.error('Failed to fetch keywords', e);

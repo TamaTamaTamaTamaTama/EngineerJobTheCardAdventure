@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { User, AuthContextType } from '../Types/auth.types';
+import { User, AuthContextType } from '../DTOs/auth.types';
 import { authServiceInstance } from '../../Services/authService';
 
 

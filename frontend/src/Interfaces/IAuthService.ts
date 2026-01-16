@@ -1,4 +1,4 @@
-import { RegisterDto, LoginDto, AuthResponse, User } from "../Components/Types/auth.types";
+import { RegisterDto, LoginDto, AuthResponse, User } from "../Components/DTOs/auth.types";
 
 export interface IAuthService {
     register(userData: RegisterDto): Promise<{ message: string }>;

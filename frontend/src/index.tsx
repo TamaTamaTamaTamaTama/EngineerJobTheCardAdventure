@@ -2,7 +2,6 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import './index.css';
 import App from './App';
-import reportWebVitals from './reportWebVitals';
 import { createBrowserRouter, RouterProvider } from 'react-router-dom';
 import ErrorPage from './Components/Pages/ErrorPage';
 import { StatProvider } from './Components/Context/StatContext';
@@ -162,6 +161,3 @@ root.render(
     </AuthProvider >
   </React.StrictMode >
 );
-
-
-reportWebVitals();

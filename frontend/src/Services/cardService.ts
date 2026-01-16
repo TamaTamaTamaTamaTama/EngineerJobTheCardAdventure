@@ -1,4 +1,4 @@
-import { Card, OwnedCard, Rarity, Tribe, PagedResult, CardQuery } from "../Components/Types/card.types";
+import { Card, OwnedCard, Rarity, Tribe, PagedResult, CardQuery } from "../Components/DTOs/card.types";
 import { getCookie } from "./cookieService";
 import {ICardService} from "../Interfaces/ICardService";
 
@@ -104,7 +104,6 @@ export class CardService implements ICardService {
         if (query.order) params.append('order', query.order);
         if (query.page != null) params.append('page', String(query.page));
         if (query.pageSize != null) params.append('pageSize', String(query.pageSize));
-
         const url = `${this.baseUrl}?${params.toString()}`;
         const response = await fetch(url, { method: 'GET', credentials: 'include' });
         if (!response.ok) throw new Error('Failed to fetch cards');
@@ -157,7 +156,7 @@ export class CardService implements ICardService {
                 ...(xsrf ? { 'X-XSRF-TOKEN': xsrf } : {})
             }
         });
-        if (!response.ok) throw new Error('Disenchant dust failed');
+        if (!response.ok) throw new Error('Disenchant for dust failed');
         return response.json();
     }
 
@@ -170,7 +169,7 @@ export class CardService implements ICardService {
                 ...(xsrf ? { 'X-XSRF-TOKEN': xsrf } : {})
             }
         });
-        if (!response.ok) throw new Error('Disenchant gold failed');
+        if (!response.ok) throw new Error('Disenchant for gold failed');
         return response.json();
     }
 

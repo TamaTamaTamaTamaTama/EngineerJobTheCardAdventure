@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { CardPackOpenResponse } from "../Types/cardpack.types";
-import { Card } from "../Types/card.types";
+import { CardPackOpenResponse } from "../DTOs/cardpack.types";
+import { Card } from "../DTOs/card.types";
 import { CardVisual } from "./Card";
 import { cardPackServiceInstance } from "../../Services/cardPackService";
 

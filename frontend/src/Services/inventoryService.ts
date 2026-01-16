@@ -1,8 +1,7 @@
-import { CardPackBuyResponse } from "../Components/Types/cardpack.types";
-import { AddRandomPackResponse, InventoryResponse } from "../Components/Types/inventory.types";
+import { CardPackBuyResponse } from "../Components/DTOs/cardpack.types";
+import { AddRandomPackResponse, InventoryResponse } from "../Components/DTOs/inventory.types";
 import { getCookie } from "./cookieService";
 import {IInventoryService} from "../Interfaces/IInventoryService";
-
 
 export class InventoryService implements IInventoryService {
     private baseUrl = '/api/inventory'; 
@@ -53,21 +52,19 @@ export class InventoryService implements IInventoryService {
             const purchase: CardPackBuyResponse = {
                 success: data.success ?? false,
                 message: data.message,
-                NewCoinBalance: data.newCoinBalance ?? data.NewCoinBalance
+                newCoinBalance: data.newCoinBalance
             };
-            const coins = { totalCoins: data.newCoinBalance ?? data.NewCoinBalance ?? 0, premiumCurrency: data.premiumCurrency ?? data.PremiumCurrency ?? 0 };
+            const coins = { totalCoins: data.newCoinBalance ?? 0, premiumCurrency: data.premiumCurrency ?? 0 };
             try {
                 window.dispatchEvent(new CustomEvent('statUpdated', { detail: coins }));
             } catch (e) {
             }
-
             return { purchase, coins };
         } catch (e) {
             console.error('Failed to purchase pack', e);
             throw e;
         }
     }
-
 
     async addRandomPack(): Promise<AddRandomPackResponse> {
         const url = `${this.baseUrl}/random`;
@@ -81,11 +78,11 @@ export class InventoryService implements IInventoryService {
             const data = await resp.json();
          
             try {
-                const coinsPayload = { totalCoins: data.newCoinBalance ?? data.NewCoinBalance ?? 0, premiumCurrency: data.premiumCurrency ?? data.PremiumCurrency ?? 0 };
+                const coinsPayload = { totalCoins: data.newCoinBalance ?? 0, premiumCurrency: data.premiumCurrency ?? 0 };
                 window.dispatchEvent(new CustomEvent('statUpdated', { detail: coinsPayload }));
             } catch { }
 
-            return { isSuccess: data.isSuccess ?? data.is_success ?? false, awardedPack: data.awardedPack ?? data.AwardedPack };
+            return { isSuccess: data.isSuccess ??  false, awardedPack: data.awardedPack};
         } catch (e) {
             console.error('Failed to add random pack', e);
             return { isSuccess: false };

@@ -3,7 +3,7 @@ import { useAuth } from "../Context/AuthContext";
 import { useNavigate } from 'react-router-dom';
 import { useStats } from "../Context/StatContext";
 import { upgradeServiceInstance } from "../../Services/upgradeService";
-import { AllUpgrades } from "../Types/upgrade.types";
+import { AllUpgrades } from "../DTOs/upgrade.types";
 import { My_button } from "../Interactable_Components/Button";
 import MessageModal from "../Interactable_Components/MessageModal";
 

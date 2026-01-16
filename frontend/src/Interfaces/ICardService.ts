@@ -1,4 +1,4 @@
-import { Card, OwnedCard, Rarity, Tribe, PagedResult, CardQuery } from "../Components/Types/card.types";
+import { Card, OwnedCard, Rarity, Tribe, PagedResult, CardQuery } from "../Components/DTOs/card.types";
 
 export interface ICardService {
     fetchAllCards(): Promise<Card[]>;

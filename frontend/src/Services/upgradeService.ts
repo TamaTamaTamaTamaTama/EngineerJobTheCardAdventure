@@ -1,4 +1,4 @@
-import { AllUpgrades } from "../Components/Types/upgrade.types";
+import { AllUpgrades } from "../Components/DTOs/upgrade.types";
 import { getCookie } from "./cookieService";
 import {IUpgradeService} from "../Interfaces/IUpgradeService";
 
@@ -66,9 +66,9 @@ class UpgradeService implements IUpgradeService {
         return {
             success: !!payload?.success,
             message: payload?.message || payload?.Message,
-            newCoinBalance: payload?.newCoinBalance ?? payload?.NewCoinBalance,
-            newGoldPerClick: payload?.newGoldPerClick ?? payload?.NewGoldPerClick,
-            newProgressPerClick: payload?.newProgressPerClick ?? payload?.NewProgressPerClick,
+            newCoinBalance: payload?.newCoinBalance,
+            newGoldPerClick: payload?.newGoldPerClick,
+            newProgressPerClick: payload?.newProgressPerClick,
         };
     }
 
@@ -122,7 +122,6 @@ class UpgradeService implements IUpgradeService {
         throw new Error(text || 'Delete failed');
     }
 
-        
-    }
+}
 
 export const upgradeServiceInstance = new UpgradeService();

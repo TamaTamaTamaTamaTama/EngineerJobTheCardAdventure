@@ -1,7 +1,6 @@
 import { My_button } from "./Components/Interactable_Components/Button";
 import { Outlet, useNavigate, useLocation } from "react-router-dom";
 import './index.css';
-
 import { useAuth } from "./Components/Context/AuthContext";
 import { useFlushOnNavigate } from './Components/Context/useFlushOnNavigate';
 import { useStats } from './Components/Context/StatContext';
@@ -31,11 +30,11 @@ export default function App() {
     }
   }, [location.pathname, isAuthenticated, isAdmin, navigate]);
 
-  const handleLogin = (event: React.MouseEvent<HTMLButtonElement>) => {
+  const handleLogin = () => {
     navigate('/auth/login');
   }
 
-  const handleRegister = (event: React.MouseEvent<HTMLButtonElement>) => {
+  const handleRegister = () => {
     navigate('/auth/register');
   }
 
@@ -50,7 +49,7 @@ export default function App() {
   };
   useFlushOnNavigate();
 
-  function UserBasicButtons() {
+  function UserMainButtons() {
     return (
       <div className="flex items-center gap-4">
         <My_button label='Shop' handleClick={() => navigate('/shop')} />
@@ -106,7 +105,7 @@ export default function App() {
                 <ExpansionDropdown navigate={navigate} />
               </>
             ) : (
-              <> <UserBasicButtons />
+              <> <UserMainButtons />
                 <ExpansionDropdown navigate={navigate} />
               </>
 
@@ -116,10 +115,7 @@ export default function App() {
           )}
 
         </div>
-
       </div>
-
-
 
       {location.pathname === '/' && !isAdmin ? <Clicker /> : null}
       <Outlet />

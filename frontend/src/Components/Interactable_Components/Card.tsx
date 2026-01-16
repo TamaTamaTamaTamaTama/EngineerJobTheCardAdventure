@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Card } from "../Types/card.types";
+import { Card } from "../DTOs/card.types";
 import { DescriptionParser } from "./DescriptionParser";
-import { Keyword } from "../Types/keyword.types";
+import { Keyword } from "../DTOs/keyword.types";
 
 type CardProps = {
     card: Card;

@@ -1,4 +1,4 @@
-import { AllUpgrades } from "../Components/Types/upgrade.types";
+import { AllUpgrades } from "../Components/DTOs/upgrade.types";
 
 export interface PurchaseUpgradeResponse {
     success: boolean;

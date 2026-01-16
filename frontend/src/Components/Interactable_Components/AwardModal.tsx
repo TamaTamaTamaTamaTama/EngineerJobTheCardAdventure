@@ -1,4 +1,4 @@
-import { CardPack } from '../Types/cardpack.types';
+import { CardPack } from '../DTOs/cardpack.types';
 import { My_button } from './Button';
 
 type Props = {

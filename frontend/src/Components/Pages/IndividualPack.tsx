@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { CardPack, CardPackDetails } from '../Types/cardpack.types';
+import { CardPack, CardPackDetails } from '../DTOs/cardpack.types';
 import { cardPackServiceInstance } from '../../Services/cardPackService';
 import { cardServiceInstance } from '../../Services/cardService';
-import { Card, OwnedCard } from '../Types/card.types';
+import { Card, OwnedCard } from '../DTOs/card.types';
 import { useAuth } from '../Context/AuthContext';
 import { CardVisual } from '../Interactable_Components/Card';
 import { Overlay } from '../Interactable_Components/CardOverlay';

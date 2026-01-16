@@ -4,7 +4,6 @@ import {IStatService} from "../Interfaces/IStatService";
 export class StatService implements IStatService {
     private baseUrl = '/api/stats';
 
-
     async getStats(): Promise<{ totalCoins: number; premiumCurrency?: number; goldPerClick?: number; progressPerClick?: number; currentProgress?: number; serverTime?: number }> {
         try {
             const res = await fetch(`${this.baseUrl}`, { method: 'GET', credentials: 'include' });
@@ -24,7 +23,6 @@ export class StatService implements IStatService {
             return { currentProgress: 0 };
         }
     }
-
   
     async setProgress(_newValue: number): Promise<{ currentProgress: number }> {
         throw new Error('Not implemented yet');

@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import ReactDOM from "react-dom";
 import { keywordServiceInstance } from "../../Services/keywordService";
-import { Keyword } from "../Types/keyword.types";
+import { Keyword } from "../DTOs/keyword.types";
 
 type TooltipItem = { text: string; rect: DOMRect } | null;
 

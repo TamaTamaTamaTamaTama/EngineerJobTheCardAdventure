@@ -4,12 +4,12 @@ import { cardPackServiceInstance } from '../../Services/cardPackService';
 import { keywordServiceInstance } from '../../Services/keywordService';
 import { useAuth } from '../Context/AuthContext';
 import { useStats } from '../Context/StatContext';
-import { Card, OwnedCard, PagedResult } from '../Types/card.types';
+import { Card, OwnedCard, PagedResult } from '../DTOs/card.types';
 import { CardVisual } from '../Interactable_Components/Card';
 import { My_button } from '../Interactable_Components/Button';
 import { Overlay } from '../Interactable_Components/CardOverlay';
 import MessageModal from '../Interactable_Components/MessageModal';
-import { Keyword } from '../Types/keyword.types';
+import { Keyword } from '../DTOs/keyword.types';
 export default function CardCollection() {
 
     const [cards, setCards] = useState<Card[]>([])

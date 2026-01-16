@@ -47,7 +47,7 @@ export interface CardPackBuyRequest {
 export interface CardPackBuyResponse {
     success: boolean;
     message?: string;
-    NewCoinBalance?: number;
+    newCoinBalance?: number;
     inventoryUpdated?: InventoryPack[];
 }
 

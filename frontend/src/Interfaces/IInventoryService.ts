@@ -1,5 +1,5 @@
-import { CardPackBuyResponse } from "../Components/Types/cardpack.types";
-import { AddRandomPackResponse, InventoryResponse } from "../Components/Types/inventory.types";
+import { CardPackBuyResponse } from "../Components/DTOs/cardpack.types";
+import { AddRandomPackResponse, InventoryResponse } from "../Components/DTOs/inventory.types";
 
 export interface IInventoryService {
     fetchInventory(): Promise<InventoryResponse[]>;

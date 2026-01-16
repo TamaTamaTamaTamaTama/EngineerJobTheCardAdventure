@@ -1,7 +1,7 @@
 import { My_button } from "../Interactable_Components/Button";
 import { useAuth } from '../Context/AuthContext';
 import React, { useEffect, useState } from "react";
-import { CardPack } from "../Types/cardpack.types";
+import { CardPack } from "../DTOs/cardpack.types";
 import { cardPackServiceInstance } from "../../Services/cardPackService";
 import { inventoryServiceInstance } from "../../Services/inventoryService";
 import { useNavigate } from "react-router-dom";

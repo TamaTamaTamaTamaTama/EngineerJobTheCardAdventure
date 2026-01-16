@@ -1,5 +1,5 @@
-import { Card } from "../Components/Types/card.types";
-import { CardPack, CardPackOpenResponse, CardPackWithPool, CardPackDetails } from "../Components/Types/cardpack.types";
+import { Card } from "../Components/DTOs/card.types";
+import { CardPack, CardPackOpenResponse, CardPackWithPool, CardPackDetails } from "../Components/DTOs/cardpack.types";
 import { getCookie } from "./cookieService";
 import {ICardPackService} from "../Interfaces/ICardPackService";
 
@@ -61,13 +61,13 @@ export class CardPackService implements ICardPackService {
         }
         const data = await response.json();
 
-        const obtained: Card[] = data.obtainedCards ?? data.ObtainedCards ?? [];
+        const obtained: Card[] = data.obtainedCards ?? [];
        
         const normalized: CardPackOpenResponse = {
-            packId: data.packId ?? data.PackId ?? packId,
+            packId: data.packId ?? packId,
             cardsOpened: obtained,
-            remainingPacks: data.remainingPacks ?? data.RemainingPacks ?? 0,
-            updatedPityTimers: data.updatedPityTimers ?? data.UpdatedPityTimers ?? {}
+            remainingPacks: data.remainingPacks ?? 0,
+            updatedPityTimers: data.updatedPityTimers ?? {}
         };
 
         return normalized;
@@ -85,7 +85,7 @@ export class CardPackService implements ICardPackService {
         }
 
         const dto = await response.json();
-        return dto.cards ?? dto.Cards ?? [];
+        return dto.cards ?? [];
     }
 
     async getPackDetails(packId: number): Promise<CardPackDetails> {

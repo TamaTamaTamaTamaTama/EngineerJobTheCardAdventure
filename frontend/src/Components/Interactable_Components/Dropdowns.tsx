@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { cardPackServiceInstance } from '../../Services/cardPackService';
 import { useStats } from '../Context/StatContext';
-import { CardPack } from '../Types/cardpack.types';
+import { CardPack } from '../DTOs/cardpack.types';
 
 export function AdminNavDropdown({ navigate, disabled }: { navigate: (path: string) => void, disabled?: boolean }) {
     const [open, setOpen] = useState(false);

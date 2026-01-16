@@ -1,4 +1,4 @@
-import { RegisterDto, LoginDto, AuthResponse, ApiError, User } from "../Components/Types/auth.types";
+import { RegisterDto, LoginDto, AuthResponse, ApiError, User } from "../Components/DTOs/auth.types";
 import {IAuthService} from "../Interfaces/IAuthService";
 import { getCookie } from "./cookieService";
 

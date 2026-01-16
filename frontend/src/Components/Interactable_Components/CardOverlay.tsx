@@ -1,10 +1,10 @@
 import { useState, useEffect } from "react";
 import { useStats } from "../Context/StatContext";
-import { Card } from "../Types/card.types";
+import { Card } from "../DTOs/card.types";
 import { My_button } from "./Button";
 import { CardVisual } from "./Card";
 import { cardServiceInstance } from "../../Services/cardService";
-import { Rarity } from "../Types/card.types";
+import { Rarity } from "../DTOs/card.types";
 import MessageModal from "./MessageModal";
 
 type OverlayProps = {

@@ -4,7 +4,7 @@ import { My_button } from "../Interactable_Components/Button";
 import { My_input } from "../Interactable_Components/Input";
 import { authServiceInstance } from "../../Services/authService";
 import { useAuth } from "../Context/AuthContext";
-import { ApiError } from "../Types/auth.types";
+import { ApiError } from "../DTOs/auth.types";
 
 export default function LoginPage() {
     const [email, setEmail] = React.useState("");

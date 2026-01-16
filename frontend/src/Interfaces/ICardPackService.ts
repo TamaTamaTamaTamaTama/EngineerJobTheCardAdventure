@@ -1,5 +1,5 @@
-import { Card } from "../Components/Types/card.types";
-import { CardPack, CardPackOpenResponse, CardPackWithPool, CardPackDetails } from "../Components/Types/cardpack.types";
+import { Card } from "../Components/DTOs/card.types";
+import { CardPack, CardPackOpenResponse, CardPackWithPool, CardPackDetails } from "../Components/DTOs/cardpack.types";
 
 export interface ICardPackService {
     getAvailablePacks(): Promise<CardPack[]>;

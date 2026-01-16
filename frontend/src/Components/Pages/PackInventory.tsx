@@ -1,4 +1,4 @@
-import { CardPack, CardPackDetails } from "../Types/cardpack.types";
+import { CardPack, CardPackDetails } from "../DTOs/cardpack.types";
 import { useEffect, useState } from "react";
 import { inventoryServiceInstance } from "../../Services/inventoryService";
 import { My_button } from "../Interactable_Components/Button";

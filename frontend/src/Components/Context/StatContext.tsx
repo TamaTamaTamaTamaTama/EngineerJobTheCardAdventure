@@ -1,8 +1,8 @@
 import React, { createContext, useContext, useEffect, useState, useRef, useCallback } from 'react';
-import { StatState } from '../Types/stat.types';
-import { OverlayState, StatContextValue } from '../Types/statContext.types';
+import { StatState } from '../DTOs/stat.types';
+import { OverlayState, IStatContextValue } from './IstatContext';
 import { statServiceInstance } from '../../Services/statService';
-import { CardPack } from '../Types/cardpack.types';
+import { CardPack } from '../DTOs/cardpack.types';
 import AwardModal from '../Interactable_Components/AwardModal';
 
 const STORAGE_KEY = 'statOverlay_v1';
@@ -17,7 +17,7 @@ const defaultState: StatState = {
 
 const defaultOverlay: OverlayState = { pendingCoins: 0, pendingProgress: 0, pendingPremium: 0, updatedAt: undefined };
 
-const StatContext = createContext<StatContextValue>({
+const StatContext = createContext<IStatContextValue>({
     statState: defaultState,
     statDisplay: defaultState,
     overlay: defaultOverlay,

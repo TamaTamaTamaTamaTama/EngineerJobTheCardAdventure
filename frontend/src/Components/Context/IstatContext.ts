@@ -5,9 +5,9 @@ export type OverlayState = {
     updatedAt?: number;
 };
 
-export type StatContextValue = {
-    statState: import('./stat.types').StatState;
-    statDisplay: import('./stat.types').StatState;
+export type IStatContextValue = {
+    statState: import('../DTOs/stat.types').StatState;
+    statDisplay: import('../DTOs/stat.types').StatState;
     overlay: OverlayState;
     secondsLeft: number;
     isLoading: boolean;

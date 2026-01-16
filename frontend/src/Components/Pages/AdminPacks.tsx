@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { CardPack, PackRarityProbabilities } from '../Types/cardpack.types';
-import { Card } from '../Types/card.types';
+import { CardPack, PackRarityProbabilities } from '../DTOs/cardpack.types';
+import { Card } from '../DTOs/card.types';
 import { cardPackServiceInstance } from '../../Services/cardPackService';
 import { cardServiceInstance } from '../../Services/cardService';
 import { My_button } from '../Interactable_Components/Button';
