@@ -205,7 +205,7 @@ namespace backend.Controllers
                 var updated = await cardPackService.UpdateCardPackAsync(id, pack);
                 if (updated == null)
                 {
-                    return StatusCode(500, new { message = "Failed to update pack image path in DB" });
+                    return StatusCode(500, new { message = "Failed to update pack image path" });
                 }
 
                 return Ok(new { imagePath = updated.ImagePath });

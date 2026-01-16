@@ -9,45 +9,28 @@ using System.Text;
 
 namespace backend.Services
 {
-    public class AuthService : IAuthService
+    public class AuthService(UserManager<User> userManager, SignInManager<User> signInManager, IConfiguration configuration, ILogger<AuthService> logger) : IAuthService
     {
-        private readonly UserManager<User> _userManager;
-        private readonly SignInManager<User> _signInManager;
-        private readonly IConfiguration _configuration;
-        private readonly ILogger<AuthService> _logger;
-
-        public AuthService(
-            UserManager<User> userManager,
-            SignInManager<User> signInManager,
-            IConfiguration configuration,
-            ILogger<AuthService> logger)
-        {
-            _userManager = userManager;
-            _signInManager = signInManager;
-            _configuration = configuration;
-            _logger = logger;
-        }
-
         public async Task<ServiceResult<LoginResultDto>> LoginAsync(LoginDto loginDto)
         {
             try
             {
-                var user = await _userManager.FindByEmailAsync(loginDto.Email);
+                var user = await userManager.FindByEmailAsync(loginDto.Email);
                 if (user == null)
                 {
                     return ServiceResult<LoginResultDto>.Failure("Invalid email or password");
                 }
 
-                var result = await _signInManager.CheckPasswordSignInAsync(user, loginDto.Password, false);
+                var result = await signInManager.CheckPasswordSignInAsync(user, loginDto.Password, false);
                 if (!result.Succeeded)
                 {
                     return ServiceResult<LoginResultDto>.Failure("Invalid email or password");
                 }
 
-                var roles = await _userManager.GetRolesAsync(user);
+                var roles = await userManager.GetRolesAsync(user);
                 var token = GenerateJwtToken(user, roles);
 
-                var expiration = DateTime.UtcNow.AddMinutes(int.Parse(_configuration["JwtSettings:ExpiryInMinutes"]!));
+                var expiration = DateTime.UtcNow.AddMinutes(int.Parse(configuration["JwtSettings:ExpiryInMinutes"]!));
 
                 var resultDto = new LoginResultDto
                 {
@@ -78,7 +61,7 @@ namespace backend.Services
                     UpdatedAt = DateTime.UtcNow
                 };
 
-                var result = await _userManager.CreateAsync(user, registerDto.Password);
+                var result = await userManager.CreateAsync(user, registerDto.Password);
 
                 if (!result.Succeeded)
                 {
@@ -88,11 +71,11 @@ namespace backend.Services
 
                 try
                 {
-                    await _userManager.AddToRoleAsync(user, "User");
+                    await userManager.AddToRoleAsync(user, "User");
                 }
                 catch (Exception ex)
                 {
-                    _logger.LogWarning(ex, "Failed to add role 'User' to newly registered user {Email}", registerDto.Email);
+                    logger.LogWarning(ex, "Failed to add role 'User' to newly registered user {Email}", registerDto.Email);
                 }
 
                 return ServiceResult.Success();
@@ -107,13 +90,13 @@ namespace backend.Services
         {
             try
             {
-                var user = await _userManager.FindByIdAsync(userId);
+                var user = await userManager.FindByIdAsync(userId);
                 if (user == null)
                 {
                     return ServiceResult<UserDto>.Failure("User not found");
                 }
 
-                var roles = await _userManager.GetRolesAsync(user);
+                var roles = await userManager.GetRolesAsync(user);
 
                 var userDto = new UserDto
                 {
@@ -146,7 +129,7 @@ namespace backend.Services
 
        private string GenerateJwtToken(User user, IEnumerable<string> roles)
         {
-            var jwtSettings = _configuration.GetSection("JwtSettings");
+            var jwtSettings = configuration.GetSection("JwtSettings");
             var secretKey = new SymmetricSecurityKey(
                 Encoding.UTF8.GetBytes(jwtSettings["SecretKey"]!));
 

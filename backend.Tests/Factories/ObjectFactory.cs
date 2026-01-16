@@ -145,12 +145,13 @@ namespace Backend.Tests.Factories
         }
 
       
-        public static PackRarityProbabilities CreatePackRarityProbabilities(CardPack? pack = null,
-            double? commonPercentage = null,
-            double? rarePercentage = null,
-            double? epicPercentage = null,
-            double? exaltedPercentage = null,
-            double? legendaryPercentage = null,
+        public static PackRarityProbabilities CreatePackRarityProbabilities(
+            CardPack? pack = null, 
+            double? commonPercentage = null, 
+            double? rarePercentage = null, 
+            double? epicPercentage = null, 
+            double? exaltedPercentage = null, 
+            double? legendaryPercentage = null, 
             Action<PackRarityProbabilities>? customize = null)
         {
             var p = pack ?? CreateCardPack();

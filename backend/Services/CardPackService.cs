@@ -8,18 +8,11 @@ using backend.Helpers;
 
 namespace backend.Services
 {
-    public class CardPackService : ICardPackService
+    public class CardPackService(AppDbContext context) : ICardPackService
     {
-        private readonly AppDbContext _context;
-
-        public CardPackService(AppDbContext context)
-        {
-            _context = context;
-        }
-
         public async Task<List<Card>> GetCardPoolForPackAsync(int packId)
         {
-            return await _context.Cards
+            return await context.Cards
                 .Where(c => c.CardPackId == packId)
                 .Include(c => c.Rarity)
                 .Include(c => c.Tribe)
@@ -28,14 +21,14 @@ namespace backend.Services
 
         public async Task<List<CardPack>> GetAllCardPacksAsync()
         {
-            var cardPacks = await _context.CardPacks.ToListAsync();
+            var cardPacks = await context.CardPacks.ToListAsync();
             
             return cardPacks;
         }
 
         public async Task<List<CardPack>> GetAvailableCardPacks()
         {
-            var cardPacks = await _context.CardPacks
+            var cardPacks = await context.CardPacks
                 .Where(cp => cp.IsAvailable)
                 .ToListAsync();
 
@@ -44,22 +37,22 @@ namespace backend.Services
 
         public async Task<CardPack?> GetCardPackByIdAsync(int id)
         {
-            var cp = await _context.CardPacks.FindAsync(id);
+            var cp = await context.CardPacks.FindAsync(id);
             return cp;
         }
 
         public async Task<CardPackDetailsDTO?> GetCardPackDetailsAsync(string? userId, int packId)
         {
-            var pack = await _context.CardPacks.FindAsync(packId);
+            var pack = await context.CardPacks.FindAsync(packId);
             if (pack == null) return null;
 
-            var probs = await _context.PackRarityProbabilities
+            var probs = await context.PackRarityProbabilities
                 .FirstOrDefaultAsync(p => p.CardPackId == packId);
 
             PityTimer? pity = null;
             if (!string.IsNullOrEmpty(userId))
             {
-                pity = await _context.PityTimers
+                pity = await context.PityTimers
                     .FirstOrDefaultAsync(p => p.UserId == userId && p.CardPackId == packId);
             }
 
@@ -83,24 +76,24 @@ namespace backend.Services
         public async Task<CardPack> CreateCardPackAsync(CardPack cardPack)
         {
             cardPack.ImagePath = cardPack.ImagePath;
-            _context.CardPacks.Add(cardPack);
-            await _context.SaveChangesAsync();
+            context.CardPacks.Add(cardPack);
+            await context.SaveChangesAsync();
             return cardPack;
         }
 
         public async Task<bool> DeleteCardPackAsync(int id)
         {
-            var cardPack = await _context.CardPacks.FindAsync(id);
+            var cardPack = await context.CardPacks.FindAsync(id);
             if (cardPack == null) return false;
 
-            _context.CardPacks.Remove(cardPack);
-            await _context.SaveChangesAsync();
+            context.CardPacks.Remove(cardPack);
+            await context.SaveChangesAsync();
             return true;
         }
 
         public async Task<CardPack?> UpdateCardPackAsync(int id, CardPack cardPack)
         {
-            var existingCardPack = await _context.CardPacks.FindAsync(id);
+            var existingCardPack = await context.CardPacks.FindAsync(id);
             if (existingCardPack == null) return null;
 
             existingCardPack.Name = cardPack.Name;
@@ -114,40 +107,40 @@ namespace backend.Services
             existingCardPack.PityTimerThresholdLegendary = cardPack.PityTimerThresholdLegendary;
             existingCardPack.PityTimerThresholdExalted = cardPack.PityTimerThresholdExalted;
 
-            await _context.SaveChangesAsync();
+            await context.SaveChangesAsync();
             return existingCardPack;
         }
 
         public async Task<bool> AddCardToPackAsync(int packId, int cardId)
         {
-            var card = await _context.Cards.FindAsync(cardId);
-            var pack = await _context.CardPacks.FindAsync(packId);
+            var card = await context.Cards.FindAsync(cardId);
+            var pack = await context.CardPacks.FindAsync(packId);
             if (card == null || pack == null) return false;
 
             card.CardPackId = packId;
-            _context.Cards.Update(card);
-            await _context.SaveChangesAsync();
+            context.Cards.Update(card);
+            await context.SaveChangesAsync();
             return true;
         }
 
         public async Task<bool> RemoveCardFromPackAsync(int packId, int cardId)
         {
-            var card = await _context.Cards.FindAsync(cardId);
+            var card = await context.Cards.FindAsync(cardId);
             if (card == null) return false;
             if (card.CardPackId != packId) return false;
 
             card.CardPackId = 0;
-            _context.Cards.Update(card);
-            await _context.SaveChangesAsync();
+            context.Cards.Update(card);
+            await context.SaveChangesAsync();
             return true;
         }
 
         public async Task<PackRarityProbabilities?> UpsertPackProbabilitiesAsync(int packId, PackRarityProbabilities probs)
         {
-            var pack = await _context.CardPacks.FindAsync(packId);
+            var pack = await context.CardPacks.FindAsync(packId);
             if (pack == null) return null;
 
-            var existing = await _context.PackRarityProbabilities.FirstOrDefaultAsync(p => p.CardPackId == packId);
+            var existing = await context.PackRarityProbabilities.FirstOrDefaultAsync(p => p.CardPackId == packId);
             if (existing == null)
             {
                 var newProbs = new PackRarityProbabilities
@@ -159,8 +152,8 @@ namespace backend.Services
                     LegendaryPercentage = probs.LegendaryPercentage,
                     ExaltedPercentage = probs.ExaltedPercentage
                 };
-                _context.PackRarityProbabilities.Add(newProbs);
-                await _context.SaveChangesAsync();
+                context.PackRarityProbabilities.Add(newProbs);
+                await context.SaveChangesAsync();
                 return newProbs;
             }
 
@@ -170,19 +163,19 @@ namespace backend.Services
             existing.LegendaryPercentage = probs.LegendaryPercentage;
             existing.ExaltedPercentage = probs.ExaltedPercentage;
 
-            await _context.SaveChangesAsync();
+            await context.SaveChangesAsync();
             return existing;
         }
 
         public async Task<OpenedCardPackDTO> OpenPackAsync(string userId, int packId)
         {
-            await using var transaction = await _context.Database.BeginTransactionAsync(IsolationLevel.ReadCommitted);
+            await using var transaction = await context.Database.BeginTransactionAsync(IsolationLevel.ReadCommitted);
             try
             {
-                var pack = await _context.CardPacks.FindAsync(packId);
+                var pack = await context.CardPacks.FindAsync(packId);
                 if (pack == null) throw new Exception("Pack not found");
 
-                var inventory = await _context.UserInventories
+                var inventory = await context.UserInventories
                     .FirstOrDefaultAsync(i => i.UserId == userId && i.CardPackId == packId);
 
                 if (inventory == null || inventory.Quantity <= 0)
@@ -191,21 +184,18 @@ namespace backend.Services
                 var cardPool = await GetCardPoolForPackAsync(packId);
                 if (!cardPool.Any()) throw new Exception("No cards available in this pack");
 
-                var prob = await _context.PackRarityProbabilities
+                var prob = await context.PackRarityProbabilities
                     .FirstOrDefaultAsync(p => p.CardPackId == packId);
 
                 if (prob == null) throw new Exception("No rarity probabilities defined");
 
-                double totalChance = prob.CommonPercentage + prob.RarePercentage +
-                                     prob.EpicPercentage + prob.LegendaryPercentage +
-                                     prob.ExaltedPercentage;
-
+                double totalChance = prob.CommonPercentage + prob.RarePercentage + prob.EpicPercentage + prob.LegendaryPercentage + prob.ExaltedPercentage;
                 if (Math.Abs(totalChance - 100.0) > 0.001)
                 {
                     throw new Exception($"Invalid probability sum: {totalChance}%. It must be exactly 100%.");
                 }
 
-                var pity = await _context.PityTimers
+                var pity = await context.PityTimers
                     .FirstOrDefaultAsync(p => p.UserId == userId && p.CardPackId == packId);
 
                 if (pity == null)
@@ -220,7 +210,7 @@ namespace backend.Services
                         LegendaryCounter = 0,
                         ExaltedCounter = 0
                     };
-                    _context.PityTimers.Add(pity);
+                    context.PityTimers.Add(pity);
                 }
 
                 inventory.Quantity -= 1;
@@ -283,7 +273,7 @@ namespace backend.Services
                 }
 
                 var cardIds = openedCards.Select(c => c.Id).Distinct().ToList();
-                var existingCollections = await _context.UserCollections
+                var existingCollections = await context.UserCollections
                     .Where(uc => uc.UserId == userId && cardIds.Contains(uc.CardId))
                     .ToDictionaryAsync(uc => uc.CardId);
 
@@ -294,12 +284,12 @@ namespace backend.Services
                     else
                     {
                         var newCol = new UserCollections { UserId = userId, CardId = card.Id, Quantity = 1 };
-                        _context.UserCollections.Add(newCol);
+                        context.UserCollections.Add(newCol);
                         existingCollections[card.Id] = newCol;
                     }
                 }
 
-                await _context.SaveChangesAsync();
+                await context.SaveChangesAsync();
                 await transaction.CommitAsync();
 
                 return MapToDTO(openedCards, inventory.Quantity, pity, packId);
