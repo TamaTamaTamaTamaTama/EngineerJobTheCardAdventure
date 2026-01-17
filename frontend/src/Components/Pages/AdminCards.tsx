@@ -347,7 +347,8 @@ export default function AdminCards() {
                                     ...(localEdit as Card),
                                     tribe: localEdit.tribeId ? tribes.find(t => t.id === localEdit.tribeId) : undefined,
                                     rarity: rarities.find(r => r.id === (localEdit.rarityId ?? editingCard.rarityId)) as any
-                                }} isLarge={false} quantity={1} className="max-w-[300px]" />
+                                }}
+                                    keywords={keywords} isLarge={false} quantity={1} className="max-w-[300px]" />
                             </div>
                         </div>
                     </div>

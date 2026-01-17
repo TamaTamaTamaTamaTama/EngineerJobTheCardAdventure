@@ -132,7 +132,7 @@ export default function CardCollection() {
         } else {
             paginateOwned(1);
         }
-    }, [isOwnedView, fetchPaged]);
+    }, [isOwnedView]);
 
 
     function paginateOwned(pageToFetch: number) {
