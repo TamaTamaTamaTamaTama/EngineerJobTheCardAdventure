@@ -112,8 +112,6 @@ export function UserNavDropdown({ navigate, disabled, isAdmin }: { navigate: (pa
         navigate(path);
     };
 
-
-
     return (
         <div className="relative" ref={ref}>
             <button className={`px-3 py-1 rounded bg-secondary ${disabled ? 'opacity-50 pointer-events-none' : 'hover:bg-secondary/80'}`} onClick={() => { if (disabled) return; setOpen((v) => !v) }}>

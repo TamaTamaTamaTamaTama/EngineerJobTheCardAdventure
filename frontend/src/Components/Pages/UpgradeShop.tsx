@@ -48,7 +48,6 @@ export function UpgradeShop() {
                     console.warn('Failed to refresh user after purchase', e);
                 }
 
-
                 try {
                     const upgrades = await upgradeServiceInstance.getAllUpgrades();
                     setUpgradeList(upgrades);
