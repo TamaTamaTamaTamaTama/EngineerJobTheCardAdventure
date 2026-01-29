@@ -309,7 +309,7 @@ export default function AdminCards() {
                                         {tribes.map(t => <option key={t.id} value={String(t.id)}>{t.name}</option>)}
                                     </select>
                                     <select className="input" value={String(localEdit.cardPackId ?? editingCard.cardPackId ?? '')} onChange={e => setLocalEdit(s => ({ ...(s || {}), cardPackId: e.target.value ? Number(e.target.value) : undefined }))} aria-required="true" required>
-                                        <option value="">Select pack (required)</option>
+                                        <option value="">Select pack</option>
                                         {cardPacks.map(p => <option key={p.id} value={String(p.id)}>{p.name}</option>)}
                                     </select>
                                 </div>

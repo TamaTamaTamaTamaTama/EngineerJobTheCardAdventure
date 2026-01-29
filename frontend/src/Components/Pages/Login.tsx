@@ -32,13 +32,26 @@ export default function LoginPage() {
                 password
             });
 
-
-            login({
-                id: '',
-                email: response.email,
-                userName: response.username,
-                roles: response.roles ?? []
-            });
+            try {
+                const validatedUser = await authServiceInstance.validate();
+                if (validatedUser) {
+                    login(validatedUser);
+                } else {
+                    login({
+                        id: '',
+                        email: response.email,
+                        userName: response.username,
+                        roles: response.roles ?? []
+                    });
+                }
+            } catch (err) {
+                login({
+                    id: '',
+                    email: response.email,
+                    userName: response.username,
+                    roles: response.roles ?? []
+                });
+            }
 
             navigate('/');
         } catch (err: any) {

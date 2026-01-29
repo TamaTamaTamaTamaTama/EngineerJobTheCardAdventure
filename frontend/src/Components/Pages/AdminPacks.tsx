@@ -325,9 +325,12 @@ export default function AdminPacks() {
                                     <div className="flex items-center gap-2">
                                         <select className="input" value={selectedCardToAdd ?? ''} onChange={e => setSelectedCardToAdd(e.target.value ? Number(e.target.value) : null)} disabled={!allowAddToPool}>
                                             <option value="">Select card to add</option>
-                                            {allCards.filter(c => !pool.some(p => p.id === c.id)).map(c => (
-                                                <option key={c.id} value={c.id}>{c.name} (id:{c.id})</option>
-                                            ))}
+                                            {allCards
+                                                .filter(c => !pool.some(p => p.id === c.id))
+                                                .sort((a, b) => a.id - b.id)
+                                                .map(c => (
+                                                    <option key={c.id} value={c.id}>{c.name} (id:{c.id})</option>
+                                                ))}
                                         </select>
                                         <button className="small-btn ml-2" onClick={handleAddCardToPack} disabled={!allowAddToPool}>Add</button>
                                     </div>

@@ -20,7 +20,7 @@ export default function AdminPanel() {
                     <button
                         key={tile.path}
                         onClick={() => navigate(tile.path)}
-                        className="w-40 h-40 flex flex-col items-center justify-center gap-3 rounded-xl border-2 border-border bg-card hover:bg-accent/20 hover:border-accent transition-all duration-200 shadow-lg hover:shadow-xl hover:scale-105"
+                        className="w-40 h-40 flex flex-col items-center justify-center gap-3 rounded-xl border-2 border-border bg-card hover:bg-accent/20 hover:border-accent transition-all duration-200 shadow-lg hover:shadow-xl hover:scale-100"
                     >
                         <span className="text-lg font-semibold text-center px-2">{tile.label}</span>
                     </button>
